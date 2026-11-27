@@ -141,7 +141,7 @@ function stats(){
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
  ${history.length?history.map(item=>{
   const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
-  return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints</small></span><strong>+${item.score.toLocaleString()} pts</strong></div>`;
+  return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · run score ${item.score.toLocaleString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints</small></span><strong>+${(item.earned??item.score).toLocaleString()} account pts</strong></div>`;
  }).join(''):'<p class="helper">Complete a chapter or daily challenge to start your history.</p>'}
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
@@ -168,7 +168,9 @@ function localDateKey(date){
 function daily(){
  const launch=new Date(2026,10,28);
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
- const challenge=Math.floor((today-launch)/86400000)+1;
+ const todayUtc=Date.UTC(today.getFullYear(),today.getMonth(),today.getDate());
+ const launchUtc=Date.UTC(2026,10,28);
+ const challenge=Math.floor((todayUtc-launchUtc)/86400000)+1;
  if(challenge<1){
   modal('Daily challenges',`<p>The first daily challenge unlocks on <strong>28 November 2026</strong>.</p><p>Challenge 1 is date-locked until launch day.</p>`,[{label:'Understood',primary:true}]);return;
  }
