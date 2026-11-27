@@ -74,7 +74,7 @@ function start(level,options={}){
  game=new Game({
   progress,
   onHome:home,
-  onComplete:(n,result)=>{progress=completeLevel(progress,n,result);},
+  onComplete:(n,result)=>{const oldBest=progress.completed[n]?.best||0;result.earned=result.dailyChallenge?result.score:Math.max(0,result.score-oldBest);progress=completeLevel(progress,n,result);},
   onSave:()=>saveProgress(progress),
   difficulty:'auto'
  });
@@ -135,7 +135,7 @@ function stats(){
  <div class="stats-grid">
   <div class="stat-card"><div class="eyebrow">ACCOUNT SCORE</div><div class="stat-value">${(progress.account?.score||0).toLocaleString()}</div><div class="stat-label">campaign bests + daily scores</div></div>
   <div class="stat-card"><div class="eyebrow">CHAPTERS CLEARED</div><div class="stat-value">${completedCount()}</div><div class="stat-label">of ${totalLevels}</div></div>
-  <div class="stat-card"><div class="eyebrow">BEST SINGLE RUN</div><div class="stat-value">${progress.stats.best.toLocaleString()}</div><div class="stat-label">points</div></div>
+  <div class="stat-card"><div class="eyebrow">CURRENT CHAPTER</div><div class="stat-value">${String(Math.min(progress.account?.currentLevel||1,totalLevels)).padStart(2,'0')}</div><div class="stat-label">highest chapter cleared</div></div>
  </div>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
  ${history.length?history.map(item=>{
