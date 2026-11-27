@@ -1,6 +1,69 @@
 const KEY='letterbound-save-v1';
-const defaults=()=>({unlocked:1,completed:{},stats:{played:0,won:0,best:0,streak:0,lastDay:''},settings:{dark:false,sound:true,difficulty:'auto'},daily:{date:'',level:1}});
-export function loadProgress(){try{return {...defaults(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{return defaults()}}
+const defaults=()=>({
+ unlocked:1,
+ completed:{},
+ history:[],
+ account:{score:0,currentLevel:1},
+ stats:{played:0,won:0,best:0,streak:0,lastDay:''},
+ settings:{dark:false,sound:true,difficulty:'auto'},
+ daily:{date:'',level:1,completed:{}}
+});
+export function loadProgress(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  const base=defaults();
+  return {
+   ...base,...saved,
+   account:{...base.account,...saved.account},
+   stats:{...base.stats,...saved.stats},
+   settings:{...base.settings,...saved.settings},
+   daily:{...base.daily,...saved.daily,completed:{...base.daily.completed,...saved.daily?.completed}},
+   history:Array.isArray(saved.history)?saved.history:[]
+  };
+ }catch{return defaults()}
+}
 export function saveProgress(data){localStorage.setItem(KEY,JSON.stringify(data))}
-export function completeLevel(progress,level,result){const old=progress.completed[level];progress.completed[level]={...result,completedAt:new Date().toISOString(),best:Math.max(old?.best||0,result.score)};progress.unlocked=Math.max(progress.unlocked,level+1);progress.stats.played++;progress.stats.won++;progress.stats.best=Math.max(progress.stats.best,result.score);const today=new Date().toISOString().slice(0,10);const yesterday=new Date(Date.now()-86400000).toISOString().slice(0,10);progress.stats.streak=progress.stats.lastDay===yesterday?progress.stats.streak+1:progress.stats.lastDay===today?progress.stats.streak:1;progress.stats.lastDay=today;saveProgress(progress);return progress}
+export function completeLevel(progress,level,result){
+ const old=progress.completed[level];
+ const now=new Date();
+ const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+ progress.completed[level]={
+  ...result,
+  completedAt:now.toISOString(),
+  best:Math.max(old?.best||0,result.score)
+ };
+ progress.unlocked=Math.max(progress.unlocked,level+1);
+ progress.account??={score:0,currentLevel:1};
+ progress.account.score=(progress.account.score||0)+result.score;
+ progress.account.currentLevel=Math.max(progress.account.currentLevel||1,Math.min(level+1,12));
+ progress.history??=[];
+ progress.history.unshift({
+  level,
+  theme:result.theme||'',
+  score:result.score,
+  seconds:result.seconds,
+  hints:result.hints,
+  completedAt:now.toISOString(),
+  type:result.dailyChallenge?'daily':'level',
+  challenge:result.dailyChallenge||null
+ });
+ progress.history=progress.history.slice(0,100);
+ progress.stats.played++;
+ progress.stats.won++;
+ progress.stats.best=Math.max(progress.stats.best,result.score);
+ const yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+ const yesterdayKey=[yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,'0'),String(yesterday.getDate()).padStart(2,'0')].join('-');
+ progress.stats.streak=progress.stats.lastDay===yesterdayKey?progress.stats.streak+1:progress.stats.lastDay===today?progress.stats.streak:1;
+ progress.stats.lastDay=today;
+ if(result.dailyChallenge){
+  progress.daily.completed??={};
+  progress.daily.completed[result.dailyChallenge]={
+   score:result.score,level,completedAt:now.toISOString()
+  };
+  progress.daily.date=today;
+  progress.daily.level=level;
+ }
+ saveProgress(progress);
+ return progress;
+}
 export function resetProgress(){localStorage.removeItem(KEY);return defaults()}
