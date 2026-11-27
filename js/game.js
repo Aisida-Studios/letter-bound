@@ -78,7 +78,7 @@ export class Game {
 
  selectionTools() {
   const found=this.phase==='theme'?this.foundTheme:this.foundSearch;
-  const targetWords=this.phase==='theme'?this.data.words:this.data.searchWords;
+  const targetWords=this.phase==='theme'||this.foundSearch.size<this.data.words.length?this.data.words:this.data.searchWords;
   const remaining=targetWords.filter((_,i)=>!found.has(i));
   const max=remaining.length?Math.max(...remaining.map(w=>w.length)):0;
 
@@ -126,14 +126,15 @@ export class Game {
   </section>
   <div class="game-meta">
    <span>WORDS FOUND: ${this.foundTheme.size}/${this.data.words.length}</span>
-   <span>NEXT KEY: FIND IT IN THE WORD SEARCH</span>
+   <span>SECOND STAGE: DISCOVER THE HIDDEN CONNECTION</span>
   </div>`;
  }
 
  searchMarkup() {
+  const listedFound=this.data.words.every((_,i)=>this.foundSearch.has(i));
   return `<section class="panel">
-   <p class="instruction">Find the five theme words again, plus the hidden bridge word that unlocks the next theme.</p>
-   <p class="helper">The final word is your key to the next level. Tap letters in any order or drag in a straight line. Words can run forwards, backwards, vertically or diagonally.</p>
+   <p class="instruction">${listedFound?'All five words found. Now solve the clue to uncover the hidden word.':'Find the five words from the first stage in this larger grid.'}</p>
+   <p class="helper">Select letters in any order or drag in a straight line. Words may run forwards, backwards, vertically or diagonally.</p>
    <div class="word-layout">
     <div class="word-grid-wrap">
      <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
@@ -144,15 +145,14 @@ export class Game {
     </div>
     <aside class="word-list">
      ${this.selectionTools()}
-     <h3>Find these words <small>${this.foundSearch.size}/${this.data.searchWords.length}</small></h3>
-     ${this.data.searchWords.map((word,i)=>`
-      <div class="word-item ${this.foundSearch.has(i)?'done':''} ${i===this.data.words.length?'key-word-item':''}">
-       <span>${i===this.data.words.length?'<b class="key-label">KEY</b> ':''}${[...word].map((ch,j)=>
-        `<span class="word-char">${ch}</span>`
-       ).join('')}</span>
+     <h3>Find these words <small>${Math.min(this.foundSearch.size,this.data.words.length)}/${this.data.words.length}</small></h3>
+     ${this.data.words.map((word,i)=>`
+      <div class="word-item ${this.foundSearch.has(i)?'done':''}">
+       <span>${[...word].map(ch=>`<span class="word-char">${ch}</span>`).join('')}</span>
        <span>${this.foundSearch.has(i)?'✓':'—'}</span>
       </div>
      `).join('')}
+     ${listedFound?`<div class="hidden-word-clue"><span class="eyebrow">HIDDEN WORD · CLUE</span><p>${this.data.keyClue}</p><small>Find the word that fits this clue somewhere in the grid.</small></div>`:''}
     </aside>
    </div>
    <div class="game-actions">
@@ -161,13 +161,13 @@ export class Game {
      <button class="btn small" data-action="pause">Pause</button>
     </div>
     <div class="action-right">
-     <button class="btn primary" data-action="finish" ${this.foundSearch.size!==this.data.searchWords.length?'disabled':''}>Complete level</button>
+     <span class="search-progress">${listedFound?'One hidden word remains':'Find all five listed words to reveal the clue'}</span>
     </div>
    </div>
   </section>
   <div class="game-meta">
-   <span>HINTS USED: ${this.hints}</span>
-   <span>KEY: ${this.foundSearch.has(this.data.words.length)?this.data.key:'— — — — —'}</span>
+   <span>WORDS FOUND: ${Math.min(this.foundSearch.size,this.data.words.length)}/${this.data.words.length}</span>
+   <span>${listedFound?'HIDDEN CONNECTION UNLOCKED':'FIND THE FIVE WORDS FIRST'}</span>
   </div>`;
  }
 
@@ -425,7 +425,7 @@ export class Game {
    ?this.foundTheme
    :this.foundSearch;
 
-  const targetWords=this.phase==='theme'?this.data.words:this.data.searchWords;
+  const targetWords=this.phase==='theme'||this.foundSearch.size<this.data.words.length?this.data.words:this.data.searchWords;
   const remaining=targetWords.filter((_,i)=>!found.has(i));
   const max=remaining.length?Math.max(...remaining.map(word=>word.length)):0;
 
@@ -443,11 +443,30 @@ export class Game {
  markFound(index,phase) {
   const found=phase==='theme'?this.foundTheme:this.foundSearch;
 
+  if(phase==='search'&&index===this.data.words.length){
+   const allListed=this.data.words.every((_,i)=>this.foundSearch.has(i));
+   if(!allListed){
+    this.clickSelection=[];
+    toast('Find all five listed words before attempting the hidden word');
+    this.render();
+    return;
+   }
+   found.add(index);
+   this.clickSelection=[];
+   this.beep(880);
+   this.finish();
+   return;
+  }
+
   found.add(index);
   this.clickSelection=[];
   this.beep(phase==='theme'?620:660);
 
-  toast(phase==='search'&&index===this.data.words.length?`Key unlocked: ${this.data.key}`:`${this.data.words[index]} found`);
+  if(phase==='search'&&found.size===this.data.words.length){
+   toast('Clue revealed. Find the hidden connection.');
+  }else{
+   toast(`${this.data.words[index]} found`);
+  }
   this.render();
  }
 
@@ -483,7 +502,7 @@ export class Game {
    this.phase='search';
    this.clickSelection=[];
    this.render();
-   toast('Find the bridge word to unlock the next theme');
+   toast('Find the five listed words. Then use the clue to discover the hidden word.');
    return;
   }
 
@@ -503,7 +522,7 @@ export class Game {
      toast(`Try starting with ${this.data.themeGrid[r][c]} at row ${r+1}, column ${c+1}`);
     }
    }else{
-    const index=this.data.searchWords.findIndex((_,i)=>!this.foundSearch.has(i));
+    const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
 
     if(index!==-1){
      const [r,c]=this.data.search.placements[index][0];
