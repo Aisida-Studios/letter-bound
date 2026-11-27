@@ -1,52 +1,52 @@
 // Letterbound campaign: four story collections, ten chapters per collection.
 const GROUPS = [
  {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover recipes, stock the counters and earn the Golden Rolling Pin.',mood:'bakery',levels:[
- ['Bread basics',['LOAF','CRUST','YEAST','DOUGH','RYE'],'OVEN','The enclosed chamber where bread is baked.'],
- ['Morning pastries',['CROISSANT','DANISH','ECLAIR','TURNOVER','SCONE'],'BUTTER','A rich dairy ingredient used in pastry.'],
- ['Celebration cakes',['SPONGE','GATEAU','ICING','FONDANT','GANACHE'],'CANDLE','A small wax light often placed on a birthday cake.'],
- ['Biscuits & cookies',['SHORTBREAD','GINGER','WAFER','OATCAKE','MACAROON'],'TIN','A metal container used to store biscuits.'],
- ['Sweet fillings',['CUSTARD','JAM','CREAM','LEMONCURD','MARZIPAN'],'FILLING','What goes between layers of a cake.'],
- ['Bakery equipment',['WHISK','SPATULA','SIFTER','TRAY','ROLLINGPIN'],'KNEAD','To work dough by pressing and folding it.'],
- ['Tarts & pies',['APPLEPIE','FLAN','TARTLET','QUICHE','COBBLER'],'LATTICE','A woven pastry pattern often placed over a pie.'],
- ['Chocolate craft',['TRUFFLE','PRALINE','COCOA','FUDGE','TEMPER'],'CACAO','The bean from which chocolate is made.'],
- ['World bakery',['BAGEL','PRETZEL','BRIOCHE','FOCACCIA','CHALLAH'],'PROOF','The stage when yeast dough rises before baking.'],
- ['The grand opening',['PATISSERIE','SOURDOUGH','MERINGUE','PROFITEROLE','CINNAMONROLL'],'BAKER','The skilled person who makes bread and pastries.']
+ ['Bread basics',['LOAF','CRUST','YEAST','DOUGH','RYE'],'PASTRY','A rich dough used to make pies, tarts and other baked goods.'],
+ ['Morning pastries',['CROISSANT','DANISH','ECLAIR','TURNOVER','SCONE'],'CAKE','A sweet baked centrepiece, often layered and decorated.'],
+ ['Celebration cakes',['SPONGE','GATEAU','ICING','FONDANT','GANACHE'],'BISCUIT','A small crisp baked treat, often served with tea.'],
+ ['Biscuits & cookies',['SHORTBREAD','GINGER','WAFER','OATCAKE','MACAROON'],'FILLING','What is placed between layers or inside a pastry.'],
+ ['Sweet fillings',['CUSTARD','JAM','CREAM','LEMONCURD','MARZIPAN'],'EQUIPMENT','The tools and machines used in a bakery.'],
+ ['Bakery equipment',['WHISK','SPATULA','SIFTER','TRAY','ROLLINGPIN'],'TART','An open pastry case with a sweet or savoury topping.'],
+ ['Tarts & pies',['APPLEPIE','FLAN','TARTLET','QUICHE','COBBLER'],'CHOCOLATE','A sweet food made using cacao.'],
+ ['Chocolate craft',['TRUFFLE','PRALINE','EARWARMER','FUDGE','TEMPER'],'WORLD','The Earth and all its countries and peoples.'],
+ ['World bakery',['BAGEL','PRETZEL','BRIOCHE','FOCACCIA','CHALLAH'],'OPENING','The start of an event or a new business.'],
+ ['The grand opening',['PATISSERIE','SOURDOUGH','MERINGUE','PROFITEROLE','CINNAMONROLL'],'WILDLIFE','Animals and plants living naturally in the wild.']
  ]},
  {id:'wildwood',title:'The Wildwood Expedition',subtitle:'A field journal from forests, oceans and distant habitats.',story:'Join the expedition team as they map habitats, identify wildlife and restore the Wildwood reserve. Every chapter unlocks a new page in the field journal.',mood:'wildwood',levels:[
- ['Forest mammals',['BADGER','FOX','DEER','OTTER','SQUIRREL'],'CANOPY','The upper layer of branches in a forest.'],
- ['Birdwatching',['ROBIN','EAGLE','HERON','PUFFIN','KINGFISHER'],'FEATHER','The light covering that helps birds fly and stay warm.'],
- ['Ocean life',['DOLPHIN','OCTOPUS','SEAHORSE','SHARK','JELLYFISH'],'REEF','A ridge of coral or rock beneath the sea.'],
- ['Reptiles & amphibians',['GECKO','IGUANA','TORTOISE','NEWT','SALAMANDER'],'SCALES','Small overlapping plates covering many reptiles.'],
- ['Insects & pollinators',['BEETLE','BUTTERFLY','DRAGONFLY','BUMBLEBEE','LADYBIRD'],'POLLEN','Fine powder transferred between flowers.'],
- ['Grassland giants',['ELEPHANT','GIRAFFE','RHINOCEROS','ZEBRA','BUFFALO'],'SAVANNA','A tropical grassland with scattered trees.'],
- ['Mountain wildlife',['IBEX','EAGLE','MARMOT','SNOWLEOPARD','CHAMOIS'],'GLACIER','A slow-moving mass of ice.'],
- ['Nocturnal animals',['BADGER','HEDGEHOG','POSSUM','BARNOWL','FIREFLY'],'TWILIGHT','The soft light just after sunset or before sunrise.'],
- ['Rainforest discoveries',['JAGUAR','TAPIR','TOUCAN','SLOTH','ANACONDA'],'BIODIVERSITY','The variety of living species in an area.'],
- ['Guardians of the wild',['WOLVERINE','ORANGUTAN','ALBATROSS','CHEETAH','PLATYPUS'],'SANCTUARY','A protected place for wildlife.']
+ ['Forest mammals',['BADGER','FOX','DEER','OTTER','SQUIRREL'],'BIRDS','Feathered animals, many of which can fly.'],
+ ['Birdwatching',['ROBIN','EAGLE','HERON','PUFFIN','KINGFISHER'],'OCEAN','A vast body of salt water.'],
+ ['Ocean life',['DOLPHIN','OCTOPUS','SEAHORSE','SHARK','JELLYFISH'],'REPTILES','A group of cold-blooded vertebrate animals.'],
+ ['Reptiles & amphibians',['GECKO','IGUANA','TORTOISE','NEWT','SALAMANDER'],'INSECTS','Small animals with six legs and usually wings.'],
+ ['Insects & pollinators',['BEETLE','BUTTERFLY','DRAGONFLY','BUMBLEBEE','LADYBIRD'],'GRASSLAND','An open habitat dominated by grasses.'],
+ ['Grassland giants',['ELEPHANT','GIRAFFE','RHINOCEROS','ZEBRA','BUFFALO'],'MOUNTAIN','A high natural elevation of the Earth's surface.'],
+ ['Mountain wildlife',['IBEX','EAGLE','MARMOT','SNOWLEOPARD','CHAMOIS'],'NOCTURNAL','Active during the night rather than the day.'],
+ ['Nocturnal animals',['BADGER','HEDGEHOG','POSSUM','BARNOWL','FIREFLY'],'RAINFOREST','A dense forest receiving heavy rainfall.'],
+ ['Rainforest discoveries',['JAGUAR','TAPIR','TOUCAN','SLOTH','ANACONDA'],'GUARDIANS','People who protect something valuable.'],
+ ['Guardians of the wild',['WOLVERINE','ORANGUTAN','ALBATROSS','CHEETAH','PLATYPUS'],'ATLAS','A collection of maps, often bound as a book.']
  ]},
  {id:'atlas',title:'The Atlas Society',subtitle:'A passport full of places, people and landmarks.',story:'The Atlas Society has lost its collection of travel journals. Explore continents, discover landmarks and piece together the society’s great world map.',mood:'atlas',levels:[
- ['Island nations',['JAPAN','ICELAND','CUBA','MALTA','FIJI'],'ARCHIPELAGO','A chain or group of islands.'],
- ['European capitals',['LONDON','PARIS','BERLIN','MADRID','LISBON'],'BOULEVARD','A wide city street, often lined with trees.'],
- ['Ancient wonders',['PYRAMID','COLOSSEUM','STONEHENGE','PETRA','ACROPOLIS'],'CITADEL','A fortress protecting a city.'],
- ['African landscapes',['SAHARA','SERENGETI','NILE','KILIMANJARO','OKAVANGO'],'DELTA','Land formed where a river meets a larger body of water.'],
- ['Asian journeys',['THAILAND','VIETNAM','NEPAL','MONGOLIA','CAMBODIA'],'MONSOON','A seasonal wind that brings heavy rain.'],
- ['The Americas',['BRAZIL','CANADA','MEXICO','CHILE','PERU'],'CANYON','A deep valley with steep sides.'],
- ['Languages & scripts',['SPANISH','ARABIC','HINDI','SWEDISH','JAPANESE'],'ALPHABET','A standard set of letters used in writing.'],
- ['Mountain routes',['ANDES','ALPS','HIMALAYA','ATLAS','ROCKIES'],'SUMMIT','The highest point of a mountain.'],
- ['Coastal escapes',['LAGOON','HARBOR','PENINSULA','ESTUARY','SEASIDE'],'TIDELINE','The boundary reached by the tide.'],
- ['The world map',['CONTINENT','EQUATOR','HEMISPHERE','LONGITUDE','LATITUDE'],'CARTOGRAPHER','A person who makes maps.']
+ ['Island nations',['JAPAN','ICELAND','CUBA','MALTA','FIJI'],'CAPITALS','Cities where a country's government is based.'],
+ ['European capitals',['LONDON','PARIS','BERLIN','MADRID','LISBON'],'WONDERS','Remarkable places or creations that inspire awe.'],
+ ['Ancient wonders',['PYRAMID','COLOSSEUM','STONEHENGE','PETRA','ACROPOLIS'],'AFRICA','A large continent south of Europe.'],
+ ['African landscapes',['SAHARA','SERENGETI','NILE','KILIMANJARO','OKAVANGO'],'ASIA','The world's largest continent.'],
+ ['Asian journeys',['THAILAND','VIETNAM','NEPAL','MONGOLIA','CAMBODIA'],'AMERICAS','The continents of North and South America.'],
+ ['The Americas',['BRAZIL','CANADA','MEXICO','CHILE','PERU'],'LANGUAGES','Systems of words and signs used to communicate.'],
+ ['Languages & scripts',['SPANISH','ARABIC','HINDI','SWEDISH','JAPANESE'],'MOUNTAINS','Large natural rises of land with high peaks.'],
+ ['Mountain routes',['ANDES','ALPS','HIMALAYA','ATLAS','ROCKIES'],'COASTAL','Relating to land beside the sea.'],
+ ['Coastal escapes',['LAGOON','HARBOR','PENINSULA','ESTUARY','SEASIDE'],'WORLD','The Earth and all its countries and peoples.'],
+ ['The world map',['CONTINENT','EQUATOR','HEMISPHERE','LONGITUDE','LATITUDE'],'KITCHEN','A room or place where food is prepared.']
  ]},
  {id:'curious-kitchen',title:'The Curious Kitchen',subtitle:'A collection of ingredients, flavours and food traditions.',story:'A travelling chef is building a remarkable recipe book. Gather ingredients, learn techniques and explore food traditions from around the world.',mood:'kitchen',levels:[
- ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','APRICOT'],'PIT','The hard stone inside some fruits.'],
- ['Tropical fruit',['MANGO','PAPAYA','PINEAPPLE','GUAVA','LYCHEE'],'EXOTIC','From a distant or unfamiliar region.'],
- ['Garden vegetables',['CARROT','RADISH','TURNIP','SPINACH','COURGETTE'],'HARVEST','The gathering of a crop when it is ready.'],
- ['Herbs & aromatics',['BASIL','THYME','ROSEMARY','OREGANO','PARSLEY'],'BOUQUET','A combination of aromas or flavours.'],
- ['Spices & heat',['PAPRIKA','CUMIN','SAFFRON','TURMERIC','CARDAMOM'],'MORTAR','A bowl used with a pestle to grind spices.'],
- ['Italian classics',['RISOTTO','GNOCCHI','RAVIOLI','LASAGNA','POLENTA'],'ALDENTE','Cooked so it remains slightly firm to bite.'],
- ['Street food',['TAQUITO','FALAFEL','DUMPLING','AREPA','SATAY'],'SKewer','A thin rod used to hold food while cooking.'],
- ['Baking science',['GLUTEN','EMULSION','CARAMEL','FERMENT','GELATIN'],'REACTION','A change caused when ingredients interact.'],
- ['Global flavours',['KIMCHI','TAHINI','MISOSOUP','PAELLA','COUSCOUS'],'UMAMI','The savoury taste known as the fifth basic flavour.'],
- ['The chef’s table',['GASTRONOMY','VINAIGRETTE','REDUCTION','CONSOMME','CHARCUTERIE'],'EPICURE','A person who enjoys fine food and drink.']
+ ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','APRICOT'],'TROPICAL','Relating to the hot regions around the equator.'],
+ ['Tropical fruit',['MANGO','PAPAYA','PINEAPPLE','GUAVA','LYCHEE'],'VEGETABLE','An edible plant or part of a plant.'],
+ ['Garden vegetables',['CARROT','RADISH','TURNIP','SPINACH','COURGETTE'],'HERBS','Aromatic plants used to season food.'],
+ ['Herbs & aromatics',['BASIL','THYME','ROSEMARY','OREGANO','PARSLEY'],'SPICES','Dried ingredients used to add flavour and aroma.'],
+ ['Spices & heat',['PAPRIKA','CUMIN','SAFFRON','TURMERIC','CARDAMOM'],'ITALIAN','Relating to Italy, its people or its cuisine.'],
+ ['Italian classics',['RISOTTO','GNOCCHI','RAVIOLI','LASAGNA','POLENTA'],'STREETFOOD','Food prepared and sold ready to eat in public places.'],
+ ['Street food',['TAQUITO','FALAFEL','DUMPLING','AREPA','SATAY'],'BAKING','Cooking food using dry heat in an oven.'],
+ ['Baking science',['GLUTEN','EMULSION','CARAMEL','FERMENT','GELATIN'],'FLAVOURS','The qualities of food detected by taste and smell.'],
+ ['Global flavours',['KIMCHI','TAHINI','MISOSOUP','PAELLA','COUSCOUS'],'CHEF','A professional cook.'],
+ ['The chef’s table',['GASTRONOMY','VINAIGRETTE','REDUCTION','CONSOMME','CHARCUTERIE'],'WORDMASTER','A person with exceptional skill using words.']
  ]}
 ];
 
