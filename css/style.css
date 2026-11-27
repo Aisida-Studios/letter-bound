@@ -212,3 +212,26 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
   font: 700 10px 'DM Mono', monospace;
   letter-spacing: .8px;
 }
+
+/* The bridge word is the special target that unlocks the next theme. */
+.key-word-item {
+  margin-top: 8px;
+  padding: 11px 9px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--gold) 9%, var(--surface));
+  font-weight: 800;
+}
+.key-word-item.done {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  text-decoration: none;
+}
+.key-label {
+  display: inline-block;
+  margin-right: 7px;
+  color: var(--gold);
+  font: 700 9px 'DM Mono', monospace;
+  letter-spacing: .8px;
+}
+.unlock-key { white-space: nowrap; }
