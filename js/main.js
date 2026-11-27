@@ -7,7 +7,7 @@ let progress=loadProgress(),game=null;
 // This keeps existing progress playable after the new key system ships.
 let migrated=false;
 for(const [level,result] of Object.entries(progress.completed||{})){
- if(!result.key){result.key=getLevelData(Number(level)).key;migrated=true;}
+ if(result.key!==getLevelData(Number(level)).key){result.key=getLevelData(Number(level)).key;migrated=true;}
 }
 if(migrated)saveProgress(progress);
 const completedCount=()=>Object.keys(progress.completed).length;
