@@ -4,6 +4,7 @@ import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.
 import {$,$$,toast,modal} from './ui.js';
 
 let progress=loadProgress(),game=null;
+saveProgress(progress); // Persist schema migration immediately, including the old campaign archive.
 const groups=getGroups();
 const totalLevels=groups.reduce((n,g)=>n+g.levelCount,0);
 const completedCount=()=>Object.keys(progress.completed||{}).filter(n=>Number(n)>=1&&Number(n)<=totalLevels).length;
