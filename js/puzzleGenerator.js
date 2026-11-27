@@ -33,7 +33,7 @@ const GROUPS = [
  ['The Americas',['BRAZIL','CANADA','MEXICO','CHILE','PERU'],'LANGUAGES','Systems of words and signs used to communicate.'],
  ['Languages & scripts',['SPANISH','ARABIC','HINDI','SWEDISH','JAPANESE'],'MOUNTAINS','Large natural rises of land with high peaks.'],
  ['Mountain routes',['ANDES','ALPS','HIMALAYA','ATLAS','ROCKIES'],'COASTAL','Relating to land beside the sea.'],
- ['Coastal escapes',['LAGOON','HARBOR','PENINSULA','ESTUARY','SEASIDE'],'WORLD','The Earth and all its countries and peoples.'],
+ ['Coastal escapes',['LAGOON','HARBOR','PENINSULA','ESTUARY','SEASIDE'],'EARTH','The planet on which we live.'],
  ['The world map',['CONTINENT','EQUATOR','HEMISPHERE','LONGITUDE','LATITUDE'],'KITCHEN','A room or place where food is prepared.']
  ]},
  {id:'curious-kitchen',title:'The Curious Kitchen',subtitle:'A collection of ingredients, flavours and food traditions.',story:'A travelling chef is building a remarkable recipe book. Gather ingredients, learn techniques and explore food traditions from around the world.',mood:'kitchen',levels:[
