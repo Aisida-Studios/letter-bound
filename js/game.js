@@ -1,15 +1,16 @@
 
 import {generateLevel} from './puzzleGenerator.js';
-import {pathBetween,matchPath} from './wordSearch.js';
+import {pathBetween} from './wordSearch.js';
 import {$,$$,toast,modal,formatTime} from './ui.js';
 
-export class Game{
- constructor({progress,onComplete,onHome,onSave,difficulty='auto'}){
+export class Game {
+ constructor({progress,onComplete,onHome,onSave,difficulty='auto'}) {
   Object.assign(this,{progress,onComplete,onHome,onSave,difficulty});
   this.timer=null;
  }
 
- start(level){
+ start(level) {
+  this.stopTimer();
   this.level=level;
   this.data=generateLevel(level,this.difficulty);
   this.phase='theme';
@@ -17,10 +18,7 @@ export class Game{
   this.foundSearch=new Set();
   this.hints=0;
   this.seconds=0;
-  this.dragStart=null;
-  this.dragPath=[];
   this.clickSelection=[];
-  this.suppressClick=false;
   this.paused=false;
   this.render();
   this.timer=setInterval(()=>{
@@ -32,9 +30,14 @@ export class Game{
   },1000);
  }
 
- stopTimer(){clearInterval(this.timer)}
+ stopTimer(){
+  if(this.timer){
+   clearInterval(this.timer);
+   this.timer=null;
+  }
+ }
 
- render(){
+ render() {
   const d=this.data;
   $('#top-level').textContent='LEVEL '+String(this.level).padStart(2,'0');
   $('#app').innerHTML=`
@@ -43,7 +46,7 @@ export class Game{
     <div class="game-heading">
      <div class="eyebrow">${d.collection} · ${d.difficulty}</div>
      <h1>${d.theme}</h1>
-     <p>Trace each themed word through the letter grid, then find the same words below.</p>
+     <p>Find each themed word, then locate the same words in the word search.</p>
     </div>
     <div class="stepper">
      <span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span>
@@ -60,12 +63,12 @@ export class Game{
   else this.bindSearch();
  }
 
- slots(){
-  return `<div class="answer-list">${this.data.words.map((w,i)=>{
+ slots() {
+  return `<div class="answer-list">${this.data.words.map((word,i)=>{
    const found=this.foundTheme.has(i);
    return `<div class="answer-row ${found?'solved':''}">
-    <span class="answer-length">${w.length}</span>
-    <div class="answer-boxes">${[...w].map((ch,j)=>
+    <span class="answer-length">${word.length}</span>
+    <div class="answer-boxes">${[...word].map((ch,j)=>
      `<span class="answer-box ${j===this.data.keyPositions[i]?'key-position':''}">${found?ch:''}</span>`
     ).join('')}</div>
     <span class="answer-status">${found?'✓':''}</span>
@@ -73,24 +76,32 @@ export class Game{
   }).join('')}</div>`;
  }
 
- themeMarkup(){
+ selectionTools() {
+  const found=this.phase==='theme'?this.foundTheme:this.foundSearch;
+  const remaining=this.data.words.filter((_,i)=>!found.has(i));
+  const max=remaining.length?Math.max(...remaining.map(w=>w.length)):0;
+
+  return `<div class="selection-tools">
+   <span id="selection-status" aria-live="polite">Tap letters in any order · 0/${max} selected</span>
+   <button class="btn small" data-action="clear-selection">Clear</button>
+  </div>`;
+ }
+
+ themeMarkup() {
   return `<section class="panel">
    <p class="instruction">Find the ${this.data.words.length} words that match the theme.</p>
-   <p class="helper">Drag through neighbouring letters, or click every letter of a word in any order. Repeated letters must use separate tiles. Use Clear selection to start again. The outlined box in each answer marks the letter used in the final key.</p>
+   <p class="helper">Tap each letter once, in any order, or drag through neighbouring letters. Repeated letters must use different tiles. Different words may share tiles.</p>
    <div class="theme-layout">
     <div class="letter-grid theme-grid" id="theme-grid" role="grid" aria-label="Five by five themed letter grid">
      ${this.data.themeGrid.flatMap((row,r)=>row.map((ch,c)=>{
-      const owners=this.data.themePlacements.map((p,i)=>({p,i})).filter(({p,i})=>
+      const belongsToFound=this.data.themePlacements.some((p,i)=>
        this.foundTheme.has(i)&&p.some(([rr,cc])=>rr===r&&cc===c)
       );
-      return `<button class="letter-cell theme-cell ${owners.length?'selected':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`;
+      return `<button type="button" class="letter-cell theme-cell ${belongsToFound?'selected':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`;
      })).join('')}
     </div>
     <aside class="answer-panel">
-     <div class="selection-tools">
-      <span>Click letters in any order</span>
-      <button class="btn small" data-action="clear-selection">Clear selection</button>
-     </div>
+     ${this.selectionTools()}
      <div class="answer-heading">THEME WORDS <span>${this.foundTheme.size}/${this.data.words.length}</span></div>
      ${this.slots()}
     </aside>
@@ -111,30 +122,29 @@ export class Game{
   </div>`;
  }
 
- searchMarkup(){
+ searchMarkup() {
   return `<section class="panel">
    <p class="instruction">Now find those same ${this.data.words.length} words.</p>
-   <p class="helper">Drag in a straight line, or click all the letters of a word in any order. Repeated letters must use separate tiles. Words may run forwards, backwards, vertically or diagonally. The highlighted letter positions from the word list spell your key.</p>
+   <p class="helper">Tap the letters of a word in any order, or drag in a straight line. Words can run forwards, backwards, vertically or diagonally. Repeated letters must use separate tiles.</p>
    <div class="word-layout">
-    <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
-     ${this.data.search.grid.flatMap((row,r)=>row.map((ch,c)=>
-      `<button class="ws-cell ${this.isFoundCell(r,c)?'found':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`
-     )).join('')}
+    <div class="word-grid-wrap">
+     <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
+      ${this.data.search.grid.flatMap((row,r)=>row.map((ch,c)=>
+       `<button type="button" class="ws-cell ${this.isFoundCell(r,c)?'found':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`
+      )).join('')}
+     </div>
     </div>
     <aside class="word-list">
-     <div class="selection-tools">
-      <span>Click letters in any order</span>
-      <button class="btn small" data-action="clear-selection">Clear selection</button>
-     </div>
+     ${this.selectionTools()}
      <h3>Find these words <small>${this.foundSearch.size}/${this.data.words.length}</small></h3>
-     ${this.data.words.map((w,i)=>
-      `<div class="word-item ${this.foundSearch.has(i)?'done':''}">
-       <span>${[...w].map((ch,j)=>
+     ${this.data.words.map((word,i)=>`
+      <div class="word-item ${this.foundSearch.has(i)?'done':''}">
+       <span>${[...word].map((ch,j)=>
         `<span class="word-char ${j===this.data.keyPositions[i]?'key-char':''}">${ch}</span>`
        ).join('')}</span>
        <span>${this.foundSearch.has(i)?'✓':'—'}</span>
-      </div>`
-     ).join('')}
+      </div>
+     `).join('')}
     </aside>
    </div>
    <div class="game-actions">
@@ -157,325 +167,406 @@ export class Game{
   return this.data.difficulty==='Easy'?4:this.data.difficulty==='Medium'?3:2;
  }
 
- bindCommon(){
-  $$('[data-action]',$('#app')).forEach(b=>
-   b.addEventListener('click',()=>this.action(b.dataset.action))
+ bindCommon() {
+  $$('[data-action]',$('#app')).forEach(button=>
+   button.addEventListener('click',()=>this.action(button.dataset.action))
   );
  }
 
  bindTheme(){
-  const grid=$('#theme-grid');
-  let start=null,path=[],moved=false;
-
-  const cellAt=e=>{
-   const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.theme-cell');
-   return el&&grid.contains(el)?[+el.dataset.r,+el.dataset.c]:null;
-  };
-
-  const paint=()=>{
-   $$('.theme-cell',grid).forEach(x=>x.classList.remove('dragging'));
-   path.forEach(([r,c])=>
-    grid.querySelector(`[data-r="${r}"][data-c="${c}"]`)?.classList.add('dragging')
-   );
-  };
-
-  const finishPath=()=>{
-   if(!moved||!start)return;
-   const index=this.findPlacementIndex(path,this.data.themePlacements,this.foundTheme);
-   if(index!==-1)this.markFound(index,'theme');
-   else if(path.length>1){
-    toast('That chain is not an available theme word');
-    this.beep(180);
-   }
-   start=null;
-   path=[];
-   moved=false;
-   paint();
-  };
-
-  grid.addEventListener('pointerdown',e=>{
-   const p=cellAt(e);
-   if(!p)return;
-   start=p;
-   path=[p];
-   moved=false;
-   grid.setPointerCapture?.(e.pointerId);
-  });
-
-  grid.addEventListener('pointermove',e=>{
-   if(!start)return;
-   const p=cellAt(e);
-   if(!p)return;
-   const last=path[path.length-1];
-   if(p[0]===last[0]&&p[1]===last[1])return;
-   if(Math.abs(p[0]-last[0])<=1&&Math.abs(p[1]-last[1])<=1&&!path.some(([r,c])=>r===p[0]&&c===p[1])){
-    path.push(p);
-    moved=true;
-    paint();
-   }
-  });
-
-  grid.addEventListener('pointerup',()=>{
-   if(moved){
-    this.suppressClick=true;
-    finishPath();
-   }else{
-    start=null;
-    path=[];
-   }
-  });
-
-  grid.addEventListener('pointercancel',()=>{
-   start=null;
-   path=[];
-   moved=false;
-   paint();
-  });
-
-  grid.addEventListener('click',e=>{
-   if(e.detail===0||this.suppressClick){
-    this.suppressClick=false;
-    return;
-   }
-   const el=e.target.closest('.theme-cell');
-   if(!el)return;
-   this.selectAnyOrder([+el.dataset.r,+el.dataset.c],this.data.themePlacements,'theme');
-  });
- }
-
- pathAdjacent(a,b){
-  const dr=b[0]-a[0],dc=b[1]-a[1];
-  const n=Math.max(Math.abs(dr),Math.abs(dc));
-  if(n===0)return [a];
-  const sr=Math.sign(dr),sc=Math.sign(dc);
-  if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc)))return null;
-  return Array.from({length:n+1},(_,i)=>[a[0]+sr*i,a[1]+sc*i]);
+  this.bindGridInput($('#theme-grid'),'theme');
  }
 
  bindSearch(){
-  const grid=$('#word-grid');
+  this.bindGridInput($('#word-grid'),'search');
+ }
 
-  const cellAt=e=>{
-   const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('.ws-cell');
-   return el&&grid.contains(el)?[+el.dataset.r,+el.dataset.c]:null;
+ // One pointer pipeline handles mouse, touch and pen.
+ // A stationary pointer-up is a tap; actual movement is a drag.
+ bindGridInput(grid,phase) {
+  let activePointer=null;
+  let start=null;
+  let path=[];
+  let moved=false;
+  let lastCell=null;
+
+  const cellAt=(x,y)=>{
+   const el=document.elementFromPoint(x,y)?.closest(
+    phase==='theme'?'.theme-cell':'.ws-cell'
+   );
+   return el&&grid.contains(el)
+    ?[Number(el.dataset.r),Number(el.dataset.c)]
+    :null;
   };
 
-  const paint=path=>{
-   $$('.ws-cell.dragging',grid).forEach(x=>x.classList.remove('dragging'));
-   path.forEach(([r,c])=>
+  const paint=coords=>{
+   $$('.dragging',grid).forEach(el=>el.classList.remove('dragging'));
+   coords.forEach(([r,c])=>
     grid.querySelector(`[data-r="${r}"][data-c="${c}"]`)?.classList.add('dragging')
    );
   };
 
-  let start=null,path=[],moved=false;
-
-  const end=()=>{
-   if(!moved||!start)return;
-   const index=this.findPlacementIndex(path,this.data.search.placements,this.foundSearch);
-   if(index!==-1)this.markFound(index,'search');
-   else if(path.length>1){
-    toast('No word found there');
-    this.beep(180);
-   }
+  const reset=()=>{
+   activePointer=null;
    start=null;
    path=[];
+   lastCell=null;
    moved=false;
    paint([]);
   };
 
-  grid.addEventListener('pointerdown',e=>{
-   const p=cellAt(e);
-   if(!p)return;
-   start=p;
-   path=[p];
+  const acceptPath=()=>{
+   if(!moved)return;
+
+   const placements=phase==='theme'
+    ?this.data.themePlacements
+    :this.data.search.placements;
+
+   const found=phase==='theme'
+    ?this.foundTheme
+    :this.foundSearch;
+
+   const index=this.findPlacementIndex(path,placements,found);
+
+   if(index!==-1)this.markFound(index,phase);
+   else{
+    toast('That selection does not match a word');
+    this.beep(180);
+   }
+  };
+
+  grid.addEventListener('pointerdown',event=>{
+   if(event.button!==undefined&&event.button!==0)return;
+
+   const cell=cellAt(event.clientX,event.clientY);
+   if(!cell)return;
+
+   activePointer=event.pointerId;
+   start=cell;
+   lastCell=cell;
+   path=[cell];
    moved=false;
-   grid.setPointerCapture?.(e.pointerId);
+
+   try{grid.setPointerCapture(event.pointerId)}catch{}
   });
 
-  grid.addEventListener('pointermove',e=>{
-   if(!start)return;
-   const p=cellAt(e);
-   if(!p)return;
-   const candidate=pathBetween(start,p);
-   if(candidate){
+  grid.addEventListener('pointermove',event=>{
+   if(activePointer!==event.pointerId||!start)return;
+
+   const cell=cellAt(event.clientX,event.clientY);
+   if(!cell||this.sameCell(cell,lastCell))return;
+
+   if(phase==='theme'){
+    const bridge=this.adjacentPath(lastCell,cell);
+    if(!bridge)return;
+
+    const additions=bridge.slice(1);
+
+    if(additions.some(point=>path.some(old=>this.sameCell(old,point))))return;
+
+    path.push(...additions);
+    lastCell=cell;
+   }else{
+    const candidate=pathBetween(start,cell);
+    if(!candidate)return;
+
     path=candidate;
-    moved=path.length>1;
-    paint(path);
+    lastCell=cell;
+   }
+
+   moved=path.length>1;
+   paint(path);
+  });
+
+  grid.addEventListener('pointerup',event=>{
+   if(activePointer!==event.pointerId||!start)return;
+
+   const tapCell=start;
+
+   if(moved)acceptPath();
+   else this.selectAnyOrder(tapCell,phase);
+
+   reset();
+  });
+
+  grid.addEventListener('pointercancel',event=>{
+   if(activePointer===event.pointerId)reset();
+  });
+
+  grid.addEventListener('lostpointercapture',event=>{
+   if(activePointer===event.pointerId)reset();
+  });
+
+  grid.addEventListener('click',event=>{
+   // detail === 0 identifies keyboard activation.
+   // Pointer taps are handled on pointerup.
+   if(event.detail!==0)return;
+
+   const cellEl=event.target.closest(
+    phase==='theme'?'.theme-cell':'.ws-cell'
+   );
+
+   if(cellEl){
+    this.selectAnyOrder(
+     [Number(cellEl.dataset.r),Number(cellEl.dataset.c)],
+     phase
+    );
    }
   });
-
-  grid.addEventListener('pointerup',()=>{
-   if(moved)this.suppressClick=true;
-   end();
-  });
-
-  grid.addEventListener('pointercancel',()=>{
-   start=null;
-   path=[];
-   moved=false;
-   paint([]);
-  });
-
-  grid.addEventListener('click',e=>{
-   if(e.detail===0||this.suppressClick){
-    this.suppressClick=false;
-    return;
-   }
-   const el=e.target.closest('.ws-cell');
-   if(!el)return;
-   this.selectAnyOrder([+el.dataset.r,+el.dataset.c],this.data.search.placements,'search');
-  });
-
-  grid.addEventListener('contextmenu',e=>e.preventDefault());
  }
 
- selectAnyOrder(cell,placements,phase){
-  const found=phase==='theme'?this.foundTheme:this.foundSearch;
-  const selection=this.clickSelection;
-  const grid=phase==='theme'?$('#theme-grid'):$('#word-grid');
-  const cellKey=([r,c])=>`${r},${c}`;
-  const existing=selection.findIndex(p=>cellKey(p)===cellKey(cell));
+ sameCell(a,b){
+  return a[0]===b[0]&&a[1]===b[1];
+ }
 
-  // A grid cell can only be selected once within a single word attempt.
-  // Clicking it again removes it from the current selection.
-  if(existing!==-1)selection.splice(existing,1);
-  else selection.push(cell);
+ adjacentPath(a,b){
+  const dr=b[0]-a[0];
+  const dc=b[1]-a[1];
+  const steps=Math.max(Math.abs(dr),Math.abs(dc));
 
-  $$('.click-selected',grid).forEach(el=>el.classList.remove('click-selected'));
-  selection.forEach(([r,c])=>
-   grid.querySelector(`[data-r="${r}"][data-c="${c}"]`)?.classList.add('click-selected')
+  if(!steps||!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc)))return null;
+
+  return Array.from({length:steps+1},(_,i)=>[
+   a[0]+Math.sign(dr)*i,
+   a[1]+Math.sign(dc)*i
+  ]);
+ }
+
+ selectAnyOrder(cell,phase) {
+  const placements=phase==='theme'
+   ?this.data.themePlacements
+   :this.data.search.placements;
+
+  const found=phase==='theme'
+   ?this.foundTheme
+   :this.foundSearch;
+
+  const grid=phase==='theme'
+   ?$('#theme-grid')
+   :$('#word-grid');
+
+  const key=([r,c])=>`${r},${c}`;
+  const selected=this.clickSelection;
+
+  const already=selected.findIndex(point=>key(point)===key(cell));
+
+  // A physical tile can only be selected once in one attempt.
+  // Tapping it again removes it. Found words do not lock their tiles.
+  if(already>=0)selected.splice(already,1);
+  else selected.push(cell);
+
+  // Keep only selections that are part of at least one remaining word.
+  const candidates=placements.map((placement,index)=>({placement,index})).filter(({placement,index})=>
+   !found.has(index)&&
+   placement.length>=selected.length&&
+   selected.every(point=>placement.some(candidate=>key(candidate)===key(point)))
   );
 
-  const letterAt=([r,c])=>phase==='theme'?this.data.themeGrid[r][c]:this.data.search.grid[r][c];
-  const sortedLetters=letters=>letters.split('').sort().join('');
-  const selectedLetters=sortedLetters(selection.map(letterAt).join(''));
+  if(!candidates.length&&selected.length){
+   // If the latest tile can begin another word, keep it as a fresh start.
+   const canStart=placements.some((placement,index)=>
+    !found.has(index)&&placement.some(point=>key(point)===key(cell))
+   );
 
-  // Match by letter collection, not click order. Unique coordinates ensure
-  // repeated letters must come from separate physical tiles.
-  const index=placements.findIndex((placement,i)=>
-   !found.has(i)&&placement.length===selection.length&&
-   sortedLetters(placement.map(letterAt).join(''))===selectedLetters
+   this.clickSelection=canStart?[cell]:[];
+   this.beep(180);
+   toast('Those tiles do not belong to the same word');
+  }else{
+   this.clickSelection=selected;
+  }
+
+  this.paintClickSelection(grid);
+
+  const active=this.clickSelection;
+
+  // Match exact grid coordinates, not just the letters.
+  // This prevents false positives and requires separate tiles for repeated letters.
+  const match=placements.findIndex((placement,index)=>
+   !found.has(index)&&
+   placement.length===active.length&&
+   active.length>0&&
+   active.every(point=>placement.some(candidate=>key(candidate)===key(point)))
   );
 
-  if(index!==-1){
+  if(match!==-1){
    this.clickSelection=[];
-   this.markFound(index,phase);
+   this.markFound(match,phase);
    return;
   }
 
-  const maxLength=Math.max(0,...placements.filter((_,i)=>!found.has(i)).map(p=>p.length));
-  if(selection.length>maxLength){
-   this.clickSelection=[];
-   $$('.click-selected',grid).forEach(el=>el.classList.remove('click-selected'));
-  }
+  this.updateSelectionStatus();
  }
 
- clearSelection(){
+ paintClickSelection(grid) {
+  if(!grid)return;
+
+  $$('.click-selected',grid).forEach(el=>
+   el.classList.remove('click-selected')
+  );
+
+  this.clickSelection.forEach(([r,c])=>
+   grid.querySelector(`[data-r="${r}"][data-c="${c}"]`)?.classList.add('click-selected')
+  );
+ }
+
+ updateSelectionStatus() {
+  const status=$('#selection-status');
+  if(!status)return;
+
+  const found=this.phase==='theme'
+   ?this.foundTheme
+   :this.foundSearch;
+
+  const remaining=this.data.words.filter((_,i)=>!found.has(i));
+  const max=remaining.length?Math.max(...remaining.map(word=>word.length)):0;
+
+  status.textContent=`${this.clickSelection.length} / ${max} letters selected`;
+ }
+
+ clearSelection() {
   this.clickSelection=[];
-  $$('.click-selected').forEach(el=>el.classList.remove('click-selected'));
-  toast('Selection cleared');
+  this.paintClickSelection(
+   this.phase==='theme'?$('#theme-grid'):$('#word-grid')
+  );
+  this.updateSelectionStatus();
  }
 
- markFound(index,phase){
+ markFound(index,phase) {
   const found=phase==='theme'?this.foundTheme:this.foundSearch;
+
   found.add(index);
   this.clickSelection=[];
   this.beep(phase==='theme'?620:660);
-  const word=this.data.words[index];
-  toast(`${word} found`);
+
+  toast(`${this.data.words[index]} found`);
   this.render();
  }
 
- action(a){
-  if(a==='clear-selection'){
+ action(action) {
+  if(action==='clear-selection'){
    this.clearSelection();
    return;
   }
-  if(a==='home'){
+
+  if(action==='home'){
    this.stopTimer();
    this.onHome();
    return;
   }
-  if(a==='pause'){
+
+  if(action==='pause'){
    this.paused=true;
-   modal('Game paused','<p>Your progress on this puzzle is still here. The timer is paused.</p>',[
-    {label:'Resume',primary:true,onClick:()=>this.paused=false},
-    {label:'Leave level',onClick:()=>{
-     this.stopTimer();
-     this.onHome();
-    }}
-   ]);
+
+   modal('Game paused',
+    '<p>Your progress on this puzzle is still here. The timer is paused.</p>',
+    [
+     {label:'Resume',primary:true,onClick:()=>this.paused=false},
+     {label:'Leave level',onClick:()=>{
+      this.stopTimer();
+      this.onHome();
+     }}
+    ]
+   );
    return;
   }
-  if(a==='next'&&this.foundTheme.size===this.data.words.length){
+
+  if(action==='next'&&this.foundTheme.size===this.data.words.length){
    this.phase='search';
+   this.clickSelection=[];
    this.render();
    toast(`Key revealed: ${this.data.key}`);
    return;
   }
-  if(a==='hint'){
+
+  if(action==='hint'){
    if(this.hints>=this.hintLimit()){
     toast('No hints remaining');
     return;
    }
+
    this.hints++;
+
    if(this.phase==='theme'){
-    const i=this.data.words.findIndex((_,i)=>!this.foundTheme.has(i));
-    if(i!==-1){
-     const p=this.data.themePlacements[i][0];
-     toast(`Try starting with ${this.data.themeGrid[p[0]][p[1]]} at row ${p[0]+1}, column ${p[1]+1}`);
+    const index=this.data.words.findIndex((_,i)=>!this.foundTheme.has(i));
+
+    if(index!==-1){
+     const [r,c]=this.data.themePlacements[index][0];
+     toast(`Try starting with ${this.data.themeGrid[r][c]} at row ${r+1}, column ${c+1}`);
     }
    }else{
-    const i=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
-    if(i!==-1){
-     const [r,c]=this.data.search.placements[i][0];
+    const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
+
+    if(index!==-1){
+     const [r,c]=this.data.search.placements[index][0];
      toast(`Look near row ${r+1}, column ${c+1}`);
     }
    }
+
    this.render();
    return;
   }
-  if(a==='finish'&&this.foundSearch.size===this.data.words.length)this.finish();
+
+  if(action==='finish'&&this.foundSearch.size===this.data.words.length){
+   this.finish();
+  }
  }
 
- beep(f){
+ beep(frequency) {
   if(!this.progress.settings.sound)return;
+
   try{
-   const C=window.AudioContext||window.webkitAudioContext;
-   this.audio??=new C();
-   const o=this.audio.createOscillator(),g=this.audio.createGain();
-   o.frequency.value=f;
-   g.gain.value=.035;
-   o.connect(g);
-   g.connect(this.audio.destination);
-   o.start();
-   o.stop(this.audio.currentTime+.08);
+   const Audio=window.AudioContext||window.webkitAudioContext;
+   this.audio??=new Audio();
+
+   const oscillator=this.audio.createOscillator();
+   const gain=this.audio.createGain();
+
+   oscillator.frequency.value=frequency;
+   gain.gain.value=.035;
+
+   oscillator.connect(gain);
+   gain.connect(this.audio.destination);
+
+   oscillator.start();
+   oscillator.stop(this.audio.currentTime+.08);
   }catch{}
  }
 
- isFoundCell(r,c){
-  return [...this.foundSearch].some(i=>
-   this.data.search.placements[i].some(([rr,cc])=>rr===r&&cc===c)
+ isFoundCell(r,c) {
+  return [...this.foundSearch].some(index=>
+   this.data.search.placements[index].some(([rr,cc])=>rr===r&&cc===c)
   );
  }
 
- findPlacementIndex(path,placements,found){
-  const key=p=>p.map(([r,c])=>`${r},${c}`).join('|');
-  const selected=key(path);
-  const reversed=key([...path].reverse());
-  return placements.findIndex((p,i)=>
-   !found.has(i)&&(key(p)===selected||key(p)===reversed)
+ findPlacementIndex(path,placements,found) {
+  const canonical=coords=>coords.map(([r,c])=>`${r},${c}`).join('|');
+
+  const selected=canonical(path);
+  const reversed=canonical([...path].reverse());
+
+  return placements.findIndex((placement,index)=>
+   !found.has(index)&&
+   (canonical(placement)===selected||canonical(placement)===reversed)
   );
  }
 
- finish(){
+ finish() {
   this.stopTimer();
+
   const accuracy=Math.max(0,100-this.hints*8);
   const score=Math.max(100,Math.round(
    600+accuracy*4+Math.max(0,300-Math.floor(this.seconds/3))
   ));
-  const result={score,seconds:this.seconds,hints:this.hints,accuracy};
+
+  const result={
+   score,
+   seconds:this.seconds,
+   hints:this.hints,
+   accuracy
+  };
+
   this.onComplete(this.level,result);
+
   modal('Puzzle complete',`
    <div class="completion-mark">✓</div>
    <div class="eyebrow">${this.data.theme} · LEVEL ${this.level}</div>
@@ -485,13 +576,15 @@ export class Game{
     <div><strong>${formatTime(this.seconds)}</strong><span>Time</span></div>
     <div><strong>${this.hints}</strong><span>Hints</span></div>
     <div><strong>${this.data.key}</strong><span>Final key</span></div>
-   </div>`,[
-   {label:'Back to menu',primary:true,onClick:()=>this.onHome()},
-   {label:'Next level',onClick:()=>{
-    this.onHome();
-    setTimeout(()=>document.querySelector('[data-action="play"]')?.click(),0);
-   }}
-  ]);
+   </div>`,
+   [
+    {label:'Back to menu',primary:true,onClick:()=>this.onHome()},
+    {label:'Next level',onClick:()=>{
+     this.onHome();
+     setTimeout(()=>document.querySelector('[data-action="play"]')?.click(),0);
+    }}
+   ]
+  );
  }
 
  destroy(){
