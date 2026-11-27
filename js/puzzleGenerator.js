@@ -1,17 +1,17 @@
 
 const BANK = [
- {collection:'Everyday favourites',theme:'Baked goods',key:'WILDLIFE',words:['SCONE','BROWNIE','BISCUIT','DONUT','CUPCAKE']},
- {collection:'Nature & wildlife',theme:'Wild animals',key:'COUNTRY',words:['TIGER','GIRAFFE','PANTHER','ZEBRA','DOLPHIN']},
- {collection:'Around the world',theme:'Countries',key:'FRUIT',words:['JAPAN','ICELAND','GERMANY','BRAZIL','CANADA']},
- {collection:'Food & drink',theme:'Fruit',key:'COMPUTER',words:['MANGO','APRICOT','CHERRY','BANANA','ORANGE']},
- {collection:'Technology',theme:'Computing',key:'COSMOS',words:['PIXEL','KEYBOARD','MONITOR','CODING','NETWORK']},
- {collection:'Science',theme:'Space',key:'SPORT',words:['COMET','PLANET','GALAXY','NEBULA','SATURN']},
- {collection:'Sport & leisure',theme:'Team sports',key:'TERRAIN',words:['CRICKET','FOOTBALL','NETBALL','HOCKEY','RUGBY']},
- {collection:'Around the world',theme:'Landforms',key:'MUSIC',words:['VALLEY','MOUNTAIN','CANYON','ISLAND','DESERT']},
- {collection:'Everyday favourites',theme:'Musical instruments',key:'GARDEN',words:['PIANO','GUITAR','TRUMPET','CELLO','DRUMS']},
- {collection:'Nature & wildlife',theme:'Garden plants',key:'ITALIAN',words:['TULIP','ORCHID','DAISY','LAVENDER','BAMBOO']},
- {collection:'Food & drink',theme:'Italian food',key:'DOUBLE',words:['PASTA','LASAGNA','RISOTTO','PIZZA','GNOCCHI']},
- {collection:'Wordplay',theme:'Double letters',key:'WORDMASTER',words:['LLAMA','RABBIT','COFFEE','PUZZLE','LETTER']}
+ {collection:'Everyday favourites',theme:'Baked goods',key:'WILDLIFE',keyClue:"The natural world of untamed animals and living things.",words:['SCONE','BROWNIE','BISCUIT','DONUT','CUPCAKE']},
+ {collection:'Nature & wildlife',theme:'Wild animals',key:'COUNTRY',keyClue:"A nation, such as Japan, Brazil or Canada.",words:['TIGER','GIRAFFE','PANTHER','ZEBRA','DOLPHIN']},
+ {collection:'Around the world',theme:'Countries',key:'FRUIT',keyClue:"A sweet or savoury product that grows on a plant.",words:['JAPAN','ICELAND','GERMANY','BRAZIL','CANADA']},
+ {collection:'Food & drink',theme:'Fruit',key:'COMPUTER',keyClue:"A machine used for processing information and running programs.",words:['MANGO','APRICOT','CHERRY','BANANA','ORANGE']},
+ {collection:'Technology',theme:'Computing',key:'COSMOS',keyClue:"The vast universe beyond Earth.",words:['PIXEL','KEYBOARD','MONITOR','CODING','NETWORK']},
+ {collection:'Science',theme:'Space',key:'SPORT',keyClue:"An organised physical activity played for enjoyment or competition.",words:['COMET','PLANET','GALAXY','NEBULA','SATURN']},
+ {collection:'Sport & leisure',theme:'Team sports',key:'TERRAIN',keyClue:"The shape and features of the land in an area.",words:['CRICKET','FOOTBALL','NETBALL','HOCKEY','RUGBY']},
+ {collection:'Around the world',theme:'Landforms',key:'MUSIC',keyClue:"The art of arranging sounds into rhythm and melody.",words:['VALLEY','MOUNTAIN','CANYON','ISLAND','DESERT']},
+ {collection:'Everyday favourites',theme:'Musical instruments',key:'GARDEN',keyClue:"A place where flowers, herbs and vegetables are grown.",words:['PIANO','GUITAR','TRUMPET','CELLO','DRUMS']},
+ {collection:'Nature & wildlife',theme:'Garden plants',key:'ITALIAN',keyClue:"Someone or something connected with Italy.",words:['TULIP','ORCHID','DAISY','LAVENDER','BAMBOO']},
+ {collection:'Food & drink',theme:'Italian food',key:'DOUBLE',keyClue:"To make twice as much, or a pair of something.",words:['PASTA','LASAGNA','RISOTTO','PIZZA','GNOCCHI']},
+ {collection:'Wordplay',theme:'Double letters',key:'WORDMASTER',keyClue:"A person who has exceptional skill with words.",words:['LLAMA','RABBIT','COFFEE','PUZZLE','LETTER']}
 ];
 
 const DIRS=[
