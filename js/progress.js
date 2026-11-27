@@ -12,13 +12,19 @@ export function loadProgress(){
  try{
   const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
   const base=defaults();
+  const completed=saved.completed||{};
+  const legacyScore=Object.values(completed).reduce((sum,item)=>sum+(item.best||item.score||0),0);
+  const legacyHistory=Object.entries(completed).map(([level,item])=>({
+   level:Number(level),theme:'',score:item.score||item.best||0,seconds:item.seconds||0,
+   hints:item.hints||0,completedAt:item.completedAt||new Date().toISOString(),type:'level',challenge:null
+  })).sort((a,b)=>new Date(b.completedAt)-new Date(a.completedAt));
   return {
    ...base,...saved,
-   account:{...base.account,...saved.account},
+   account:{...base.account,score:saved.account?.score??legacyScore,currentLevel:saved.account?.currentLevel??saved.unlocked??1,...saved.account},
    stats:{...base.stats,...saved.stats},
    settings:{...base.settings,...saved.settings},
    daily:{...base.daily,...saved.daily,completed:{...base.daily.completed,...saved.daily?.completed}},
-   history:Array.isArray(saved.history)?saved.history:[]
+   history:Array.isArray(saved.history)?saved.history:legacyHistory
   };
  }catch{return defaults()}
 }
