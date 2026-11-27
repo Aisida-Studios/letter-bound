@@ -165,7 +165,7 @@ export function makeWordSearch(words,size=11,dirs=DIRS,rng=Math.random){
 }
 export function generateLevel(level){
  const data=getLevelData(level);
- const themeSize=4+data.stars;
+ const themeSize=5+data.stars;
  const searchSize=8+data.stars*2;
  const theme=makeThemeGrid(data.words,themeSize);
  const searchWords=[...data.words,data.key];
