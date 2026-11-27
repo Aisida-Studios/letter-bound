@@ -9,9 +9,11 @@ export class Game {
   this.timer=null;
  }
 
- start(level) {
+ start(level,options={}) {
   this.stopTimer();
+  this.dailyChallenge=options.dailyChallenge||null;
   this.level=level;
+  this.dailyChallenge=null;
   this.data=generateLevel(level,this.difficulty);
   this.phase='theme';
   this.foundTheme=new Set();
@@ -516,21 +518,32 @@ export class Game {
 
    if(this.phase==='theme'){
     const index=this.data.words.findIndex((_,i)=>!this.foundTheme.has(i));
-
-    if(index!==-1){
-     const [r,c]=this.data.themePlacements[index][0];
-     toast(`Try starting with ${this.data.themeGrid[r][c]} at row ${r+1}, column ${c+1}`);
+    const placement=this.data.themePlacements[index];
+    if(placement){
+     const [r,c]=placement[0];
+     const word=this.data.words[index];
+     const stage=this.hints%3;
+     const message=stage===0
+      ? `A ${word.length}-letter word begins with “${word[0]}”. Look near row ${r+1}, column ${c+1}.`
+      :stage===1
+       ? `The word starts at row ${r+1}, column ${c+1} and ends with “${word.at(-1)}”.`
+       : `The first two letters are “${word.slice(0,2)}”. Start at row ${r+1}, column ${c+1}.`;
+     toast(message);
     }
    }else{
     const allListed=this.data.words.every((_,i)=>this.foundSearch.has(i));
     const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
-    const placement=allListed
-     ?this.data.search.placements[this.data.words.length]
-     :index!==-1?this.data.search.placements[index]:null;
-
+    const targetIndex=allListed?this.data.words.length:index;
+    const placement=targetIndex>=0?this.data.search.placements[targetIndex]:null;
     if(placement){
      const [r,c]=placement[0];
-     toast(`Look near row ${r+1}, column ${c+1}`);
+     const word=allListed?null:this.data.words[index];
+     const stage=this.hints%3;
+     const message=allListed
+      ?stage===0?`The hidden word starts near row ${r+1}, column ${c+1}.`:`Search from row ${r+1}, column ${c+1}; the hidden word has ${this.data.key.length} letters.`
+      :stage===0?`“${word[0]}” is the first letter. Look near row ${r+1}, column ${c+1}.`
+      :stage===1?`The word has ${word.length} letters and ends in “${word.at(-1)}”.`:`Look near row ${r+1}, column ${c+1}; its first two letters are “${word.slice(0,2)}”.`;
+     toast(message);
     }
    }
 
@@ -545,22 +558,27 @@ export class Game {
 
  beep(frequency) {
   if(!this.progress.settings.sound)return;
-
   try{
    const Audio=window.AudioContext||window.webkitAudioContext;
    this.audio??=new Audio();
-
-   const oscillator=this.audio.createOscillator();
-   const gain=this.audio.createGain();
-
-   oscillator.frequency.value=frequency;
-   gain.gain.value=.035;
-
-   oscillator.connect(gain);
-   gain.connect(this.audio.destination);
-
-   oscillator.start();
-   oscillator.stop(this.audio.currentTime+.08);
+   if(this.audio.state==='suspended')this.audio.resume();
+   const notes=frequency>=880?[frequency,frequency*1.25,frequency*1.5]
+    :frequency>=600?[frequency,frequency*1.2]
+    :[frequency];
+   notes.forEach((note,index)=>{
+    const oscillator=this.audio.createOscillator();
+    const gain=this.audio.createGain();
+    const start=this.audio.currentTime+index*.075;
+    oscillator.type=frequency>=600?'sine':'triangle';
+    oscillator.frequency.setValueAtTime(note,start);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(.045,start+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+.16);
+    oscillator.connect(gain);
+    gain.connect(this.audio.destination);
+    oscillator.start(start);
+    oscillator.stop(start+.17);
+   });
   }catch{}
  }
 
@@ -595,7 +613,8 @@ export class Game {
    seconds:this.seconds,
    hints:this.hints,
    accuracy,
-   key:this.data.key
+   key:this.data.key,
+   ...(this.dailyChallenge?{dailyChallenge:this.dailyChallenge}: {})
   };
 
   this.onComplete(this.level,result);
