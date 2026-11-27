@@ -1,17 +1,17 @@
 
 const BANK = [
- {collection:'Everyday favourites',theme:'Baked goods',words:['SCONE','BROWNIE','BISCUIT','DONUT','CUPCAKE']},
- {collection:'Nature & wildlife',theme:'Wild animals',words:['TIGER','GIRAFFE','PANTHER','ZEBRA','DOLPHIN']},
- {collection:'Around the world',theme:'Countries',words:['JAPAN','ICELAND','GERMANY','BRAZIL','CANADA']},
- {collection:'Food & drink',theme:'Fruit',words:['MANGO','APRICOT','CHERRY','BANANA','ORANGE']},
- {collection:'Technology',theme:'Computing',words:['PIXEL','KEYBOARD','MONITOR','CODING','NETWORK']},
- {collection:'Science',theme:'Space',words:['COMET','PLANET','GALAXY','NEBULA','SATURN']},
- {collection:'Sport & leisure',theme:'Team sports',words:['CRICKET','FOOTBALL','NETBALL','HOCKEY','RUGBY']},
- {collection:'Around the world',theme:'Landforms',words:['VALLEY','MOUNTAIN','CANYON','ISLAND','DESERT']},
- {collection:'Everyday favourites',theme:'Musical instruments',words:['PIANO','GUITAR','TRUMPET','CELLO','DRUMS']},
- {collection:'Nature & wildlife',theme:'Garden plants',words:['TULIP','ORCHID','DAISY','LAVENDER','BAMBOO']},
- {collection:'Food & drink',theme:'Italian food',words:['PASTA','LASAGNA','RISOTTO','PIZZA','GNOCCHI']},
- {collection:'Wordplay',theme:'Double letters',words:['LLAMA','RABBIT','COFFEE','PUZZLE','LETTER']}
+ {collection:'Everyday favourites',theme:'Baked goods',key:'WILDLIFE',words:['SCONE','BROWNIE','BISCUIT','DONUT','CUPCAKE']},
+ {collection:'Nature & wildlife',theme:'Wild animals',key:'COUNTRY',words:['TIGER','GIRAFFE','PANTHER','ZEBRA','DOLPHIN']},
+ {collection:'Around the world',theme:'Countries',key:'FRUIT',words:['JAPAN','ICELAND','GERMANY','BRAZIL','CANADA']},
+ {collection:'Food & drink',theme:'Fruit',key:'COMPUTER',words:['MANGO','APRICOT','CHERRY','BANANA','ORANGE']},
+ {collection:'Technology',theme:'Computing',key:'COSMOS',words:['PIXEL','KEYBOARD','MONITOR','CODING','NETWORK']},
+ {collection:'Science',theme:'Space',key:'SPORT',words:['COMET','PLANET','GALAXY','NEBULA','SATURN']},
+ {collection:'Sport & leisure',theme:'Team sports',key:'TERRAIN',words:['CRICKET','FOOTBALL','NETBALL','HOCKEY','RUGBY']},
+ {collection:'Around the world',theme:'Landforms',key:'MUSIC',words:['VALLEY','MOUNTAIN','CANYON','ISLAND','DESERT']},
+ {collection:'Everyday favourites',theme:'Musical instruments',key:'GARDEN',words:['PIANO','GUITAR','TRUMPET','CELLO','DRUMS']},
+ {collection:'Nature & wildlife',theme:'Garden plants',key:'ITALIAN',words:['TULIP','ORCHID','DAISY','LAVENDER','BAMBOO']},
+ {collection:'Food & drink',theme:'Italian food',key:'DOUBLE',words:['PASTA','LASAGNA','RISOTTO','PIZZA','GNOCCHI']},
+ {collection:'Wordplay',theme:'Double letters',key:'WORDMASTER',words:['LLAMA','RABBIT','COFFEE','PUZZLE','LETTER']}
 ];
 
 const DIRS=[
@@ -262,13 +262,12 @@ export function generateLevel(level,difficultyOverride='auto'){
 
  const theme=makeThemeGrid(data.words);
 
- const keyPositions=data.words.map(word=>Math.floor(word.length/2));
-
- const key=data.words.map((word,i)=>
-  word[keyPositions[i]]
- ).join('');
-
- const search=makeWordSearch(data.words,difficulty);
+ // The key is a real bridge to the next level's theme. It is an extra
+ // word-search target, not a code assembled from arbitrary letter positions.
+ const key=data.key;
+ const keyPositions=[];
+ const searchWords=[...data.words,key];
+ const search=makeWordSearch(searchWords,difficulty);
 
  return {
   level,
@@ -278,6 +277,7 @@ export function generateLevel(level,difficultyOverride='auto'){
   themePlacements:theme.placements,
   keyPositions,
   key,
+  searchWords,
   search
  };
 }
