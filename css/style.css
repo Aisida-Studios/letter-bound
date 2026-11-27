@@ -235,3 +235,29 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
   letter-spacing: .8px;
 }
 .unlock-key { white-space: nowrap; }
+
+/* Clue for the unlisted bridge word, shown only after the five listed words. */
+.hidden-word-clue {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gold) 8%, var(--surface));
+}
+.hidden-word-clue .eyebrow {
+  color: var(--gold);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.hidden-word-clue p {
+  margin: 8px 0 6px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.hidden-word-clue small,
+.search-progress {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
