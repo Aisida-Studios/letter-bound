@@ -69,7 +69,7 @@ export class Game {
    return `<div class="answer-row ${found?'solved':''}">
     <span class="answer-length">${word.length}</span>
     <div class="answer-boxes">${[...word].map((ch,j)=>
-     `<span class="answer-box ${j===this.data.keyPositions[i]?'key-position':''}">${found?ch:''}</span>`
+     `<span class="answer-box">${found?ch:''}</span>`
     ).join('')}</div>
     <span class="answer-status">${found?'✓':''}</span>
    </div>`;
@@ -78,7 +78,8 @@ export class Game {
 
  selectionTools() {
   const found=this.phase==='theme'?this.foundTheme:this.foundSearch;
-  const remaining=this.data.words.filter((_,i)=>!found.has(i));
+  const targetWords=this.phase==='theme'?this.data.words:this.data.searchWords;
+  const remaining=targetWords.filter((_,i)=>!found.has(i));
   const max=remaining.length?Math.max(...remaining.map(w=>w.length)):0;
 
   return `<div class="selection-tools">
@@ -125,14 +126,14 @@ export class Game {
   </section>
   <div class="game-meta">
    <span>WORDS FOUND: ${this.foundTheme.size}/${this.data.words.length}</span>
-   <span>KEY: ${this.foundTheme.size===this.data.words.length?this.data.key:'?????'}</span>
+   <span>NEXT KEY: FIND IT IN THE WORD SEARCH</span>
   </div>`;
  }
 
  searchMarkup() {
   return `<section class="panel">
-   <p class="instruction">Now find those same ${this.data.words.length} words.</p>
-   <p class="helper">Tap the letters of a word in any order, or drag in a straight line. Words can run forwards, backwards, vertically or diagonally. Repeated letters must use separate tiles.</p>
+   <p class="instruction">Find the five theme words again, plus the hidden bridge word that unlocks the next theme.</p>
+   <p class="helper">The final word is your key to the next level. Tap letters in any order or drag in a straight line. Words can run forwards, backwards, vertically or diagonally.</p>
    <div class="word-layout">
     <div class="word-grid-wrap">
      <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
@@ -143,11 +144,11 @@ export class Game {
     </div>
     <aside class="word-list">
      ${this.selectionTools()}
-     <h3>Find these words <small>${this.foundSearch.size}/${this.data.words.length}</small></h3>
-     ${this.data.words.map((word,i)=>`
-      <div class="word-item ${this.foundSearch.has(i)?'done':''}">
+     <h3>Find these words <small>${this.foundSearch.size}/${this.data.searchWords.length}</small></h3>
+     ${this.data.searchWords.map((word,i)=>`
+      <div class="word-item ${this.foundSearch.has(i)?'done':''} ${i===this.data.words.length?'key-word-item':''}">
        <span>${[...word].map((ch,j)=>
-        `<span class="word-char ${j===this.data.keyPositions[i]?'key-char':''}">${ch}</span>`
+        `<span class="word-char">${ch}</span>`
        ).join('')}</span>
        <span>${this.foundSearch.has(i)?'✓':'—'}</span>
       </div>
@@ -160,13 +161,13 @@ export class Game {
      <button class="btn small" data-action="pause">Pause</button>
     </div>
     <div class="action-right">
-     <button class="btn primary" data-action="finish" ${this.foundSearch.size!==this.data.words.length?'disabled':''}>Complete level</button>
+     <button class="btn primary" data-action="finish" ${this.foundSearch.size!==this.data.searchWords.length?'disabled':''}>Complete level</button>
     </div>
    </div>
   </section>
   <div class="game-meta">
    <span>HINTS USED: ${this.hints}</span>
-   <span>FINAL KEY: ${this.foundSearch.size===this.data.words.length?this.data.key:'— — — — —'}</span>
+   <span>KEY: ${this.foundSearch.has(this.data.words.length)?this.data.key:'— — — — —'}</span>
   </div>`;
  }
 
@@ -424,7 +425,8 @@ export class Game {
    ?this.foundTheme
    :this.foundSearch;
 
-  const remaining=this.data.words.filter((_,i)=>!found.has(i));
+  const targetWords=this.phase==='theme'?this.data.words:this.data.searchWords;
+  const remaining=targetWords.filter((_,i)=>!found.has(i));
   const max=remaining.length?Math.max(...remaining.map(word=>word.length)):0;
 
   status.textContent=`${this.clickSelection.length} / ${max} letters selected`;
@@ -445,7 +447,7 @@ export class Game {
   this.clickSelection=[];
   this.beep(phase==='theme'?620:660);
 
-  toast(`${this.data.words[index]} found`);
+  toast(phase==='search'&&index===this.data.words.length?`Key unlocked: ${this.data.key}`:`${this.data.words[index]} found`);
   this.render();
  }
 
@@ -501,7 +503,7 @@ export class Game {
      toast(`Try starting with ${this.data.themeGrid[r][c]} at row ${r+1}, column ${c+1}`);
     }
    }else{
-    const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
+    const index=this.data.searchWords.findIndex((_,i)=>!this.foundSearch.has(i));
 
     if(index!==-1){
      const [r,c]=this.data.search.placements[index][0];
@@ -513,7 +515,7 @@ export class Game {
    return;
   }
 
-  if(action==='finish'&&this.foundSearch.size===this.data.words.length){
+  if(action==='finish'&&this.foundSearch.size===this.data.searchWords.length){
    this.finish();
   }
  }
@@ -579,7 +581,7 @@ export class Game {
    <div class="completion-mark">✓</div>
    <div class="eyebrow">${this.data.theme} · LEVEL ${this.level}</div>
    <div class="result-score">${score.toLocaleString()} <small>PTS</small></div>
-   <p>You found every theme word and completed the word search.</p>
+   <p>You found every theme word and the bridge word for the next level.</p>
    <div class="result-details">
     <div><strong>${formatTime(this.seconds)}</strong><span>Time</span></div>
     <div><strong>${this.hints}</strong><span>Hints</span></div>
