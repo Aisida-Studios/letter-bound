@@ -1,3 +1,4 @@
+
 const BANK = [
  {collection:'Everyday favourites',theme:'Baked goods',words:['SCONE','BROWNIE','BISCUIT','DONUT','CUPCAKE']},
  {collection:'Nature & wildlife',theme:'Wild animals',words:['TIGER','GIRAFFE','PANTHER','ZEBRA','DOLPHIN']},
@@ -12,87 +13,271 @@ const BANK = [
  {collection:'Food & drink',theme:'Italian food',words:['PASTA','LASAGNA','RISOTTO','PIZZA','GNOCCHI']},
  {collection:'Wordplay',theme:'Double letters',words:['LLAMA','RABBIT','COFFEE','PUZZLE','LETTER']}
 ];
-const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+
+const DIRS=[
+ [-1,-1],[-1,0],[-1,1],
+ [0,-1],[0,1],
+ [1,-1],[1,0],[1,1]
+];
+
 const rand=n=>Math.floor(Math.random()*n);
-const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=rand(i+1);[x[i],x[j]]=[x[j],x[i]]}return x};
-export function getLevelData(level){return BANK[(level-1)%BANK.length]}
-export function getDifficulty(level){return level<=4?'Easy':level<=8?'Medium':'Hard'}
+
+const shuffle=a=>{
+ const x=[...a];
+ for(let i=x.length-1;i>0;i--){
+  const j=rand(i+1);
+  [x[i],x[j]]=[x[j],x[i]];
+ }
+ return x;
+};
+
+export function getLevelData(level){
+ return BANK[(level-1)%BANK.length];
+}
+
+export function getDifficulty(level){
+ return level<=4?'Easy':level<=8?'Medium':'Hard';
+}
+
 function candidatePaths(word,grid,limit=120){
  const out=[];
+
  function walk(index,r,c,path,used){
   if(out.length>=limit)return;
-  if(index===word.length){out.push(path);return}
+
+  if(index===word.length){
+   out.push(path);
+   return;
+  }
+
   for(const [dr,dc] of shuffle(DIRS)){
    const nr=r+dr,nc=c+dc,k=nr*5+nc;
+
    if(nr<0||nr>=5||nc<0||nc>=5||used.has(k))continue;
-   const existing=grid[nr][nc];if(existing&&existing!==word[index])continue;
-   used.add(k);walk(index+1,nr,nc,[...path,[nr,nc]],used);used.delete(k);
+
+   const existing=grid[nr][nc];
+   if(existing&&existing!==word[index])continue;
+
+   used.add(k);
+   walk(index+1,nr,nc,[...path,[nr,nc]],used);
+   used.delete(k);
   }
  }
- for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(!grid[r][c]||grid[r][c]===word[0])walk(1,r,c,[[r,c]],new Set([r*5+c]));
+
+ for(let r=0;r<5;r++){
+  for(let c=0;c<5;c++){
+   if(!grid[r][c]||grid[r][c]===word[0]){
+    walk(1,r,c,[[r,c]],new Set([r*5+c]));
+   }
+  }
+ }
+
  return shuffle(out);
 }
+
 function canonicalPath(path){
  const forward=path.map(([r,c])=>`${r},${c}`).join('|');
  const backward=[...path].reverse().map(([r,c])=>`${r},${c}`).join('|');
  return forward<backward?forward:backward;
 }
+
 export function makeThemeGrid(words){
  const grid=Array.from({length:5},()=>Array(5).fill(''));
  const placements=Array(words.length).fill(null);
- const ordered=words.map((word,index)=>({word,index})).sort((a,b)=>b.word.length-a.word.length);
+
+ const ordered=words.map((word,index)=>({word,index}))
+  .sort((a,b)=>b.word.length-a.word.length);
+
  function solve(i){
   if(i===ordered.length)return true;
+
   const {word,index}=ordered[i];
-  const usedPaths=new Set(placements.filter(Boolean).map(canonicalPath));
-  const candidates=candidatePaths(word,grid,180).filter(path=>!usedPaths.has(canonicalPath(path)));
+
+  const usedPaths=new Set(
+   placements.filter(Boolean).map(canonicalPath)
+  );
+
+  const candidates=candidatePaths(word,grid,180)
+   .filter(path=>!usedPaths.has(canonicalPath(path)));
+
   for(const path of candidates){
    let valid=true;
-   for(let j=0;j<path.length;j++){const [r,c]=path[j];if(grid[r][c]&&grid[r][c]!==word[j]){valid=false;break}}
+
+   for(let j=0;j<path.length;j++){
+    const [r,c]=path[j];
+    if(grid[r][c]&&grid[r][c]!==word[j]){
+     valid=false;
+     break;
+    }
+   }
+
    if(!valid)continue;
-   const changed=[];path.forEach(([r,c],j)=>{if(!grid[r][c]){grid[r][c]=word[j];changed.push([r,c])}});
+
+   const changed=[];
+
+   path.forEach(([r,c],j)=>{
+    if(!grid[r][c]){
+     grid[r][c]=word[j];
+     changed.push([r,c]);
+    }
+   });
+
    placements[index]=path;
+
    if(solve(i+1))return true;
-   placements[index]=null;changed.forEach(([r,c])=>grid[r][c]='');
+
+   placements[index]=null;
+   changed.forEach(([r,c])=>grid[r][c]='');
   }
+
   return false;
  }
- if(!solve(0))throw new Error('Could not construct theme grid for '+words.join(', '));
- for(let r=0;r<5;r++)for(let c=0;c<5;c++)if(!grid[r][c])grid[r][c]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[rand(26)];
- for(let i=0;i<words.length;i++)if(placements[i].map(([r,c])=>grid[r][c]).join('')!==words[i])throw new Error('Theme path validation failed: '+words[i]);
+
+ if(!solve(0)){
+  throw new Error('Could not construct theme grid for '+words.join(', '));
+ }
+
+ for(let r=0;r<5;r++){
+  for(let c=0;c<5;c++){
+   if(!grid[r][c]){
+    grid[r][c]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[rand(26)];
+   }
+  }
+ }
+
+ for(let i=0;i<words.length;i++){
+  if(placements[i].map(([r,c])=>grid[r][c]).join('')!==words[i]){
+   throw new Error('Theme path validation failed: '+words[i]);
+  }
+ }
+
  return {grid,placements};
 }
+
 function placeWord(grid,word,size,dirs,usedPaths){
  for(let attempt=0;attempt<800;attempt++){
-  const [dr,dc]=dirs[rand(dirs.length)],r=rand(size),c=rand(size),er=r+dr*(word.length-1),ec=c+dc*(word.length-1);
+  const [dr,dc]=dirs[rand(dirs.length)];
+  const r=rand(size),c=rand(size);
+  const er=r+dr*(word.length-1);
+  const ec=c+dc*(word.length-1);
+
   if(er<0||er>=size||ec<0||ec>=size)continue;
-  const path=Array.from({length:word.length},(_,i)=>[r+dr*i,c+dc*i]);
+
+  const path=Array.from({length:word.length},(_,i)=>[
+   r+dr*i,c+dc*i
+  ]);
+
   if(usedPaths.has(canonicalPath(path)))continue;
-  let ok=true;for(let i=0;i<word.length;i++){const [rr,cc]=path[i],ch=grid[rr][cc];if(ch&&ch!==word[i]){ok=false;break}}
+
+  let ok=true;
+
+  for(let i=0;i<word.length;i++){
+   const [rr,cc]=path[i];
+   const ch=grid[rr][cc];
+
+   if(ch&&ch!==word[i]){
+    ok=false;
+    break;
+   }
+  }
+
   if(!ok)continue;
+
   path.forEach(([rr,cc],i)=>grid[rr][cc]=word[i]);
   usedPaths.add(canonicalPath(path));
+
   return path;
  }
+
  return null;
 }
+
 export function makeWordSearch(words,difficulty){
- const cfg={Easy:{size:13,dirs:[[0,1],[1,0],[0,-1],[-1,0]]},Medium:{size:17,dirs:DIRS},Hard:{size:21,dirs:DIRS}}[difficulty];
+ const cfg={
+  Easy:{
+   size:11,
+   dirs:[[0,1],[1,0],[0,-1],[-1,0]]
+  },
+  Medium:{
+   size:12,
+   dirs:DIRS
+  },
+  Hard:{
+   size:13,
+   dirs:DIRS
+  }
+ }[difficulty];
+
  for(let attempt=0;attempt<40;attempt++){
-  const grid=Array.from({length:cfg.size},()=>Array(cfg.size).fill('')),placements=Array(words.length).fill(null),usedPaths=new Set();let ok=true;
-  const ordered=words.map((word,index)=>({word,index})).sort((a,b)=>b.word.length-a.word.length);
-  for(const {word,index} of ordered){const path=placeWord(grid,word,cfg.size,cfg.dirs,usedPaths);if(!path){ok=false;break}placements[index]=path}
+  const grid=Array.from({length:cfg.size},()=>Array(cfg.size).fill(''));
+  const placements=Array(words.length).fill(null);
+  const usedPaths=new Set();
+  let ok=true;
+
+  const ordered=words.map((word,index)=>({word,index}))
+   .sort((a,b)=>b.word.length-a.word.length);
+
+  for(const {word,index} of ordered){
+   const path=placeWord(grid,word,cfg.size,cfg.dirs,usedPaths);
+
+   if(!path){
+    ok=false;
+    break;
+   }
+
+   placements[index]=path;
+  }
+
   if(!ok)continue;
-  for(let r=0;r<cfg.size;r++)for(let c=0;c<cfg.size;c++)if(!grid[r][c])grid[r][c]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[rand(26)];
-  if(words.every((w,i)=>placements[i].map(([r,c])=>grid[r][c]).join('')===w))return {grid,placements,words:[...words],size:cfg.size};
+
+  for(let r=0;r<cfg.size;r++){
+   for(let c=0;c<cfg.size;c++){
+    if(!grid[r][c]){
+     grid[r][c]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[rand(26)];
+    }
+   }
+  }
+
+  if(words.every((word,i)=>
+   placements[i].map(([r,c])=>grid[r][c]).join('')===word
+  )){
+   return {
+    grid,
+    placements,
+    words:[...words],
+    size:cfg.size
+   };
+  }
  }
+
  throw new Error('Word search placement failed');
 }
+
 export function generateLevel(level,difficultyOverride='auto'){
- const data=getLevelData(level),difficulty=difficultyOverride==='auto'?getDifficulty(level):difficultyOverride;
+ const data=getLevelData(level);
+
+ const difficulty=difficultyOverride==='auto'
+  ?getDifficulty(level)
+  :difficultyOverride;
+
  const theme=makeThemeGrid(data.words);
- const keyPositions=data.words.map(w=>Math.floor(w.length/2));
- const key=data.words.map((w,i)=>w[keyPositions[i]]).join('');
+
+ const keyPositions=data.words.map(word=>Math.floor(word.length/2));
+
+ const key=data.words.map((word,i)=>
+  word[keyPositions[i]]
+ ).join('');
+
  const search=makeWordSearch(data.words,difficulty);
- return {level,difficulty,...data,themeGrid:theme.grid,themePlacements:theme.placements,keyPositions,key,search};
+
+ return {
+  level,
+  difficulty,
+  ...data,
+  themeGrid:theme.grid,
+  themePlacements:theme.placements,
+  keyPositions,
+  key,
+  search
+ };
 }
