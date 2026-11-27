@@ -24,18 +24,23 @@ export function loadProgress(){
 }
 export function saveProgress(data){localStorage.setItem(KEY,JSON.stringify(data))}
 export function completeLevel(progress,level,result){
- const old=progress.completed[level];
  const now=new Date();
  const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
- progress.completed[level]={
-  ...result,
-  completedAt:now.toISOString(),
-  best:Math.max(old?.best||0,result.score)
- };
- progress.unlocked=Math.max(progress.unlocked,level+1);
+ const isDaily=!!result.dailyChallenge;
+ // Daily runs contribute to the account and history, but never grant campaign keys
+ // or mark a normal level as completed.
+ if(!isDaily){
+  const old=progress.completed[level];
+  progress.completed[level]={
+   ...result,
+   completedAt:now.toISOString(),
+   best:Math.max(old?.best||0,result.score)
+  };
+  progress.unlocked=Math.max(progress.unlocked,level+1);
+ }
  progress.account??={score:0,currentLevel:1};
  progress.account.score=(progress.account.score||0)+result.score;
- progress.account.currentLevel=Math.max(progress.account.currentLevel||1,Math.min(level+1,12));
+ if(!isDaily)progress.account.currentLevel=Math.max(progress.account.currentLevel||1,Math.min(level+1,12));
  progress.history??=[];
  progress.history.unshift({
   level,
@@ -44,7 +49,7 @@ export function completeLevel(progress,level,result){
   seconds:result.seconds,
   hints:result.hints,
   completedAt:now.toISOString(),
-  type:result.dailyChallenge?'daily':'level',
+  type:isDaily?'daily':'level',
   challenge:result.dailyChallenge||null
  });
  progress.history=progress.history.slice(0,100);
@@ -55,11 +60,9 @@ export function completeLevel(progress,level,result){
  const yesterdayKey=[yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,'0'),String(yesterday.getDate()).padStart(2,'0')].join('-');
  progress.stats.streak=progress.stats.lastDay===yesterdayKey?progress.stats.streak+1:progress.stats.lastDay===today?progress.stats.streak:1;
  progress.stats.lastDay=today;
- if(result.dailyChallenge){
+ if(isDaily){
   progress.daily.completed??={};
-  progress.daily.completed[result.dailyChallenge]={
-   score:result.score,level,completedAt:now.toISOString()
-  };
+  progress.daily.completed[result.dailyChallenge]={score:result.score,level,completedAt:now.toISOString()};
   progress.daily.date=today;
   progress.daily.level=level;
  }
