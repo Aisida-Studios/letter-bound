@@ -46,7 +46,7 @@ export class Game {
     <div class="game-heading">
      <div class="eyebrow">${d.collection} · ${d.difficulty}</div>
      <h1>${d.theme}</h1>
-     <p>Find each themed word, then locate the same words in the word search.</p>
+     <p>Find the theme words, then uncover the bridge word that opens the next theme.</p>
     </div>
     <div class="stepper">
      <span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span>
@@ -483,7 +483,7 @@ export class Game {
    this.phase='search';
    this.clickSelection=[];
    this.render();
-   toast(`Key revealed: ${this.data.key}`);
+   toast('Find the bridge word to unlock the next theme');
    return;
   }
 
