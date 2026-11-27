@@ -13,7 +13,6 @@ export class Game {
   this.stopTimer();
   this.dailyChallenge=options.dailyChallenge||null;
   this.level=level;
-  this.dailyChallenge=null;
   this.data=generateLevel(level,this.difficulty);
   this.phase='theme';
   this.foundTheme=new Set();
