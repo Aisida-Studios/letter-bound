@@ -342,3 +342,6 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
  .chapter-card{min-height:145px;padding:12px}
 }
 @media(max-width:390px){.chapter-grid{grid-template-columns:1fr}.chapter-card{min-height:125px}}
+
+.score-feedback{padding:10px 12px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;font-size:12px!important}
+.dark .score-feedback{color:var(--ink)}
