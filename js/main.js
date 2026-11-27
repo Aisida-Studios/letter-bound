@@ -140,7 +140,7 @@ function stats(){
  </div>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
  ${history.length?history.map(item=>{
-  const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
+  const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):item.type==='legacy'?'Previous version · Level '+String(item.level).padStart(2,'0'):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
   return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · run score ${item.score.toLocaleString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints</small></span><strong>+${(item.earned??item.score).toLocaleString()} account pts</strong></div>`;
  }).join(''):'<p class="helper">Complete a chapter or daily challenge to start your history.</p>'}
  </section>`;
