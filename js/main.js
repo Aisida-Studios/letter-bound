@@ -120,7 +120,7 @@ function groupLevelsPage(index){
   return `<button class="chapter-card ${result?'completed':''}" data-level="${level}">
    <span class="chapter-top"><span>CHAPTER ${String(i+1).padStart(2,'0')}</span><span class="chapter-stars">${'★'.repeat(stars)}<span>${'☆'.repeat(3-stars)}</span></span></span>
    <strong>${data.theme}</strong>
-   <small>${data.difficulty} · ${data.themeGridSize||data.stars===1?5:data.stars===2?6:7}×${data.stars===1?5:data.stars===2?6:7} grid</small>
+   <small>${data.difficulty} · ${data.stars+4}×${data.stars+4} grid</small>
    <span class="chapter-best">${result?'PERSONAL BEST · '+result.best.toLocaleString()+' PTS':'NOT COMPLETED'}</span>
   </button>`;
  }).join('')}
