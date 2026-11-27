@@ -1,5 +1,5 @@
 
-import {generateLevel} from './puzzleGenerator.js';
+import {generateLevel,generateDailyChallenge} from './puzzleGenerator.js';
 import {pathBetween} from './wordSearch.js';
 import {$,$$,toast,modal,formatTime} from './ui.js';
 
@@ -13,8 +13,9 @@ export class Game {
   this.stopTimer();
   this.dailyChallenge=options.dailyChallenge||null;
   this.level=level;
-  this.data=generateLevel(level,this.difficulty);
-  this.phase='theme';
+  this.data=this.dailyChallenge?generateDailyChallenge(options.dailyDate):generateLevel(level);
+  this.dailyDate=options.dailyDate||null;
+  this.phase=this.dailyChallenge?'search':'theme';
   this.foundTheme=new Set();
   this.foundSearch=new Set();
   this.hints=0;
@@ -42,17 +43,15 @@ export class Game {
   const d=this.data;
   $('#top-level').textContent='LEVEL '+String(this.level).padStart(2,'0');
   $('#app').innerHTML=`
-   <div class="game-wrap">
+   <div class="game-wrap ${this.data.dailyMode?'daily-mode':''}">
     <button class="back-btn" data-action="home">← Back to menu</button>
     <div class="game-heading">
-     <div class="eyebrow">${d.collection} · ${d.difficulty}</div>
+     <div class="eyebrow">${d.dailyMode?'LETTERBOUND DAILY · '+d.challengeTitle:d.groupTitle+' · CHAPTER '+d.chapter+' · '+d.difficulty}</div>
      <h1>${d.theme}</h1>
-     <p>Find the theme words, then uncover the bridge word that opens the next theme.</p>
+     <p>${d.dailyMode?'Seven unexpected words. One fresh grid. A new challenge every day.':'Find the theme words, then uncover the hidden bridge word.'}</p>
+     ${d.dailyMode?'<div class="daily-rule">DAILY MIX · NO CAMPAIGN KEYS · PERSONAL BEST SCORE</div>':`<div class="level-rating">${'★'.repeat(d.stars)}${'☆'.repeat(3-d.stars)} <span>${d.difficulty} · ×${d.stars===1?'1.0':d.stars===2?'1.5':'2.0'} score</span></div>`}
     </div>
-    <div class="stepper">
-     <span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span>
-     <span class="step ${this.phase==='search'?'active':''}">02 · WORD SEARCH</span>
-    </div>
+    ${d.dailyMode?'<div class="stepper"><span class="step active">DAILY WORD HUNT</span></div>':`<div class="stepper"><span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span><span class="step ${this.phase==='search'?'active':''}">02 · WORD SEARCH</span></div>`}
     <div class="game-meta">
      <span>LEVEL ${String(this.level).padStart(2,'0')} / ${d.theme.toUpperCase()}</span>
      <span id="timer">${formatTime(this.seconds)}</span>
@@ -94,7 +93,7 @@ export class Game {
    <p class="instruction">Find the ${this.data.words.length} words that match the theme.</p>
    <p class="helper">Tap each letter once, in any order, or drag through neighbouring letters. Repeated letters must use different tiles. Different words may share tiles.</p>
    <div class="theme-layout">
-    <div class="letter-grid theme-grid" id="theme-grid" role="grid" aria-label="Five by five themed letter grid">
+    <div class="letter-grid theme-grid" id="theme-grid" style="grid-template-columns:repeat(${this.data.themeGrid.length},minmax(0,1fr))" role="grid" aria-label="Themed letter grid">
      ${this.data.themeGrid.flatMap((row,r)=>row.map((ch,c)=>{
       const sharedCount=this.data.themePlacements.filter(p=>
        p.some(([rr,cc])=>rr===r&&cc===c)
@@ -133,9 +132,10 @@ export class Game {
 
  searchMarkup() {
   const listedFound=this.data.words.every((_,i)=>this.foundSearch.has(i));
+  const daily=this.data.dailyMode;
   return `<section class="panel">
-   <p class="instruction">${listedFound?'All five words found. Now solve the clue to uncover the hidden word.':'Find the five words from the first stage in this larger grid.'}</p>
-   <p class="helper">Select letters in any order or drag in a straight line. Words may run forwards, backwards, vertically or diagonally.</p>
+   <p class="instruction">${daily?'Find all seven words hidden in today’s mixed grid.':listedFound?'All five words found. Now solve the clue to uncover the hidden word.':'Find the five words from the first stage in this larger grid.'}</p>
+   <p class="helper">${daily?'The words come from an unexpected daily theme. Find them in any direction; there is no campaign key or second stage.':'Select letters in any order or drag in a straight line. Words may run forwards, backwards, vertically or diagonally.'}</p>
    <div class="word-layout">
     <div class="word-grid-wrap">
      <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
@@ -153,7 +153,7 @@ export class Game {
        <span>${this.foundSearch.has(i)?'✓':'—'}</span>
       </div>
      `).join('')}
-     ${listedFound?`<div class="hidden-word-clue"><span class="eyebrow">HIDDEN WORD · CLUE</span><p>${this.data.keyClue}</p><small>Find the word that fits this clue somewhere in the grid.</small></div>`:''}
+     ${!daily&&listedFound?`<div class="hidden-word-clue"><span class="eyebrow">HIDDEN WORD · CLUE</span><p>${this.data.keyClue}</p><small>Find the word that fits this clue somewhere in the grid.</small></div>`:''}
     </aside>
    </div>
    <div class="game-actions">
@@ -162,13 +162,13 @@ export class Game {
      <button class="btn small" data-action="pause">Pause</button>
     </div>
     <div class="action-right">
-     <span class="search-progress">${listedFound?'One hidden word remains':'Find all five listed words to reveal the clue'}</span>
+     <span class="search-progress">${daily?'Find all seven words':listedFound?'One hidden word remains':'Find all five listed words to reveal the clue'}</span>
     </div>
    </div>
   </section>
   <div class="game-meta">
    <span>WORDS FOUND: ${Math.min(this.foundSearch.size,this.data.words.length)}/${this.data.words.length}</span>
-   <span>${listedFound?'HIDDEN CONNECTION UNLOCKED':'FIND THE FIVE WORDS FIRST'}</span>
+   <span>${daily?'DAILY MIX · '+this.foundSearch.size+'/'+this.data.words.length:listedFound?'HIDDEN CONNECTION UNLOCKED':'FIND THE FIVE WORDS FIRST'}</span>
   </div>`;
  }
 
@@ -444,6 +444,12 @@ export class Game {
  markFound(index,phase) {
   const found=phase==='theme'?this.foundTheme:this.foundSearch;
 
+  if(this.data.dailyMode&&phase==='search'){
+   found.add(index);this.clickSelection=[];this.beep(660);
+   if(found.size===this.data.words.length)this.finish();else{toast(`${this.data.words[index]} found`);this.render();}
+   return;
+  }
+
   if(phase==='search'&&index===this.data.words.length){
    const allListed=this.data.words.every((_,i)=>this.foundSearch.has(i));
    if(!allListed){
@@ -515,7 +521,11 @@ export class Game {
 
    this.hints++;
 
-   if(this.phase==='theme'){
+   if(this.data.dailyMode){
+    const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
+    const placement=this.data.search.placements[index];
+    if(placement){const [r,c]=placement[0],word=this.data.words[index],stage=(this.hints-1)%3;toast(stage===0?`“${word[0]}” starts near row ${r+1}, column ${c+1}.`:stage===1?`The word has ${word.length} letters.`:`Look near row ${r+1}, column ${c+1}; the word ends in “${word.at(-1)}”.`);}
+   }else if(this.phase==='theme'){
     const index=this.data.words.findIndex((_,i)=>!this.foundTheme.has(i));
     const placement=this.data.themePlacements[index];
     if(placement){
@@ -603,37 +613,34 @@ export class Game {
   this.stopTimer();
 
   const accuracy=Math.max(0,100-this.hints*8);
-  const score=Math.max(100,Math.round(
-   600+accuracy*4+Math.max(0,300-Math.floor(this.seconds/3))
-  ));
+  const baseScore=600+accuracy*4+Math.max(0,300-Math.floor(this.seconds/3));
+  const multiplier=this.data.dailyMode?1.25:this.data.stars===3?2:this.data.stars===2?1.5:1;
+  const score=Math.max(100,Math.round(baseScore*multiplier));
 
   const result={
    score,
    seconds:this.seconds,
    hints:this.hints,
    accuracy,
-   key:this.data.key,
-   ...(this.dailyChallenge?{dailyChallenge:this.dailyChallenge}: {})
+   key:this.data.key,stars:this.data.stars||0,
+   dailyChallenge:this.dailyChallenge||null,dailyDate:this.dailyDate||null,theme:this.data.theme
   };
 
   this.onComplete(this.level,result);
 
   modal('Puzzle complete',`
    <div class="completion-mark">✓</div>
-   <div class="eyebrow">${this.data.theme} · LEVEL ${this.level}</div>
+   <div class="eyebrow">${this.data.dailyMode?'DAILY CHALLENGE · '+this.dailyChallenge:this.data.groupTitle+' · CHAPTER '+this.data.chapter}</div>
    <div class="result-score">${score.toLocaleString()} <small>PTS</small></div>
-   <p>You found every theme word and the bridge word for the next level.</p>
+   <p>${this.data.dailyMode?'You cleared today’s seven-word daily mix.':'You solved the chapter and discovered its hidden bridge word.'}</p>
    <div class="result-details">
     <div><strong>${formatTime(this.seconds)}</strong><span>Time</span></div>
     <div><strong>${this.hints}</strong><span>Hints</span></div>
-    <div><strong>${this.data.key}</strong><span>Final key</span></div>
+    <div><strong>${this.data.dailyMode?'DAILY':this.data.key}</strong><span>${this.data.dailyMode?'Challenge':'Bridge word'}</span></div>
    </div>`,
    [
     {label:'Back to menu',primary:true,onClick:()=>this.onHome()},
-    ...(this.level<12?[{label:'Next level',onClick:()=>{
-     this.onHome();
-     setTimeout(()=>document.querySelector('[data-action="play"]')?.click(),0);
-    }}]:[{label:'Journey complete',primary:true,onClick:()=>this.onHome()}])
+    ...(!this.data.dailyMode?[{label:'Back to chapters',onClick:()=>this.onHome()}]:[])
    ]
   );
  }
