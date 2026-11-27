@@ -521,7 +521,7 @@ export class Game {
     if(placement){
      const [r,c]=placement[0];
      const word=this.data.words[index];
-     const stage=this.hints%3;
+     const stage=(this.hints-1)%3;
      const message=stage===0
       ? `A ${word.length}-letter word begins with “${word[0]}”. Look near row ${r+1}, column ${c+1}.`
       :stage===1
@@ -537,7 +537,7 @@ export class Game {
     if(placement){
      const [r,c]=placement[0];
      const word=allListed?null:this.data.words[index];
-     const stage=this.hints%3;
+     const stage=(this.hints-1)%3;
      const message=allListed
       ?stage===0?`The hidden word starts near row ${r+1}, column ${c+1}.`:`Search from row ${r+1}, column ${c+1}; the hidden word has ${this.data.key.length} letters.`
       :stage===0?`“${word[0]}” is the first letter. Look near row ${r+1}, column ${c+1}.`
