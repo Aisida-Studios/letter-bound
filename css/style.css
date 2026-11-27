@@ -264,3 +264,81 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 
 .account-strip{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:10px;letter-spacing:.1em;color:var(--muted)}
 .account-strip strong{display:block;margin-top:4px;font-size:16px;letter-spacing:0;color:var(--text)}
+
+/* Story collections and chapter progression */
+.progress-foot{display:flex;justify-content:space-between;margin-top:12px;font-size:11px;color:var(--muted)}
+.story-collection-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.story-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:205px;padding:23px;border:1px solid var(--line);border-radius:18px;text-align:left;overflow:hidden;color:var(--ink);background:var(--surface);box-shadow:var(--shadow);isolation:isolate}
+.story-card:before,.group-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.55;pointer-events:none}
+.story-card:after{content:"";position:absolute;right:12px;top:10px;font-size:110px;line-height:1;opacity:.12;z-index:-1}
+.story-card strong{font-size:23px;letter-spacing:-.8px;max-width:80%}
+.story-card small{font-size:12px;line-height:1.5;color:var(--muted);max-width:82%}
+.story-index,.story-progress{font:10px 'DM Mono';letter-spacing:1px;color:var(--muted)}
+.story-progress{margin-top:auto;font-weight:700}
+.story-symbol{font-size:22px}
+.story-card.locked{opacity:.45;cursor:not-allowed}
+.mood-bakery{--mood:#a66d42;--mood-soft:#f0dfca;background:linear-gradient(130deg,#f4e7d5,#fffaf2 62%,#e9c9a4)}
+.mood-bakery:before{background:repeating-linear-gradient(135deg,transparent 0 14px,#a66d4210 14px 16px)}
+.mood-bakery:after{content:"🥐"}
+.mood-wildwood{--mood:#497a53;--mood-soft:#dcebdc;background:linear-gradient(130deg,#dcebdc,#f5f7e9 65%,#bdd2b5)}
+.mood-wildwood:before{background:radial-gradient(ellipse at 20% 10%,#497a5322 0 20%,transparent 55%),radial-gradient(ellipse at 80% 80%,#497a5320 0 20%,transparent 60%)}
+.mood-wildwood:after{content:"♧"}
+.mood-atlas{--mood:#547b9b;--mood-soft:#dce9f1;background:linear-gradient(130deg,#dce9f1,#f8f6ed 60%,#b8d0df)}
+.mood-atlas:before{background:repeating-linear-gradient(45deg,transparent 0 18px,#547b9b10 18px 20px)}
+.mood-atlas:after{content:"⌖"}
+.mood-kitchen{--mood:#a36b36;--mood-soft:#f2e5c9;background:linear-gradient(130deg,#f2e5c9,#fff9e9 60%,#d8c08b)}
+.mood-kitchen:before{background:radial-gradient(ellipse at 80% 20%,#a36b3620 0 22%,transparent 55%)}
+.mood-kitchen:after{content:"✿"}
+.group-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:24px 28px 25px;margin-bottom:32px;box-shadow:var(--shadow)}
+.group-hero h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:12px 0 6px}
+.group-hero>p{font-size:14px;color:var(--muted);margin:0}
+.group-story{max-width:620px;margin:18px 0 24px;font-size:13px;line-height:1.7;color:var(--ink)}
+.group-progress{display:flex;justify-content:space-between;font:10px 'DM Mono';letter-spacing:1px;margin-bottom:8px}
+.group-hero .progress-track{max-width:520px;background:#ffffff80}
+.chapter-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:0 0 14px}
+.chapter-heading h2{margin:6px 0 0;font-size:22px;letter-spacing:-.7px}
+.chapter-heading>span{max-width:250px;color:var(--muted);font-size:11px;text-align:right;line-height:1.5}
+.chapter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.chapter-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-height:132px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface);text-align:left;box-shadow:var(--shadow)}
+.chapter-card:hover{border-color:var(--mood,var(--accent));transform:translateY(-2px)}
+.chapter-card.completed{border-color:var(--accent)}
+.chapter-top{width:100%;display:flex;justify-content:space-between;align-items:center;font:9px 'DM Mono';letter-spacing:.7px;color:var(--muted)}
+.chapter-stars{font-size:13px;letter-spacing:1px;color:#c18b35}
+.chapter-stars span{color:var(--line)}
+.chapter-card strong{font-size:16px;letter-spacing:-.3px}
+.chapter-card small{font-size:10px;color:var(--muted)}
+.chapter-best{margin-top:auto;font:9px 'DM Mono';letter-spacing:.5px;color:var(--accent)}
+.level-rating{display:inline-flex;align-items:center;gap:8px;margin-top:10px;color:#bd8a36;font-size:16px;letter-spacing:2px}
+.level-rating span{font:10px 'DM Mono';letter-spacing:.5px;color:var(--muted)}
+.history-panel{margin-top:20px}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:12px}
+.history-row:last-child{border:0}
+.history-row small{display:block;margin-top:5px;color:var(--muted);font-size:10px}
+.daily-modal-art{padding:22px;border-radius:14px;background:linear-gradient(130deg,#1e3447,#385d75);color:white}
+.daily-modal-art span{display:block;font:10px 'DM Mono';letter-spacing:1.5px;opacity:.75}
+.daily-modal-art strong{display:block;margin-top:12px;font-size:27px;letter-spacing:-.7px}
+.daily-mode .game-heading{padding:24px 16px;border-radius:18px;background:linear-gradient(135deg,#1c3042,#365d76);color:#fff}
+.daily-mode .game-heading .eyebrow,.daily-mode .game-heading p{color:#d1e2ec}
+.daily-mode .game-heading h1{color:#fff}
+.daily-rule{display:inline-block;margin-top:14px;padding:7px 10px;border:1px solid #ffffff55;border-radius:99px;color:#d9e9f0;font:9px 'DM Mono';letter-spacing:1px}
+.daily-mode .panel{border-color:#7c9cb0;background:linear-gradient(145deg,#f2f7fa,#fff)}
+.daily-mode .word-list{background:#e8f0f5;border-color:#cad9e2}
+.daily-mode .ws-cell{background:#edf4f8;border-color:#d1e0e8}
+.daily-mode .ws-cell.found{background:#c7e5d6;color:#24543c}
+.dark .daily-mode .panel{background:#202d38;border-color:#405a6c}
+.dark .daily-mode .word-list{background:#192631;border-color:#405a6c}
+.dark .daily-mode .ws-cell{background:#1b2a35;border-color:#405a6c}
+.dark .mood-bakery{background:linear-gradient(130deg,#4d392c,#2b2520)}
+.dark .mood-wildwood{background:linear-gradient(130deg,#263c2b,#202b24)}
+.dark .mood-atlas{background:linear-gradient(130deg,#263b4b,#202a32)}
+.dark .mood-kitchen{background:linear-gradient(130deg,#493a25,#2b281f)}
+@media(max-width:650px){
+ .story-collection-grid{grid-template-columns:1fr}
+ .story-card{min-height:170px}
+ .group-hero{padding:18px}
+ .chapter-heading{align-items:flex-start;flex-direction:column}
+ .chapter-heading>span{text-align:left}
+ .chapter-grid{grid-template-columns:1fr 1fr}
+ .chapter-card{min-height:145px;padding:12px}
+}
+@media(max-width:390px){.chapter-grid{grid-template-columns:1fr}.chapter-card{min-height:125px}}
