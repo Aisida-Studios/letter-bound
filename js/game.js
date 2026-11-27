@@ -522,10 +522,14 @@ export class Game {
      toast(`Try starting with ${this.data.themeGrid[r][c]} at row ${r+1}, column ${c+1}`);
     }
    }else{
+    const allListed=this.data.words.every((_,i)=>this.foundSearch.has(i));
     const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
+    const placement=allListed
+     ?this.data.search.placements[this.data.words.length]
+     :index!==-1?this.data.search.placements[index]:null;
 
-    if(index!==-1){
-     const [r,c]=this.data.search.placements[index][0];
+    if(placement){
+     const [r,c]=placement[0];
      toast(`Look near row ${r+1}, column ${c+1}`);
     }
    }
