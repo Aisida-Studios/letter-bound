@@ -178,7 +178,7 @@ export function generateDailyChallenge(dateKey){
  const index=christmas?DAILY_BANK.length-1:hash(dateKey)%(DAILY_BANK.length-1);
  const template=DAILY_BANK[index];
  const rng=seeded(hash(dateKey));
- const words=shuffle(template.words.slice()).slice(0,template.words.length);
+ const words=[...template.words];
  const search=makeWordSearch(words,13,DIRS,rng);
  return {dailyMode:true,level:0,theme:template.theme,collection:'DAILY MIX',difficulty:'Daily',words,key:null,keyClue:null,searchWords:words,search,challengeDate:dateKey,challengeTitle:christmas?'Christmas Special':'The Daily Mix'};
 }
