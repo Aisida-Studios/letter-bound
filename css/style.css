@@ -185,3 +185,30 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
   }
 }
 
+
+
+/* Shared-letter count badge on theme-grid tiles */
+.theme-cell { overflow: visible; }
+.tile-overlap-badge {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  z-index: 2;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 99px;
+  background: var(--gold);
+  color: #fff;
+  font: 700 9px/1 'DM Mono', monospace;
+  box-shadow: 0 1px 3px #0002;
+  pointer-events: none;
+}
+.dark .tile-overlap-badge { color: #20231f; }
+.unlock-key {
+  color: var(--accent);
+  font: 700 10px 'DM Mono', monospace;
+  letter-spacing: .8px;
+}
