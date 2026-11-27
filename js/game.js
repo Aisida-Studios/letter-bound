@@ -147,7 +147,7 @@ export class Game {
      <h3>Find these words <small>${this.foundSearch.size}/${this.data.searchWords.length}</small></h3>
      ${this.data.searchWords.map((word,i)=>`
       <div class="word-item ${this.foundSearch.has(i)?'done':''} ${i===this.data.words.length?'key-word-item':''}">
-       <span>${[...word].map((ch,j)=>
+       <span>${i===this.data.words.length?'<b class="key-label">KEY</b> ':''}${[...word].map((ch,j)=>
         `<span class="word-char">${ch}</span>`
        ).join('')}</span>
        <span>${this.foundSearch.has(i)?'✓':'—'}</span>
