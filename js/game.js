@@ -41,7 +41,7 @@ export class Game {
 
  render() {
   const d=this.data;
-  $('#top-level').textContent='LEVEL '+String(this.level).padStart(2,'0');
+  $('#top-level').textContent=this.data.dailyMode?'DAILY '+String(this.dailyChallenge).padStart(3,'0'):'CHAPTER '+String(this.level).padStart(2,'0');
   $('#app').innerHTML=`
    <div class="game-wrap ${this.data.dailyMode?'daily-mode':''}">
     <button class="back-btn" data-action="home">← Back to menu</button>
@@ -53,7 +53,7 @@ export class Game {
     </div>
     ${d.dailyMode?'<div class="stepper"><span class="step active">DAILY WORD HUNT</span></div>':`<div class="stepper"><span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span><span class="step ${this.phase==='search'?'active':''}">02 · WORD SEARCH</span></div>`}
     <div class="game-meta">
-     <span>LEVEL ${String(this.level).padStart(2,'0')} / ${d.theme.toUpperCase()}</span>
+     <span>${d.dailyMode?'DAILY CHALLENGE '+String(this.dailyChallenge).padStart(3,'0'):'CHAPTER '+String(this.level).padStart(2,'0')+' / '+d.theme.toUpperCase()}</span>
      <span id="timer">${formatTime(this.seconds)}</span>
     </div>
     ${this.phase==='theme'?this.themeMarkup():this.searchMarkup()}
@@ -633,6 +633,7 @@ export class Game {
    <div class="eyebrow">${this.data.dailyMode?'DAILY CHALLENGE · '+this.dailyChallenge:this.data.groupTitle+' · CHAPTER '+this.data.chapter}</div>
    <div class="result-score">${score.toLocaleString()} <small>PTS</small></div>
    <p>${this.data.dailyMode?'You cleared today’s seven-word daily mix.':'You solved the chapter and discovered its hidden bridge word.'}</p>
+   <p class="score-feedback">${this.data.dailyMode?'Daily score added to your account.':result.earned>0?'Personal best improved · +'+result.earned.toLocaleString()+' account points.':'Personal best unchanged · beat your previous score to earn more points.'}</p>
    <div class="result-details">
     <div><strong>${formatTime(this.seconds)}</strong><span>Time</span></div>
     <div><strong>${this.hints}</strong><span>Hints</span></div>
