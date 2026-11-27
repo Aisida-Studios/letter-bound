@@ -94,10 +94,17 @@ export class Game {
    <div class="theme-layout">
     <div class="letter-grid theme-grid" id="theme-grid" role="grid" aria-label="Five by five themed letter grid">
      ${this.data.themeGrid.flatMap((row,r)=>row.map((ch,c)=>{
+      const sharedCount=this.data.themePlacements.filter(p=>
+       p.some(([rr,cc])=>rr===r&&cc===c)
+      ).length;
       const belongsToFound=this.data.themePlacements.some((p,i)=>
        this.foundTheme.has(i)&&p.some(([rr,cc])=>rr===r&&cc===c)
       );
-      return `<button type="button" class="letter-cell theme-cell ${belongsToFound?'selected':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`;
+      const sharedBadge=sharedCount>1
+       ?`<span class="tile-overlap-badge" aria-hidden="true">${sharedCount}</span>`
+       :'';
+      const sharedLabel=sharedCount>1?`, shared by ${sharedCount} words`:'';
+      return `<button type="button" class="letter-cell theme-cell ${belongsToFound?'selected':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}${sharedLabel}">${ch}${sharedBadge}</button>`;
      })).join('')}
     </div>
     <aside class="answer-panel">
@@ -562,7 +569,8 @@ export class Game {
    score,
    seconds:this.seconds,
    hints:this.hints,
-   accuracy
+   accuracy,
+   key:this.data.key
   };
 
   this.onComplete(this.level,result);
@@ -579,10 +587,10 @@ export class Game {
    </div>`,
    [
     {label:'Back to menu',primary:true,onClick:()=>this.onHome()},
-    {label:'Next level',onClick:()=>{
+    ...(this.level<12?[{label:'Next level',onClick:()=>{
      this.onHome();
      setTimeout(()=>document.querySelector('[data-action="play"]')?.click(),0);
-    }}
+    }}]:[{label:'Journey complete',primary:true,onClick:()=>this.onHome()}])
    ]
   );
  }
