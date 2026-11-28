@@ -360,3 +360,77 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
   .game-wrap > .game-meta:last-child { display: none; }
   .panel .helper { margin-bottom: 12px; }
 }
+
+
+/* Letterbound finish polish: quick, purposeful feedback without blocking play. */
+@keyframes lb-page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes lb-found {
+  0% { transform: scale(.88); }
+  55% { transform: scale(1.09); }
+  100% { transform: scale(1); }
+}
+@keyframes lb-card-in {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes lb-complete {
+  0% { transform: scale(.65) rotate(-12deg); opacity: 0; }
+  70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes lb-glow {
+  0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 0%, transparent); }
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 13%, transparent); }
+}
+#app > * { animation: lb-page-in .32s ease-out both; }
+.menu-tile, .story-card, .chapter-card {
+  animation: lb-card-in .34s ease-out both;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background-color .18s ease;
+}
+.menu-tile:nth-child(2), .story-card:nth-child(2), .chapter-card:nth-child(2) { animation-delay: 35ms; }
+.menu-tile:nth-child(3), .story-card:nth-child(3), .chapter-card:nth-child(3) { animation-delay: 70ms; }
+.menu-tile:nth-child(4), .story-card:nth-child(4), .chapter-card:nth-child(4) { animation-delay: 105ms; }
+.menu-tile:nth-child(5), .story-card:nth-child(5), .chapter-card:nth-child(5) { animation-delay: 140ms; }
+.menu-tile:nth-child(6), .story-card:nth-child(6), .chapter-card:nth-child(6) { animation-delay: 175ms; }
+.menu-tile:nth-child(7), .chapter-card:nth-child(7) { animation-delay: 210ms; }
+.btn, .icon-btn, .back-btn, .switch {
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.btn:not(:disabled):active, .menu-tile:active, .story-card:not(:disabled):active, .chapter-card:active {
+  transform: scale(.975);
+}
+.btn:focus-visible, .menu-tile:focus-visible, .story-card:focus-visible, .chapter-card:focus-visible,
+.theme-cell:focus-visible, .ws-cell:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 65%, white);
+  outline-offset: 3px;
+}
+.theme-cell.selected, .ws-cell.found { animation: lb-found .24s ease-out; }
+.word-item.done { animation: lb-found .28s ease-out; }
+.answer-row.solved .answer-box { animation: lb-found .25s ease-out; }
+.progress-fill { transition: width .7s cubic-bezier(.2,.8,.2,1); }
+.completion-mark { animation: lb-complete .48s cubic-bezier(.2,.8,.2,1) both; }
+.result-score { animation: lb-page-in .42s .08s ease-out both; }
+.game-heading { animation: lb-page-in .34s ease-out both; }
+.game-wrap .panel { animation: lb-card-in .32s .04s ease-out both; }
+.daily-mode .game-heading { animation: lb-glow 2.8s ease-in-out 1; }
+.modal-backdrop { animation: lb-page-in .16s ease-out both; }
+.modal { animation: lb-card-in .22s ease-out both; }
+.theme-cell.selected, .ws-cell.found { will-change: transform; }
+@media (hover:hover) {
+  .menu-tile:hover, .story-card:not(.locked):hover, .chapter-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(20,30,20,.09);
+  }
+  .btn:not(:disabled):hover { transform: translateY(-1px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app > *, .menu-tile, .story-card, .chapter-card, .modal-backdrop, .modal,
+  .game-wrap .panel, .game-heading, .completion-mark, .result-score,
+  .theme-cell.selected, .ws-cell.found, .word-item.done, .answer-row.solved .answer-box {
+    animation: none !important;
+    transition: none !important;
+  }
+}
