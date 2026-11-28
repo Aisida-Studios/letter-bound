@@ -156,7 +156,7 @@ function dailyArchive(){
  <div class="page-head"><div><div class="eyebrow">PAST DAILY CHALLENGES</div><h1>Daily archive</h1><p>Every daily challenge you have completed on this device.</p></div><button class="btn small" data-action="home">← Home</button></div>
  <section class="panel history-panel"><div class="archive-summary"><strong>${entries.length}</strong><span>daily challenges completed</span></div>
  ${entries.length?entries.map(item=>`<div class="history-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme||'Daily mix'}</strong><small>${item.date||'Date unavailable'} · ${Math.floor((item.seconds||0)/60)}m ${(item.seconds||0)%60}s · ${item.hints||0} hints</small></span><strong>${(item.score||0).toLocaleString()} pts</strong></div>`).join(''):'<p class="helper">Your completed daily challenges will appear here. Challenges can only be completed once, so the archive is for reviewing your past results.</p>'}
- </section>;`;
+ </section>`;
  $('[data-action="home"]').addEventListener('click',home);
 }
 function how(){
