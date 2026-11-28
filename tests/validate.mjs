@@ -1,0 +1,36 @@
+// Generates every campaign chapter and a year of daily puzzles, then checks each one.
+// Run: node tests/validate.mjs
+import {getGroups,generateLevel,generateDailyChallenge,validateLevel,validateWordSearch,orderAsTrace,isTracePath} from '../js/puzzleGenerator.js';
+
+const total=getGroups().reduce((n,g)=>n+g.levelCount,0);
+let checked=0,failures=0;
+const fail=(id,msg)=>{failures++;console.error('FAIL',id,msg);};
+
+for(let level=1;level<=total;level++){
+ try{
+  const a=generateLevel(level),b=generateLevel(level);
+  if(JSON.stringify(a.themeGrid)!==JSON.stringify(b.themeGrid)||JSON.stringify(a.search.grid)!==JSON.stringify(b.search.grid))fail(level,'not deterministic');
+  const errors=validateLevel(a);
+  if(errors.length)fail(level,errors.join('; '));
+  // Every recorded trace must be accepted by the same checks the game uses, in order and shuffled.
+  a.words.forEach((w,i)=>{
+   const p=a.themePlacements[i];
+   if(!isTracePath(a.themeGrid,p,w))fail(level,w+' trace rejected');
+   if(!orderAsTrace(a.themeGrid,[...p].reverse(),w))fail(level,w+' unordered taps rejected');
+  });
+  checked++;
+ }catch(e){fail(level,e.message);}
+}
+const start=new Date(2026,10,28);
+for(let d=0;d<366;d++){
+ const date=new Date(start.getFullYear(),start.getMonth(),start.getDate()+d);
+ const key=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+ try{
+  const daily=generateDailyChallenge(key);
+  const errors=validateWordSearch(daily.search);
+  if(errors.length)fail(key,errors.join('; '));
+  checked++;
+ }catch(e){fail(key,e.message);}
+}
+console.log(`${checked} puzzles checked, ${failures} failures`);
+process.exit(failures?1:0);

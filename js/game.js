@@ -1,12 +1,15 @@
 
-import {generateLevel,generateDailyChallenge} from './puzzleGenerator.js';
+import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js';
 import {pathBetween} from './wordSearch.js';
 import {$,$$,toast,modal,formatTime} from './ui.js';
 
 export class Game {
- constructor({progress,onComplete,onHome,onSave,difficulty='auto'}) {
-  Object.assign(this,{progress,onComplete,onHome,onSave,difficulty});
+ constructor({progress,onComplete,onHome,onSave,onNext,onChapters,difficulty='auto'}) {
+  Object.assign(this,{progress,onComplete,onHome,onSave,onNext,onChapters,difficulty});
   this.timer=null;
+  // Pause automatically when the tab or app is hidden, so the clock never runs unseen.
+  this.onVisibility=()=>{if(document.hidden&&this.timer&&!this.paused)this.action('pause');};
+  document.addEventListener('visibilitychange',this.onVisibility);
  }
 
  start(level,options={}) {
@@ -18,18 +21,42 @@ export class Game {
   this.phase=this.dailyChallenge?'search':'theme';
   this.foundTheme=new Set();
   this.foundSearch=new Set();
+  this.themePaths={};   // word index -> the path the player actually traced
   this.hints=0;
+  this.mistakes=0;
   this.seconds=0;
   this.clickSelection=[];
   this.paused=false;
+  this.finished=false;
+  const saved=options.resume;
+  if(saved&&saved.seed===this.data.seed){
+   this.phase=saved.phase;
+   this.foundTheme=new Set(saved.foundTheme);
+   this.foundSearch=new Set(saved.foundSearch);
+   this.themePaths=saved.themePaths||{};
+   this.hints=saved.hints||0;
+   this.mistakes=saved.mistakes||0;
+   this.seconds=saved.seconds||0;
+  }
   this.render();
   this.timer=setInterval(()=>{
    if(!this.paused){
     this.seconds++;
     const el=$('#timer');
     if(el)el.textContent=formatTime(this.seconds);
+    if(this.seconds%5===0)this.persist();
    }
   },1000);
+ }
+
+ /* Snapshot of an unfinished chapter, so leaving and coming back resumes it. */
+ snapshot(){
+  return {level:this.level,seed:this.data.seed,phase:this.phase,foundTheme:[...this.foundTheme],foundSearch:[...this.foundSearch],
+   themePaths:this.themePaths,hints:this.hints,mistakes:this.mistakes,seconds:this.seconds};
+ }
+ persist(){
+  if(this.data.dailyMode||this.finished)return;
+  this.onSave?.(this.snapshot());
  }
 
  stopTimer(){
@@ -92,21 +119,12 @@ export class Game {
  themeMarkup() {
   return `<section class="panel">
    <p class="instruction">Find the ${this.data.words.length} words that match the theme.</p>
-   <p class="helper">Tap each letter once, in any order, or drag through neighbouring letters. Repeated letters must use different tiles. Different words may share tiles.</p>
+   <p class="helper">Each word is a chain of touching letters: across, down or diagonal. Drag along the chain, or tap its letters in any order. A tile can't be used twice in one word, but different words may share tiles.</p>
    <div class="theme-layout">
     <div class="letter-grid theme-grid" id="theme-grid" style="grid-template-columns:repeat(${this.data.themeGrid.length},minmax(0,1fr))" role="grid" aria-label="Themed letter grid">
      ${this.data.themeGrid.flatMap((row,r)=>row.map((ch,c)=>{
-      const sharedCount=this.data.themePlacements.filter(p=>
-       p.some(([rr,cc])=>rr===r&&cc===c)
-      ).length;
-      const belongsToFound=this.data.themePlacements.some((p,i)=>
-       this.foundTheme.has(i)&&p.some(([rr,cc])=>rr===r&&cc===c)
-      );
-      const sharedBadge=sharedCount>1
-       ?`<span class="tile-overlap-badge" aria-hidden="true">${sharedCount}</span>`
-       :'';
-      const sharedLabel=sharedCount>1?`, shared by ${sharedCount} words`:'';
-      return `<button type="button" class="letter-cell theme-cell ${belongsToFound?'selected':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}${sharedLabel}">${ch}${sharedBadge}</button>`;
+      const belongsToFound=Object.values(this.themePaths).some(p=>p.some(([rr,cc])=>rr===r&&cc===c));
+      return `<button type="button" class="letter-cell theme-cell ${belongsToFound?'selected':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}${belongsToFound?', part of a found word':''}">${ch}</button>`;
      })).join('')}
     </div>
     <aside class="answer-panel">
@@ -141,7 +159,7 @@ export class Game {
     <div class="word-grid-wrap">
      <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
       ${this.data.search.grid.flatMap((row,r)=>row.map((ch,c)=>
-       `<button type="button" class="ws-cell ${this.isFoundCell(r,c)?'found':''}" data-r="${r}" data-c="${c}" role="gridcell" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`
+       `<button type="button" class="ws-cell ${this.isFoundCell(r,c)?'found':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`
       )).join('')}
      </div>
     </div>
@@ -236,12 +254,16 @@ export class Game {
     ?this.foundTheme
     :this.foundSearch;
 
-   const index=this.findPlacementIndex(path,placements,found);
+   const index=phase==='theme'
+    ?this.findThemeMatch(path,true)
+    :this.findPlacementIndex(path,placements,found);
 
-   if(index!==-1)this.markFound(index,phase);
-   else{
+   if(index!==-1)this.markFound(index,phase,phase==='theme'?this.orientPath(path,this.data.words[index]):null);
+   else if(path.length>=3){
+    this.mistakes++;
     toast('That selection does not match a word');
     this.beep(180);
+    this.persist();
    }
   };
 
@@ -308,6 +330,17 @@ export class Game {
    if(activePointer===event.pointerId)reset();
   });
 
+  // Arrow keys move between tiles (one tab stop per grid); Enter or Space selects.
+  grid.addEventListener('keydown',event=>{
+   const moves={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};
+   const cellEl=event.target.closest('[data-r]');
+   if(!cellEl||!moves[event.key])return;
+   event.preventDefault();
+   const [dr,dc]=moves[event.key];
+   const next=grid.querySelector(`[data-r="${Number(cellEl.dataset.r)+dr}"][data-c="${Number(cellEl.dataset.c)+dc}"]`);
+   if(next){cellEl.tabIndex=-1;next.tabIndex=0;next.focus();}
+  });
+
   grid.addEventListener('click',event=>{
    // detail === 0 identifies keyboard activation.
    // Pointer taps are handled on pointerup.
@@ -343,69 +376,77 @@ export class Game {
   ]);
  }
 
+ /* Tap mode. Tiles are collected freely; nothing reveals whether a single tile belongs to a word.
+  * A selection is checked only once it could be a complete word. */
  selectAnyOrder(cell,phase) {
-  const placements=phase==='theme'
-   ?this.data.themePlacements
-   :this.data.search.placements;
-
-  const found=phase==='theme'
-   ?this.foundTheme
-   :this.foundSearch;
-
-  const grid=phase==='theme'
-   ?$('#theme-grid')
-   :$('#word-grid');
-
+  const grid=phase==='theme'?$('#theme-grid'):$('#word-grid');
   const key=([r,c])=>`${r},${c}`;
   const selected=this.clickSelection;
-
   const already=selected.findIndex(point=>key(point)===key(cell));
-
-  // A physical tile can only be selected once in one attempt.
-  // Tapping it again removes it. Found words do not lock their tiles.
   if(already>=0)selected.splice(already,1);
   else selected.push(cell);
+  this.beep(already>=0?0:520);
 
-  // Keep only selections that are part of at least one remaining word.
-  const candidates=placements.map((placement,index)=>({placement,index})).filter(({placement,index})=>
-   !found.has(index)&&
-   placement.length>=selected.length&&
-   selected.every(point=>placement.some(candidate=>key(candidate)===key(point)))
-  );
-
-  if(!candidates.length&&selected.length){
-   // If the latest tile can begin another word, keep it as a fresh start.
-   const canStart=placements.some((placement,index)=>
-    !found.has(index)&&placement.some(point=>key(point)===key(cell))
-   );
-
-   this.clickSelection=canStart?[cell]:[];
-   this.beep(180);
-   toast('Those tiles do not belong to the same word');
-  }else{
-   this.clickSelection=selected;
-  }
-
-  this.paintClickSelection(grid);
-
-  const active=this.clickSelection;
-
-  // Match exact grid coordinates, not just the letters.
-  // This prevents false positives and requires separate tiles for repeated letters.
-  const match=placements.findIndex((placement,index)=>
-   !found.has(index)&&
-   placement.length===active.length&&
-   active.length>0&&
-   active.every(point=>placement.some(candidate=>key(candidate)===key(point)))
-  );
-
+  const match=phase==='theme'
+   ?this.findThemeMatch(selected,false)
+   :this.findSetMatch(selected);
   if(match!==-1){
+   const path=phase==='theme'?orderAsTrace(this.data.themeGrid,selected,this.data.words[match]):null;
    this.clickSelection=[];
-   this.markFound(match,phase);
+   this.markFound(match,phase,path);
    return;
   }
 
+  const max=this.longestRemaining();
+  if(selected.length>=max&&selected.length>0){
+   this.mistakes++;
+   this.clickSelection=[];
+   this.beep(180);
+   toast(`No ${phase==='theme'?'theme ':''}word uses exactly those ${selected.length} tiles`);
+   this.flashWrong(grid,selected);
+   this.persist();
+  }
+  this.paintClickSelection(grid);
   this.updateSelectionStatus();
+ }
+
+ longestRemaining(){
+  const found=this.phase==='theme'?this.foundTheme:this.foundSearch;
+  const targetWords=this.phase==='theme'||this.foundSearch.size<this.data.words.length?this.data.words:this.data.searchWords;
+  const remaining=targetWords.map((w,i)=>found.has(i)?'':w).filter(Boolean);
+  return remaining.length?Math.max(...remaining.map(w=>w.length)):0;
+ }
+
+ /* Theme grid: any chain of touching tiles that spells a remaining word counts,
+  * not only the path the generator happened to record. */
+ findThemeMatch(cells,ordered){
+  return this.data.words.findIndex((word,i)=>{
+   if(this.foundTheme.has(i)||cells.length!==word.length)return false;
+   if(ordered)return isTracePath(this.data.themeGrid,cells,word)||isTracePath(this.data.themeGrid,[...cells].reverse(),word);
+   return !!orderAsTrace(this.data.themeGrid,cells,word);
+  });
+ }
+ orientPath(path,word){
+  return isTracePath(this.data.themeGrid,path,word)?path:[...path].reverse();
+ }
+
+ /* Word search tap mode: the tapped tiles must be exactly one word's straight line. */
+ findSetMatch(cells){
+  const key=([r,c])=>`${r},${c}`;
+  const chosen=new Set(cells.map(key));
+  return this.data.search.placements.findIndex((placement,index)=>
+   !this.foundSearch.has(index)&&placement.length===chosen.size&&placement.every(point=>chosen.has(key(point)))
+  );
+ }
+
+ flashWrong(grid,cells){
+  if(!grid)return;
+  cells.forEach(([r,c])=>{
+   const el=grid.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+   if(!el)return;
+   el.classList.remove('wrong');void el.offsetWidth;el.classList.add('wrong');
+   setTimeout(()=>el.classList.remove('wrong'),450);
+  });
  }
 
  paintClickSelection(grid) {
@@ -428,9 +469,7 @@ export class Game {
    ?this.foundTheme
    :this.foundSearch;
 
-  const targetWords=this.phase==='theme'||this.foundSearch.size<this.data.words.length?this.data.words:this.data.searchWords;
-  const remaining=targetWords.filter((_,i)=>!found.has(i));
-  const max=remaining.length?Math.max(...remaining.map(word=>word.length)):0;
+  const max=this.longestRemaining();
 
   status.textContent=`${this.clickSelection.length} / ${max} letters selected`;
  }
@@ -443,8 +482,9 @@ export class Game {
   this.updateSelectionStatus();
  }
 
- markFound(index,phase) {
+ markFound(index,phase,path) {
   const found=phase==='theme'?this.foundTheme:this.foundSearch;
+  if(phase==='theme')this.themePaths[index]=path||this.data.themePlacements[index];
 
   if(this.data.dailyMode&&phase==='search'){
    found.add(index);this.clickSelection=[];this.beep(660);
@@ -476,6 +516,7 @@ export class Game {
   }else{
    toast(`${this.data.words[index]} found`);
   }
+  this.persist();
   this.render();
  }
 
@@ -500,17 +541,21 @@ export class Game {
   }
 
   if(action==='pause'){
+   if(this.paused)return;
    this.paused=true;
-
+   this.persist();
+   $('.game-wrap')?.classList.add('is-paused');
+   const resume=()=>{this.paused=false;$('.game-wrap')?.classList.remove('is-paused');};
    modal('Game paused',
-    '<p>Your progress on this puzzle is still here. The timer is paused.</p>',
+    `<p>The timer is stopped at ${formatTime(this.seconds)} and the grid is hidden. Your progress is saved.</p>`,
     [
-     {label:'Resume',primary:true,onClick:()=>this.paused=false},
-     {label:'Leave level',onClick:()=>{
+     {label:'Resume',primary:true,onClick:resume},
+     {label:'Save and leave',onClick:()=>{
       this.stopTimer();
       this.onHome();
      }}
-    ]
+    ],
+    {onDismiss:resume}
    );
    return;
   }
@@ -518,6 +563,7 @@ export class Game {
   if(action==='next'&&this.foundTheme.size===this.data.words.length){
    this.phase='search';
    this.clickSelection=[];
+   this.persist();
    this.render();
    toast('Find the five listed words. Then use the clue to discover the hidden word.');
    return;
@@ -530,6 +576,7 @@ export class Game {
    }
 
    this.hints++;
+   this.persist();
 
    if(this.data.dailyMode){
     const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
@@ -576,7 +623,7 @@ export class Game {
  }
 
  beep(frequency) {
-  if(!this.progress.settings.sound)return;
+  if(!frequency||!this.progress.settings.sound)return;
   try{
    const Audio=window.AudioContext||window.webkitAudioContext;
    this.audio??=new Audio();
@@ -622,8 +669,11 @@ export class Game {
  finish() {
   this.stopTimer();
 
-  const accuracy=Math.max(0,100-this.hints*8);
-  const baseScore=600+accuracy*4+Math.max(0,300-Math.floor(this.seconds/3));
+  this.finished=true;
+  // Accuracy counts wrong guesses; hints are charged separately.
+  const correct=this.data.words.length*(this.data.dailyMode?1:2)+(this.data.dailyMode?0:1);
+  const accuracy=Math.round(correct/(correct+this.mistakes)*100);
+  const baseScore=600+accuracy*4+Math.max(0,300-Math.floor(this.seconds/3))-this.hints*60;
   const multiplier=this.data.dailyMode?1.25:this.data.stars===3?2:this.data.stars===2?1.5:1;
   const score=Math.max(100,Math.round(baseScore*multiplier));
 
@@ -631,6 +681,7 @@ export class Game {
    score,
    seconds:this.seconds,
    hints:this.hints,
+   mistakes:this.mistakes,
    accuracy,
    key:this.data.key,stars:this.data.stars||0,
    dailyChallenge:this.dailyChallenge||null,dailyDate:this.dailyDate||null,theme:this.data.theme
@@ -646,18 +697,24 @@ export class Game {
    <p class="score-feedback">${this.data.dailyMode?'Daily score added to your account.':result.earned>0?'Personal best improved · +'+result.earned.toLocaleString()+' account points.':'Personal best unchanged · beat your previous score to earn more points.'}</p>
    <div class="result-details">
     <div><strong>${formatTime(this.seconds)}</strong><span>Time</span></div>
+    <div><strong>${accuracy}%</strong><span>Accuracy</span></div>
     <div><strong>${this.hints}</strong><span>Hints</span></div>
-    <div><strong>${this.data.dailyMode?'DAILY':this.data.key}</strong><span>${this.data.dailyMode?'Challenge':'Bridge word'}</span></div>
-   </div>`,
-   [
-    {label:'Back to menu',primary:true,onClick:()=>this.onHome()},
-    ...(!this.data.dailyMode?[{label:'Back to chapters',onClick:()=>this.onHome()}]:[])
-   ]
+   </div>
+   ${this.data.dailyMode?'':`<p class="bridge-reveal"><span class="eyebrow">Bridge word</span><strong>${this.data.key}</strong></p>`}`,
+   this.data.dailyMode
+    ?[{label:'Back to menu',primary:true,onClick:()=>this.onHome()}]
+    :[
+     ...(this.onNext&&this.onNext.available(this.level)?[{label:'Next chapter →',primary:true,onClick:()=>this.onNext(this.level)}]:[]),
+     {label:'Chapters',primary:!(this.onNext&&this.onNext.available(this.level)),onClick:()=>this.onChapters?this.onChapters(this.data.groupIndex):this.onHome()},
+     {label:'Replay',onClick:()=>this.start(this.level)}
+    ],
+   {dismissible:false}
   );
  }
 
  destroy(){
   this.stopTimer();
+  document.removeEventListener('visibilitychange',this.onVisibility);
   this.audio?.close?.();
  }
 }

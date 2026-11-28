@@ -65,10 +65,11 @@ const DAILY_BANK=[
 ];
 
 const DIRS=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
-const rand=n=>Math.floor(Math.random()*n);
-const shuffle=a=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=rand(i+1);[x[i],x[j]]=[x[j],x[i]];}return x;};
-const hash=value=>[...String(value)].reduce((n,ch)=>(n*31+ch.charCodeAt(0))>>>0,7);
-const seeded=(seed)=>()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+// cyrb-style string hash and mulberry32 PRNG: every chapter and daily is reproducible from its seed.
+export const hash=value=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(const ch of String(value)){const c=ch.charCodeAt(0);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h1^h2)>>>0;};
+export const seeded=seed=>{let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};};
+const shuffleWith=(a,rng)=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
 
 export function getGroups(){return GROUPS.map((group,index)=>({...group,index,levelCount:group.levels.length,firstLevel:GROUPS.slice(0,index).reduce((n,g)=>n+g.levels.length,1)}));}
 export function getLevelData(level){
@@ -87,12 +88,12 @@ export function getLevelData(level){
 }
 export function getDifficulty(level){return getLevelData(level).difficulty;}
 
-function candidatePaths(word,grid,size,limit=180){
+function candidatePaths(word,grid,size,limit,rng){
  const out=[];
  function walk(index,r,c,path,used){
   if(out.length>=limit)return;
   if(index===word.length){out.push(path);return;}
-  for(const [dr,dc] of shuffle(DIRS)){
+  for(const [dr,dc] of shuffleWith(DIRS,rng)){
    const nr=r+dr,nc=c+dc,k=nr*size+nc;
    if(nr<0||nr>=size||nc<0||nc>=size||used.has(k))continue;
    const existing=grid[nr][nc];
@@ -103,11 +104,11 @@ function candidatePaths(word,grid,size,limit=180){
  for(let r=0;r<size;r++)for(let c=0;c<size;c++){
   if(!grid[r][c]||grid[r][c]===word[0])walk(1,r,c,[[r,c]],new Set([r*size+c]));
  }
- return shuffle(out);
+ return shuffleWith(out,rng);
 }
 function canonicalPath(path){const a=path.map(([r,c])=>r+','+c).join('|'),b=[...path].reverse().map(([r,c])=>r+','+c).join('|');return a<b?a:b;}
 
-export function makeThemeGrid(words,size=5){
+export function makeThemeGrid(words,size=5,rng=Math.random){
  const grid=Array.from({length:size},()=>Array(size).fill(''));
  const placements=Array(words.length).fill(null);
  const ordered=words.map((word,index)=>({word,index})).sort((a,b)=>b.word.length-a.word.length);
@@ -115,7 +116,7 @@ export function makeThemeGrid(words,size=5){
   if(i===ordered.length)return true;
   const {word,index}=ordered[i];
   const usedPaths=new Set(placements.filter(Boolean).map(canonicalPath));
-  const candidates=candidatePaths(word,grid,size,220).filter(path=>!usedPaths.has(canonicalPath(path)));
+  const candidates=candidatePaths(word,grid,size,220,rng).filter(path=>!usedPaths.has(canonicalPath(path)));
   for(const path of candidates){
    let valid=true;
    for(let j=0;j<path.length;j++){const [r,c]=path[j];if(grid[r][c]&&grid[r][c]!==word[j]){valid=false;break;}}
@@ -129,9 +130,11 @@ export function makeThemeGrid(words,size=5){
   return false;
  }
  if(!solve(0))throw new Error('Could not construct theme grid for '+words.join(', '));
- for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!grid[r][c])grid[r][c]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[rand(26)];
- for(let i=0;i<words.length;i++)if(placements[i].map(([r,c])=>grid[r][c]).join('')!==words[i])throw new Error('Theme path validation failed: '+words[i]);
- return {grid,placements,size};
+ for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!grid[r][c])grid[r][c]=ALPHABET[Math.floor(rng()*26)];
+ const result={grid,placements,size};
+ const errors=validateThemeGrid(result,words);
+ if(errors.length)throw new Error('Theme grid validation failed: '+errors.join('; '));
+ return result;
 }
 
 function placeWord(grid,word,size,dirs,usedPaths,rng=Math.random){
@@ -151,26 +154,128 @@ function placeWord(grid,word,size,dirs,usedPaths,rng=Math.random){
 }
 export function makeWordSearch(words,size=11,dirs=DIRS,rng=Math.random){
  size=Math.max(size,...words.map(w=>w.length));
- for(let attempt=0;attempt<80;attempt++){
+ for(let attempt=0;attempt<120;attempt++){
   const grid=Array.from({length:size},()=>Array(size).fill(''));
   const placements=Array(words.length).fill(null),used=new Set();
   let ok=true;
   const ordered=words.map((word,index)=>({word,index})).sort((a,b)=>b.word.length-a.word.length);
   for(const {word,index} of ordered){const path=placeWord(grid,word,size,dirs,used,rng);if(!path){ok=false;break;}placements[index]=path;}
   if(!ok)continue;
-  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!grid[r][c])grid[r][c]='ABCDEFGHIJKLMNOPQRSTUVWXYZ'[Math.floor(rng()*26)];
-  if(words.every((word,i)=>placements[i].map(([r,c])=>grid[r][c]).join('')===word))return {grid,placements,words:[...words],size};
+  const empty=[];
+  for(let r=0;r<size;r++)for(let c=0;c<size;c++)if(!grid[r][c])empty.push([r,c]);
+  // Random filler can accidentally spell a word a second time. Refill until every word is unique.
+  for(let fill=0;fill<40;fill++){
+   empty.forEach(([r,c])=>grid[r][c]=ALPHABET[Math.floor(rng()*26)]);
+   const result={grid:grid.map(row=>[...row]),placements,words:[...words],size};
+   if(validateWordSearch(result).length===0)return result;
+  }
  }
  throw new Error('Word search placement failed for '+words.join(', '));
 }
-export function generateLevel(level){
+
+/* ---------- validation ---------- */
+const cellKey=([r,c])=>r+','+c;
+const isAdjacent=(a,b)=>Math.max(Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]))===1;
+
+/* True when `path` is a chain of distinct, touching cells that spells `word`. */
+export function isTracePath(grid,path,word){
+ if(path.length!==word.length)return false;
+ const seen=new Set();
+ for(let i=0;i<path.length;i++){
+  const [r,c]=path[i];
+  if(!grid[r]||grid[r][c]!==word[i]||seen.has(cellKey(path[i])))return false;
+  if(i&&!isAdjacent(path[i-1],path[i]))return false;
+  seen.add(cellKey(path[i]));
+ }
+ return true;
+}
+
+/* Given an unordered set of cells, find an order that traces `word`, or null. */
+export function orderAsTrace(grid,cells,word){
+ if(cells.length!==word.length)return null;
+ const out=[],used=new Array(cells.length).fill(false);
+ const walk=i=>{
+  if(i===word.length)return true;
+  for(let k=0;k<cells.length;k++){
+   if(used[k])continue;
+   const [r,c]=cells[k];
+   if(grid[r][c]!==word[i]||(i&&!isAdjacent(out[i-1],cells[k])))continue;
+   used[k]=true;out.push(cells[k]);
+   if(walk(i+1))return true;
+   used[k]=false;out.pop();
+  }
+  return false;
+ };
+ return walk(0)?out:null;
+}
+
+export function validateThemeGrid(theme,words){
+ const errors=[];
+ const {grid,placements,size}=theme;
+ if(grid.length!==size||grid.some(row=>row.length!==size||row.some(ch=>!/^[A-Z]$/.test(ch))))errors.push('theme grid has empty cells');
+ words.forEach((word,i)=>{if(!placements[i]||!isTracePath(grid,placements[i],word))errors.push(word+' has no valid trace');});
+ return errors;
+}
+
+/* Every straight-line occurrence of a word (8 directions), as sorted cell keys. */
+function lineOccurrences(grid,word){
+ const size=grid.length,found=new Map();
+ for(let r=0;r<size;r++)for(let c=0;c<size;c++){
+  if(grid[r][c]!==word[0])continue;
+  for(const [dr,dc] of DIRS){
+   const cells=[];
+   for(let k=0;k<word.length;k++){
+    const rr=r+dr*k,cc=c+dc*k;
+    if(rr<0||cc<0||rr>=size||cc>=size||grid[rr][cc]!==word[k])break;
+    cells.push([rr,cc]);
+   }
+   if(cells.length===word.length)found.set(cells.map(cellKey).sort().join('|'),cells);
+  }
+ }
+ return [...found.values()];
+}
+
+export function validateWordSearch(search){
+ const errors=[];
+ const {grid,placements,words}=search;
+ const placedSets=placements.map(p=>new Set(p.map(cellKey)));
+ words.forEach((word,i)=>{
+  const p=placements[i];
+  if(!p||p.map(([r,c])=>grid[r][c]).join('')!==word){errors.push(word+' cells do not spell it');return;}
+  // An occurrence that sits wholly inside a longer listed word (e.g. EAGLE inside a longer word) is not a duplicate.
+  const extra=lineOccurrences(grid,word).filter(cells=>{
+   const key=cells.map(cellKey).sort().join('|');
+   if(key===p.map(cellKey).sort().join('|'))return false;
+   return !placedSets.some((set,j)=>j!==i&&words[j].length>word.length&&cells.every(cell=>set.has(cellKey(cell))));
+  });
+  if(extra.length)errors.push(word+' appears '+(extra.length+1)+' times');
+ });
+ return errors;
+}
+
+export function validateLevel(level){
+ return validateThemeGrid({grid:level.themeGrid,placements:level.themePlacements,size:level.themeGrid.length},level.words)
+  .concat(validateWordSearch(level.search));
+}
+
+export const SEARCH_DIRS={
+ Easy:[[0,1],[1,0],[1,1]],
+ Medium:[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0]],
+ Hard:DIRS
+};
+/* Same chapter + same seed = same puzzle, so replays are fair and in-progress games can resume. */
+export function generateLevel(level,seed='v1'){
  const data=getLevelData(level);
+ const rng=seeded(hash('letterbound/'+seed+'/chapter/'+level));
  const themeSize=5+data.stars;
  const searchSize=8+data.stars*2;
- const theme=makeThemeGrid(data.words,themeSize);
+ const theme=makeThemeGrid(data.words,themeSize,rng);
  const searchWords=[...data.words,data.key];
- const search=makeWordSearch(searchWords,searchSize);
- return {...data,themeGrid:theme.grid,themePlacements:theme.placements,searchWords,search};
+ const search=makeWordSearch(searchWords,searchSize,SEARCH_DIRS[data.difficulty],rng);
+ const out={...data,seed,themeGrid:theme.grid,themePlacements:theme.placements,searchWords,search};
+ const errors=validateLevel(out);
+ if(errors.length)throw new Error('Chapter '+level+' failed validation: '+errors.join('; '));
+ return out;
 }
 export function generateDailyChallenge(dateKey){
  const date=new Date(dateKey+'T12:00:00');

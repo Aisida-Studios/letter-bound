@@ -7,7 +7,8 @@ const defaults=()=>({
  history:[],
  account:{score:0,currentLevel:1},
  stats:{played:0,won:0,best:0,streak:0,lastDay:''},
- settings:{dark:false,sound:true,difficulty:'auto',selectionMode:'drag'},
+ settings:{dark:null,sound:true,difficulty:'auto',selectionMode:'drag'},
+ inProgress:null,
  daily:{date:'',level:0,completed:{}}
 });
 export function loadProgress(){

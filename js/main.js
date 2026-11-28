@@ -12,9 +12,13 @@ const groupLevels=group=>Array.from({length:group.levelCount},(_,i)=>group.first
 const groupComplete=group=>groupLevels(group).every(level=>!!progress.completed[level]);
 const canAccessGroup=index=>index===0||groups.slice(0,index).every(groupComplete);
 const canAccessLevel=level=>{const data=getLevelData(level);return canAccessGroup(data.groupIndex);};
+const systemDark=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+// settings.dark: true/false once the player chooses; null follows the device.
+const isDark=()=>progress.settings.dark??!!systemDark?.matches;
+systemDark?.addEventListener?.('change',()=>setTheme());
 function setTheme(){
- document.body.classList.toggle('dark',!!progress.settings.dark);
- $('#theme-toggle').textContent=progress.settings.dark?'☼':'◐';
+ document.body.classList.toggle('dark',isDark());
+ $('#theme-toggle').textContent=isDark()?'☼':'◐';
  $('#sound-toggle').textContent=progress.settings.sound?'♫':'♪';
 }
 function home(){
@@ -30,7 +34,7 @@ function home(){
   <h1>Every world has<br><em>a story to solve.</em></h1>
   <p>Explore four story collections, each with ten chapters. Choose any chapter in your current collection, replay it and improve your personal best.</p>
   <div class="hero-actions">
-   <button class="btn primary" data-action="continue">${allDone?'Explore the library':'Continue campaign'} →</button>
+   <button class="btn primary" data-action="continue">${progress.inProgress?'Resume chapter '+String(progress.inProgress.level).padStart(2,'0'):allDone?'Explore the library':'Continue campaign'} →</button>
    <button class="btn" data-action="daily">Today's daily challenge</button>
   </div>
  </section>
@@ -56,6 +60,7 @@ function bindHome(){
   const action=button.dataset.action;
   if(action==='continue'){
    if(completedCount()===totalLevels)levels();
+   else if(progress.inProgress&&canAccessLevel(progress.inProgress.level))start(progress.inProgress.level);
    else {const group=groups.find(g=>!groupComplete(g));const next=groupLevels(group).find(n=>!progress.completed[n]);start(next);}
   }
   if(action==='daily')daily();
@@ -74,14 +79,24 @@ function start(level,options={}){
   toast('Complete the previous story collection to unlock this one');levels();return;
  }
  game?.destroy();
+ const nextChapter=n=>{start(n+1);};
+ nextChapter.available=n=>n<totalLevels&&canAccessLevel(n+1);
  game=new Game({
   progress,
   onHome:home,
-  onComplete:(n,result)=>{const oldBest=progress.completed[n]?.best||0;result.earned=result.dailyChallenge?result.score:Math.max(0,result.score-oldBest);progress=completeLevel(progress,n,result);},
-  onSave:()=>saveProgress(progress),
+  onComplete:(n,result)=>{
+   const oldBest=progress.completed[n]?.best||0;
+   result.earned=result.dailyChallenge?result.score:Math.max(0,result.score-oldBest);
+   if(!result.dailyChallenge&&progress.inProgress?.level===n)progress.inProgress=null;
+   progress=completeLevel(progress,n,result);
+  },
+  onSave:state=>{progress.inProgress=state;saveProgress(progress);},
+  onNext:nextChapter,
+  onChapters:groupLevelsPage,
   difficulty:'auto'
  });
- game.start(level,options);
+ const resume=!options.dailyChallenge&&!options.fresh&&progress.inProgress?.level===level?progress.inProgress:null;
+ game.start(level,{...options,resume});
 }
 function levels(){
  $('#top-level').textContent='STORY COLLECTIONS';
@@ -124,7 +139,7 @@ function groupLevelsPage(index){
    <span class="chapter-top"><span>CHAPTER ${String(i+1).padStart(2,'0')}</span><span class="chapter-stars">${'★'.repeat(stars)}<span>${'☆'.repeat(3-stars)}</span></span></span>
    <strong>${data.theme}</strong>
    <small>${data.difficulty} · ${data.stars+5}×${data.stars+5} grid</small>
-   <span class="chapter-best">${result?'PERSONAL BEST · '+result.best.toLocaleString()+' PTS':'NOT COMPLETED'}</span>
+   <span class="chapter-best">${progress.inProgress?.level===level?'IN PROGRESS · TAP TO RESUME':result?'PERSONAL BEST · '+result.best.toLocaleString()+' PTS':'NOT COMPLETED'}</span>
   </button>`;
  }).join('')}
  </div>`;
@@ -180,10 +195,10 @@ function how(){
 }
 function settings(){
  const panel=modal('Settings',`
- <div class="settings-row"><span>Dark appearance</span><button class="switch ${progress.settings.dark?'on':''}" id="set-dark" aria-label="Toggle dark appearance"></button></div>
- <div class="settings-row"><span>Sound effects</span><button class="switch ${progress.settings.sound?'on':''}" id="set-sound" aria-label="Toggle sound effects"></button></div>
+ <div class="settings-row"><span>Dark appearance${progress.settings.dark==null?' <small>(following your device)</small>':''}</span><button class="switch ${isDark()?'on':''}" id="set-dark" role="switch" aria-checked="${isDark()}" aria-label="Dark appearance"></button></div>
+ <div class="settings-row"><span>Sound effects</span><button class="switch ${progress.settings.sound?'on':''}" id="set-sound" role="switch" aria-checked="${!!progress.settings.sound}" aria-label="Sound effects"></button></div>
  <p>Settings and progress are saved in this browser.</p>`,[{label:'Done',primary:true}]);
- $('#set-dark').addEventListener('click',()=>{progress.settings.dark=!progress.settings.dark;saveProgress(progress);setTheme();panel.remove();settings();});
+ $('#set-dark').addEventListener('click',()=>{progress.settings.dark=!isDark();saveProgress(progress);setTheme();panel.remove();settings();});
  $('#set-sound').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);panel.remove();settings();});
 }
 function localDateKey(date){
@@ -217,7 +232,7 @@ function resetConfirm(){
   {label:'Reset progress',primary:true,onClick:()=>{progress=resetProgress();setTheme();home();toast('Progress reset');}}
  ]);
 }
-$('#theme-toggle').addEventListener('click',()=>{progress.settings.dark=!progress.settings.dark;saveProgress(progress);setTheme();});
+$('#theme-toggle').addEventListener('click',()=>{progress.settings.dark=!isDark();saveProgress(progress);setTheme();});
 $('#sound-toggle').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);setTheme();toast(progress.settings.sound?'Sound on':'Sound off');});
 $$('[data-action="home"]').forEach(button=>button.addEventListener('click',home));
 setTheme();home();
