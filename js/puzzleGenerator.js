@@ -285,6 +285,9 @@ export function generateDailyChallenge(dateKey){
  const template=DAILY_BANK[index];
  const rng=seeded(hash(dateKey));
  const words=[...template.words];
- const search=makeWordSearch(words,13,DIRS,rng);
- return {dailyMode:true,level:0,theme:template.theme,collection:'DAILY MIX',difficulty:'Daily',words,key:null,keyClue:null,searchWords:words,search,challengeDate:dateKey,challengeTitle:christmas?'Christmas Special':'The Daily Mix'};
+ const tier=hash(dateKey)%3;
+ const difficulty=['Easy','Medium','Hard'][tier];
+ const directions=[SEARCH_DIRS.Easy,SEARCH_DIRS.Medium,SEARCH_DIRS.Hard][tier];
+ const search=makeWordSearch(words,10+tier,directions,rng);
+ return {dailyMode:true,level:0,theme:template.theme,collection:'DAILY MIX',difficulty,words,key:null,keyClue:null,searchWords:words,search,challengeDate:dateKey,challengeTitle:christmas?'Christmas Special':'The Daily Mix'};
 }
