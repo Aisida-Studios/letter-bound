@@ -53,6 +53,7 @@ function home(){
   <button class="menu-tile" data-action="archive"><div class="tile-icon">▤</div><div class="tile-title">Daily archive</div><div class="tile-desc">Look back at completed daily challenges</div></button>
   <button class="menu-tile" data-action="achievements"><div class="tile-icon">✦</div><div class="tile-title">Achievements</div><div class="tile-desc">Milestones and personal bests</div></button>
   <button class="menu-tile" data-action="custom"><div class="tile-icon">✎</div><div class="tile-title">Puzzle maker</div><div class="tile-desc">Build and share your own word searches</div></button>
+  <button class="menu-tile" data-action="challenges"><div class="tile-icon">◷</div><div class="tile-title">Quick challenges</div><div class="tile-desc">Beat a target time in a word-search sprint</div></button>
   <button class="menu-tile" data-action="how"><div class="tile-icon">⌘</div><div class="tile-title">How to play</div><div class="tile-desc">Campaign, scoring and daily rules</div></button>
   <button class="menu-tile" data-action="settings"><div class="tile-icon">⚙</div><div class="tile-title">Settings</div><div class="tile-desc">Sound and appearance</div></button>
   <button class="menu-tile" data-action="reset"><div class="tile-icon">↺</div><div class="tile-title">Reset progress</div><div class="tile-desc">Start the campaign again</div></button>
@@ -73,20 +74,21 @@ function bindHome(){
   if(action==='archive')dailyArchive();
   if(action==='achievements')achievements();
   if(action==='custom')customBuilder();
+  if(action==='challenges')challengeMode();
   if(action==='how')how();
   if(action==='settings')settings();
   if(action==='reset')resetConfirm();
  }));
 }
 function start(level,options={}){
- if(options.customPuzzle){
-  // Custom word searches are standalone local practice sessions.
+ if(options.customPuzzle||options.challengeMode){
+  // Custom word searches and time trials are standalone local sessions.
  }else if(options.dailyChallenge){
   if(progress.daily?.completed?.[options.dailyChallenge]&&!options.replay){toast('You have already completed this daily challenge. Choose Replay to practise again.');return;}
  }else if(!canAccessLevel(level)){
   toast('Complete the previous story collection to unlock this one');levels();return;
  }
- if(!options.dailyChallenge&&!options.customPuzzle&&progress.inProgress&&progress.inProgress.level!==level){progress.inProgress=null;saveProgress(progress);}
+ if(!options.dailyChallenge&&!options.customPuzzle&&!options.challengeMode&&progress.inProgress&&progress.inProgress.level!==level){progress.inProgress=null;saveProgress(progress);}
  game?.destroy();
  const nextChapter=n=>{start(n+1);};
  nextChapter.available=n=>n<totalLevels&&canAccessLevel(n+1);
@@ -97,7 +99,7 @@ function start(level,options={}){
    const oldBest=progress.completed[n]?.best||0;
    const dailyAlreadyRecorded=!!(result.dailyChallenge&&progress.daily?.completed?.[result.dailyChallenge]);
    result.earned=result.dailyChallenge?(dailyAlreadyRecorded?0:result.score):Math.max(0,result.score-oldBest);
-   if(!result.dailyChallenge&&!result.customChallenge&&progress.inProgress?.level===n)progress.inProgress=null;
+   if(!result.dailyChallenge&&!result.customChallenge&&!result.challengeMode&&progress.inProgress?.level===n)progress.inProgress=null;
    progress=completeLevel(progress,n,result);
   },
   onSave:state=>{progress.inProgress=state;saveProgress(progress);},
@@ -105,7 +107,7 @@ function start(level,options={}){
   onChapters:groupLevelsPage,
   difficulty:'auto'
  });
- const resume=!options.dailyChallenge&&!options.customPuzzle&&!options.fresh&&progress.inProgress?.level===level?progress.inProgress:null;
+ const resume=!options.dailyChallenge&&!options.customPuzzle&&!options.challengeMode&&!options.fresh&&progress.inProgress?.level===level?progress.inProgress:null;
  game.start(level,{...options,resume});
 }
 function levels(){
@@ -199,6 +201,27 @@ function dailyArchive(){
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
  $('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate,replay:button.dataset.replay==='true'})));
+}
+function challengeMode(){
+ const presets=[
+  {id:'sprint-five',name:'Quick five',description:'Five familiar words. A short warm-up.',target:90,words:['CAT','DOG','BIRD','FISH','HORSE']},
+  {id:'word-rush',name:'Word rush',description:'Seven words. Keep your eyes moving.',target:150,words:['APPLE','BREAD','WATER','MUSIC','PLANT','HOUSE','TRAIN']},
+  {id:'big-grid',name:'Big grid',description:'Nine words and a bigger search area.',target:240,words:['GARDEN','SCHOOL','WINDOW','FRIEND','SUMMER','ROCKET','ORANGE','CAMERA','PLANET']}
+ ];
+ $('#top-level').textContent='QUICK CHALLENGES';
+ $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">PLAY YOUR WAY</div><h1>Quick challenges</h1><p>Short word-search rounds with a target time. Your best results are saved on this device.</p></div><button class="btn small" data-action="home">← Home</button></div>
+  <div class="challenge-grid">${presets.map((item,i)=>`
+   <article class="challenge-card"><span class="eyebrow">TIME TRIAL 0${i+1}</span><h2>${item.name}</h2><p>${item.description}</p><div class="challenge-meta"><strong>${item.words.length} WORDS</strong><strong>${Math.floor(item.target/60)}:${String(item.target%60).padStart(2,'0')} TARGET</strong></div><button class="btn primary" data-challenge="${item.id}">Start challenge →</button></article>
+  `).join('')}</div>`;
+ $('[data-action="home"]').addEventListener('click',home);
+ $('[data-challenge]').forEach(button=>button.addEventListener('click',()=>{
+  const item=presets.find(p=>p.id===button.dataset.challenge);
+  const seed=hash('letterbound-time-trial-'+item.id);
+  const search=makeWordSearch(item.words,Math.max(9,Math.max(...item.words.map(w=>w.length))+1),SEARCH_DIRS.Hard,seeded(seed));
+  const data={dailyMode:true,level:0,theme:item.name,collection:'TIME TRIAL',difficulty:'Challenge',words:item.words,searchWords:item.words,search,key:null,keyClue:null,challengeTitle:item.name,seed};
+  start(0,{customPuzzle:data,challengeMode:true,customId:'challenge-'+item.id,challengeTarget:item.target});
+ }));
 }
 function customBuilder(){
  $('#top-level').textContent='PUZZLE MAKER';
