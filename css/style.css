@@ -354,3 +354,9 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .archive-summary{display:flex;align-items:baseline;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:12px}
 .archive-summary strong{font:28px 'DM Mono';color:var(--ink)}
 @media(max-width:420px){.selection-controls{width:100%;justify-content:flex-end}.selection-tools{align-items:flex-start}}
+
+.archive-row{min-height:62px}
+.archive-row>span{min-width:0}
+.archive-row>span strong{display:block}
+.archive-row>.btn{flex-shrink:0}
+@media(max-width:480px){.archive-row{align-items:flex-start}.archive-row>span small{line-height:1.5}.archive-row>.btn{min-height:34px}}
