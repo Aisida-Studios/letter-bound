@@ -654,7 +654,7 @@ export class Game {
       ?stage===0?`The hidden word starts near row ${r+1}, column ${c+1}.`:`Search from row ${r+1}, column ${c+1}; the hidden word has ${this.data.key.length} letters.`
       :stage===0?`“${word[0]}” is the first letter. Look near row ${r+1}, column ${c+1}.`
       :stage===1?`The word has ${word.length} letters and ends in “${word.at(-1)}”.`:`Look near row ${r+1}, column ${c+1}; its first two letters are “${word.slice(0,2)}”.`;
-     toast(message);
+     hintMessage=message;
     }
    }
 
