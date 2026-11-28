@@ -526,3 +526,23 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Local achievements and accessibility preferences */
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.achievement-card{display:flex;align-items:center;gap:13px;min-width:0;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.achievement-card.locked{opacity:.52}
+.achievement-card.unlocked{border-color:var(--accent);background:var(--accent-soft)}
+.achievement-symbol{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:var(--soft);font-size:21px}
+.achievement-card.unlocked .achievement-symbol{background:var(--accent);color:#fff}
+.achievement-card strong{font-size:13px}
+.achievement-card p{margin:4px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
+.achievement-status{margin-left:auto;white-space:nowrap;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.5px}
+.achievement-card.unlocked .achievement-status{color:var(--accent);font-weight:700}
+.achievement-summary{margin-bottom:18px}
+.large-text .helper,.large-text .game-heading p,.large-text .instruction,.large-text .word-item,.large-text .hint-notes p{font-size:1.12em}
+.large-text .btn,.large-text .menu-tile,.large-text .chapter-card{font-size:1.08em}
+.high-contrast{--line:#858b83;--muted:#50574f}
+.dark.high-contrast{--line:#89948a;--muted:#d0d8d0;--bg:#080b09;--surface:#111713;--ink:#fff}
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(max-width:650px){.achievement-grid{grid-template-columns:1fr}.achievement-card{padding:13px}.achievement-status{font-size:8px}}
