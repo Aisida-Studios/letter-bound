@@ -675,7 +675,7 @@ export class Game {
    if(step===3)message=this.phase==='theme'
     ?`Start at row ${r+1}, column ${c+1}. The next letter is “${word[1]}”; remember, the path can turn.`
     :`Start at row ${r+1}, column ${c+1} and follow the line ${direction}. The word ends with “${word.at(-1)}”.`;
-   if(step===4)message=`Strong hint: the highlighted letters show the ${this.phase==='theme'?'first part of the path':'word location'} for “${word}”.`;
+   if(step===4)message=`Strong hint: the highlighted letters show the ${this.phase==='theme'?'full path':'full word location'} for “${word}”.`;
 
    const cells=step===2?placement.slice(0,1):step===3?placement.slice(0,2):step===4?placement:this.phase==='theme'?[]:[];
    this.hintHighlights=this.hintHighlights.filter(h=>!(h.phase===(this.phase==='theme'?'theme':'search')&&h.wordIndex===targetIndex));
@@ -769,7 +769,7 @@ export class Game {
 
   modal(this.challengeMode?'Challenge complete':'Puzzle complete',`
    <div class="completion-mark">✓</div>
-   <div class="eyebrow">${this.data.dailyMode?'DAILY CHALLENGE · '+this.dailyChallenge:this.data.groupTitle+' · CHAPTER '+this.data.chapter}</div>
+   <div class="eyebrow">${this.challengeMode?'TIME TRIAL':this.customMode?'CUSTOM PUZZLE':this.data.dailyMode?'DAILY CHALLENGE · '+this.dailyChallenge:this.data.groupTitle+' · CHAPTER '+this.data.chapter}</div>
    <div class="result-score">${score.toLocaleString()} <small>PTS</small></div>
    <p>${this.challengeMode?(result.targetMet?'You beat the time target.':'You completed the challenge; try again to beat the target.'):this.customMode?'You completed your custom word search.':this.data.dailyMode?'You cleared today’s seven-word daily mix.':'You solved the chapter and discovered its hidden bridge word.'}</p>
    <p class="score-feedback">${this.challengeMode?(result.targetMet?'Target achieved · '+this.challengeTarget+' seconds.':'Target missed · '+this.challengeTarget+' seconds.'):this.customMode?'Custom puzzle results are saved locally and do not affect campaign points.':this.data.dailyMode?(result.earned>0?'Daily score added to your account.':'Practice replay · your original daily score is unchanged.') :result.earned>0?'Personal best improved · +'+result.earned.toLocaleString()+' account points.':'Personal best unchanged · beat your previous score to earn more points.'}</p>
