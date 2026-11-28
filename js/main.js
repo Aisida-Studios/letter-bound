@@ -1,7 +1,7 @@
-import {Game} from './game.js?v=20261128-offline-suite-6';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261128-offline-suite-6';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261128-offline-suite-6';
-import {$,$$,toast,modal} from './ui.js?v=20261128-offline-suite-6';
+import {Game} from './game.js?v=20261128-offline-suite-7';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261128-offline-suite-7';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261128-offline-suite-7';
+import {$,$$,toast,modal} from './ui.js?v=20261128-offline-suite-7';
 
 let progress=loadProgress(),game=null;
 saveProgress(progress); // Persist schema migration immediately, including the old campaign archive.
