@@ -567,3 +567,9 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .challenge-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;color:var(--muted);font:9px 'DM Mono',monospace;letter-spacing:.5px}
 .challenge-card .btn{width:100%;margin-top:7px}
 @media(max-width:760px){.challenge-grid{grid-template-columns:1fr}.challenge-card p{min-height:0}}
+
+
+.score-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:14px 0;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.score-breakdown span{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}
+.score-breakdown strong{color:var(--ink);font:700 11px 'DM Mono',monospace;white-space:nowrap}
+.score-breakdown span:last-child{grid-column:1/-1;padding-top:8px;border-top:1px solid var(--line)}
