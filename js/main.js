@@ -198,8 +198,8 @@ function settings(){
  <div class="settings-row"><span>Dark appearance${progress.settings.dark==null?' <small>(following your device)</small>':''}</span><button class="switch ${isDark()?'on':''}" id="set-dark" role="switch" aria-checked="${isDark()}" aria-label="Dark appearance"></button></div>
  <div class="settings-row"><span>Sound effects</span><button class="switch ${progress.settings.sound?'on':''}" id="set-sound" role="switch" aria-checked="${!!progress.settings.sound}" aria-label="Sound effects"></button></div>
  <p>Settings and progress are saved in this browser.</p>`,[{label:'Done',primary:true}]);
- $('#set-dark').addEventListener('click',()=>{progress.settings.dark=!isDark();saveProgress(progress);setTheme();panel.remove();settings();});
- $('#set-sound').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);panel.remove();settings();});
+ $('#set-dark').addEventListener('click',()=>{progress.settings.dark=!isDark();saveProgress(progress);setTheme();panel.close();settings();});
+ $('#set-sound').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);panel.close();settings();});
 }
 function localDateKey(date){
  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
