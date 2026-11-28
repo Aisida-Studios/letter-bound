@@ -743,7 +743,10 @@ export class Game {
   // Accuracy counts wrong guesses; hints are charged separately.
   const correct=this.data.words.length*(this.data.dailyMode?1:2)+(this.data.dailyMode?0:1);
   const accuracy=Math.round(correct/(correct+this.mistakes)*100);
-  const baseScore=600+accuracy*4+Math.max(0,300-Math.floor(this.seconds/3))-this.hints*60;
+  const accuracyPoints=accuracy*4;
+  const timePoints=Math.max(0,300-Math.floor(this.seconds/3));
+  const hintPenalty=this.hints*60;
+  const baseScore=600+accuracyPoints+timePoints-hintPenalty;
   const multiplier=(this.customMode||this.challengeMode)?1:this.data.dailyMode?1.25:this.data.stars===3?2:this.data.stars===2?1.5:1;
   const score=Math.max(100,Math.round(baseScore*multiplier));
 
@@ -775,6 +778,7 @@ export class Game {
     <div><strong>${accuracy}%</strong><span>Accuracy</span></div>
     <div><strong>${this.hints}</strong><span>Hints</span></div>
    </div>
+   <div class="score-breakdown"><span>Base score <strong>600</strong></span><span>Accuracy <strong>+${accuracyPoints}</strong></span><span>Time bonus <strong>+${timePoints}</strong></span><span>Hints <strong>−${hintPenalty}</strong></span><span>Multiplier <strong>×${multiplier.toFixed(2)}</strong></span></div>
    ${this.data.dailyMode?'':`<p class="bridge-reveal"><span class="eyebrow">Bridge word</span><strong>${this.data.key}</strong></p>`}`,
    (this.data.dailyMode||this.customMode||this.challengeMode)
     ?[{label:'Back to menu',primary:true,onClick:()=>this.onHome()}]
