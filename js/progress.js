@@ -10,6 +10,7 @@ const defaults=()=>({
  settings:{dark:null,sound:true,difficulty:'auto',selectionMode:'drag',reducedMotion:false,largeText:false,highContrast:false},
  inProgress:null,
  dailyStats:{streak:0,bestStreak:0,lastDay:''},
+ custom:{completed:{}},
  daily:{date:'',level:0,completed:{}}
 });
 export function loadProgress(){
@@ -39,6 +40,7 @@ export function loadProgress(){
    },
    stats:{...base.stats,...saved.stats},
    dailyStats:{...base.dailyStats,...saved.dailyStats},
+   custom:{...base.custom,...saved.custom,completed:{...base.custom.completed,...saved.custom?.completed}},
    settings:{...base.settings,...saved.settings,selectionMode:saved.settings?.selectionMode==='click'?'click':'drag'},
    daily:{...base.daily,...saved.daily,completed:{...base.daily.completed,...saved.daily?.completed}},
    history:migratedHistory.sort((a,b)=>new Date(b.completedAt)-new Date(a.completedAt)).slice(0,200)
@@ -52,8 +54,9 @@ export function saveProgress(data){
 export function completeLevel(progress,level,result){
  const now=new Date();
  const isDaily=!!result.dailyChallenge;
+ const isCustom=!!result.customChallenge;
  let earned=result.score;
- if(!isDaily){
+ if(!isDaily&&!isCustom){
   const old=progress.completed[level];
   const oldBest=old?.best||0;
   const newBest=Math.max(oldBest,result.score);
@@ -66,13 +69,19 @@ export function completeLevel(progress,level,result){
   progress.unlocked=Math.max(progress.unlocked,level+1);
   progress.account??={score:0,currentLevel:1};
   progress.account.currentLevel=Math.max(progress.account.currentLevel||1,level);
+ }else if(isCustom){
+  progress.custom??={completed:{}};
+  const id=result.customId||result.theme||'custom-puzzle';
+  const old=progress.custom.completed[id];
+  progress.custom.completed[id]={theme:result.theme,score:Math.max(old?.score||0,result.score),seconds:result.seconds||0,hints:result.hints||0,attempts:(old?.attempts||0)+1,completedAt:now.toISOString()};
+  earned=0; // Custom puzzles are practice and cannot inflate campaign or daily totals.
  }else{
   progress.daily.completed??={};
   if(progress.daily.completed[result.dailyChallenge]){
    return progress;
   }
   progress.daily.completed[result.dailyChallenge]={
-   score:result.score,level:0,theme:result.theme,seconds:result.seconds||0,hints:result.hints||0,
+   score:result.score,level:0,theme:result.theme,seconds:result.seconds||0,hints:result.hints||0,mistakes:result.mistakes||0,accuracy:result.accuracy||0,
    completedAt:now.toISOString(),date:result.dailyDate
   };
   progress.daily.date=result.dailyDate;
@@ -101,7 +110,7 @@ export function completeLevel(progress,level,result){
   mistakes:result.mistakes||0,
   accuracy:result.accuracy||0,
   completedAt:now.toISOString(),
-  type:isDaily?'daily':'campaign',
+  type:isDaily?'daily':isCustom?'custom':'campaign',
   challenge:result.dailyChallenge||null,
   dailyTheme:isDaily?result.theme:null
  });
