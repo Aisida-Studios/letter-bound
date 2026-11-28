@@ -215,7 +215,7 @@ function customBuilder(){
    <div class="hero-actions custom-actions"><button class="btn" id="load-custom-code">Load shared code</button><button class="btn" id="copy-custom-code" disabled>Copy my puzzle code</button></div>
   </section>`;
  $('[data-action="home"]').addEventListener('click',home);
- let lastCode='';
+ let lastCode='',pendingPuzzle=null;
  const error=$('#custom-error');
  const build=(theme,words)=>{
   const cleanTheme=String(theme||'My word search').replace(/[^A-Za-z0-9 &'’-]/g,'').trim().slice(0,36)||'My word search';
@@ -233,9 +233,11 @@ function customBuilder(){
  $('#make-custom').addEventListener('click',()=>{
   try{
    const words=$('#custom-words').value.split(/[\s,;]+/).filter(Boolean);
-   const {data,id}=build($('#custom-theme').value,words);
-   start(0,{customPuzzle:data,customId:id});
-  }catch(e){error.textContent=e.message;}
+   pendingPuzzle=build($('#custom-theme').value,words);
+   let play=$('#play-custom');
+   if(!play){play=document.createElement('button');play.id='play-custom';play.className='btn primary';play.textContent='Play this puzzle';$('#make-custom').after(play);play.addEventListener('click',()=>{if(pendingPuzzle)start(0,{customPuzzle:pendingPuzzle.data,customId:pendingPuzzle.id});});}
+   error.textContent='Puzzle ready. Copy the code to share it, or play your new word search.';
+  }catch(e){pendingPuzzle=null;error.textContent=e.message;}
  });
  $('#load-custom-code').addEventListener('click',()=>{
   try{
