@@ -175,7 +175,7 @@ function stats(){
  <section class="panel community-panel"><div class="eyebrow">COMMUNITY COMPARISON</div><h2>How do you rank?</h2><p>Global rankings are not available yet. Letterbound currently saves scores in this browser only, so it cannot reliably compare your results with other players. Your personal bests and history below are accurate for this device.</p></section>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
  ${history.length?history.map(item=>{
-  const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):item.type==='custom'?'Custom puzzle · '+(item.theme||'Word search'):item.type==='legacy'?'Previous version · Level '+String(item.level).padStart(2,'0'):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
+  const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):item.type==='challenge'?'Time trial · '+(item.theme||'Challenge'):item.type==='custom'?'Custom puzzle · '+(item.theme||'Word search'):item.type==='legacy'?'Previous version · Level '+String(item.level).padStart(2,'0'):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
   return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · run score ${item.score.toLocaleString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints · ${item.accuracy?item.accuracy+'% accuracy':'accuracy n/a'}</small></span><strong>+${(item.earned??item.score).toLocaleString()} account pts</strong></div>`;
  }).join(''):'<p class="helper">Complete a chapter or daily challenge to start your history.</p>'}
  </section>`;
@@ -287,6 +287,7 @@ function achievements(){
   ['Halfway there','Complete twenty campaign chapters.',completedCount()>=20,'◆'],
   ['Story keeper','Complete all forty campaign chapters.',completedCount()>=totalLevels,'★'],
   ['Daily visitor','Complete a daily challenge.',daily.length>=1,'☀'],
+  ['Time trial finisher','Complete a quick challenge.',history.some(item=>item.type==='challenge'),'◷'],
   ['Three-day rhythm','Reach a three-day daily streak.',(progress.dailyStats?.bestStreak||0)>=3,'↗'],
   ['Week in words','Reach a seven-day daily streak.',(progress.dailyStats?.bestStreak||0)>=7,'♧'],
   ['No clues needed','Complete a campaign chapter without using a hint.',campaign.some(item=>item.hints===0),'◎'],
@@ -308,7 +309,7 @@ function how(){
  <p><strong>Campaign stories</strong><br>Each story collection has ten chapters. You can play the chapters in any order inside your current collection. Complete all ten to unlock the next story.</p>
  <p><strong>Difficulty stars</strong><br>One star is easier, two stars are medium and three stars are hard. Higher-star chapters use larger grids and award a higher score multiplier.</p>
  <p><strong>Replay and scoring</strong><br>Replay completed chapters whenever you like. Your account score only increases when you improve a chapter’s personal-best score, so faster solves and fewer hints are worthwhile.</p>
- <p><strong>Selection controls</strong><br>Switch between click mode, where you tap letters one at a time, and drag mode, where you trace a word across the grid. Your choice is saved.</p><p><strong>Daily challenges</strong><br>Daily puzzles are separate from the campaign: seven words in a mixed word-search grid, no bridge keys and no campaign unlocks. Completed daily challenges are saved in the Daily archive. Global rankings are not available yet because scores are currently stored locally.</p>
+ <p><strong>Selection controls</strong><br>Switch between click mode, where you tap letters one at a time, and drag mode, where you trace a word across the grid. Your choice is saved.</p><p><strong>Daily challenges</strong><br>Daily puzzles are separate from the campaign: seven words in a mixed word-search grid, no bridge keys and no campaign unlocks. Completed daily challenges are saved in the Daily archive. Global rankings are not available yet because scores are currently stored locally.</p><p><strong>Quick challenges and Puzzle maker</strong><br>Quick challenges are timed word searches with target times. Puzzle maker lets you create a word search from your own words and share it with a short code. These results are saved locally and do not affect campaign points.</p>
  `,[{label:'Got it',primary:true}]);
 }
 function settings(){
