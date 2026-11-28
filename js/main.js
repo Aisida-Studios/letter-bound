@@ -1,7 +1,7 @@
-import {Game} from './game.js';
-import {getLevelData,getGroups,generateDailyChallenge} from './puzzleGenerator.js';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js';
-import {$,$$,toast,modal} from './ui.js';
+import {Game} from './game.js?v=stable-20261128';
+import {getLevelData,getGroups,generateDailyChallenge} from './puzzleGenerator.js?v=stable-20261128';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=stable-20261128';
+import {$,$$,toast,modal} from './ui.js?v=stable-20261128';
 
 let progress=loadProgress(),game=null;
 saveProgress(progress); // Persist schema migration immediately, including the old campaign archive.
