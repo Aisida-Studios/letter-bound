@@ -12,5 +12,11 @@
     <footer class="footer"><span>LETTERBOUND</span><span>TAKE YOUR TIME. FIND THE PATTERN.</span></footer>
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="js/main.js"></script>
+  <script type="module">
+    import('./js/main.js?v=stable-20261128').catch(error => {
+      console.error('Letterbound failed to start:', error);
+      const app = document.getElementById('app');
+      app.innerHTML = '<section style="max-width:620px;margin:4rem auto;padding:2rem;background:#fff;border:1px solid #ddd;border-radius:16px;color:#222"><p style="font-size:12px;letter-spacing:.12em">LETTERBOUND</p><h1 style="font-size:28px">The game could not start</h1><p>The game files did not load correctly. Reload this page once. If the problem continues, send a screenshot of the browser console error.</p><button onclick="location.reload()" style="padding:12px 18px;border:0;border-radius:8px;background:#245b49;color:white;font:inherit;cursor:pointer">Reload game</button><p style="margin-top:18px;font-size:12px;color:#666">Error: ' + String(error && error.message || error).replace(/[<>&]/g, '') + '</p></section>';
+    });
+  </script>
 </body></html>
