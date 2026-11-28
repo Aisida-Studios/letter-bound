@@ -54,7 +54,7 @@ export function saveProgress(data){
 export function completeLevel(progress,level,result){
  const now=new Date();
  const isDaily=!!result.dailyChallenge;
- const isCustom=!!result.customChallenge;
+ const isCustom=!!result.customChallenge||!!result.challengeMode;
  let earned=result.score;
  if(!isDaily&&!isCustom){
   const old=progress.completed[level];
@@ -73,7 +73,7 @@ export function completeLevel(progress,level,result){
   progress.custom??={completed:{}};
   const id=result.customId||result.theme||'custom-puzzle';
   const old=progress.custom.completed[id];
-  progress.custom.completed[id]={theme:result.theme,score:Math.max(old?.score||0,result.score),seconds:result.seconds||0,hints:result.hints||0,attempts:(old?.attempts||0)+1,completedAt:now.toISOString()};
+  progress.custom.completed[id]={theme:result.theme,score:Math.max(old?.score||0,result.score),seconds:result.seconds||0,hints:result.hints||0,attempts:(old?.attempts||0)+1,completedAt:now.toISOString(),challengeMode:!!result.challengeMode,targetMet:!!result.targetMet};
   earned=0; // Custom puzzles are practice and cannot inflate campaign or daily totals.
  }else{
   progress.daily.completed??={};
@@ -110,7 +110,7 @@ export function completeLevel(progress,level,result){
   mistakes:result.mistakes||0,
   accuracy:result.accuracy||0,
   completedAt:now.toISOString(),
-  type:isDaily?'daily':isCustom?'custom':'campaign',
+  type:isDaily?'daily':result.challengeMode?'challenge':isCustom?'custom':'campaign',
   challenge:result.dailyChallenge||null,
   dailyTheme:isDaily?result.theme:null
  });
