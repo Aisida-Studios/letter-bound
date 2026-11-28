@@ -434,3 +434,56 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
     transition: none !important;
   }
 }
+
+
+/* Final interaction polish */
+.selection-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+}
+#selection-status { min-width: 0; overflow-wrap: anywhere; }
+.selection-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+.selection-controls .btn {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  padding-inline: 9px;
+  line-height: 1.2;
+}
+.selection-controls .mode-toggle { overflow-wrap: anywhere; }
+.answer-panel, .word-list { min-width: 0; }
+@media (max-width: 420px) {
+  .selection-controls .btn { font-size: 10px; }
+}
+.theme-cell { position: relative; }
+.overlap-count {
+  position: absolute; top: 2px; right: 3px;
+  display: grid; place-items: center; min-width: 14px; height: 14px;
+  padding: 0 3px; border-radius: 99px; background: var(--accent);
+  color: white; font: 700 9px/1 'DM Mono', monospace; box-shadow: 0 1px 3px #0002;
+}
+.hint-notes {
+  margin-top: 14px; padding: 10px 11px; border: 1px solid var(--gold);
+  border-radius: 9px; background: color-mix(in srgb, var(--gold) 7%, var(--surface));
+  overflow-wrap: anywhere;
+}
+.hint-notes strong { color: var(--gold); font: 700 9px 'DM Mono', monospace; letter-spacing: 1px; }
+.hint-notes p { margin: 7px 0 0; color: var(--ink); font-size: 11px; line-height: 1.5; }
+.stage-complete {
+  position: fixed; z-index: 20; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px; padding: 24px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(9px);
+  animation: lb-page-in .2s ease-out both; text-align: center;
+}
+.stage-complete strong { font-size: clamp(25px, 5vw, 38px); letter-spacing: -1px; }
+.stage-complete > span:last-child { color: var(--muted); font-size: 13px; }
+.stage-complete .completion-mark { font-size: 38px; }
