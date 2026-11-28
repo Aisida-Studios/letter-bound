@@ -760,7 +760,7 @@ export class Game {
    <div class="eyebrow">${this.data.dailyMode?'DAILY CHALLENGE · '+this.dailyChallenge:this.data.groupTitle+' · CHAPTER '+this.data.chapter}</div>
    <div class="result-score">${score.toLocaleString()} <small>PTS</small></div>
    <p>${this.data.dailyMode?'You cleared today’s seven-word daily mix.':'You solved the chapter and discovered its hidden bridge word.'}</p>
-   <p class="score-feedback">${this.data.dailyMode?'Daily score added to your account.':result.earned>0?'Personal best improved · +'+result.earned.toLocaleString()+' account points.':'Personal best unchanged · beat your previous score to earn more points.'}</p>
+   <p class="score-feedback">${this.data.dailyMode?(result.earned>0?'Daily score added to your account.':'Practice replay · your original daily score is unchanged.') :result.earned>0?'Personal best improved · +'+result.earned.toLocaleString()+' account points.':'Personal best unchanged · beat your previous score to earn more points.'}</p>
    <div class="result-details">
     <div><strong>${formatTime(this.seconds)}</strong><span>Time</span></div>
     <div><strong>${accuracy}%</strong><span>Accuracy</span></div>
