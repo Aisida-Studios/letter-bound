@@ -50,7 +50,6 @@ function home(){
   <button class="menu-tile" data-action="archive"><div class="tile-icon">▤</div><div class="tile-title">Daily archive</div><div class="tile-desc">Look back at completed daily challenges</div></button>
   <button class="menu-tile" data-action="how"><div class="tile-icon">⌘</div><div class="tile-title">How to play</div><div class="tile-desc">Campaign, scoring and daily rules</div></button>
   <button class="menu-tile" data-action="settings"><div class="tile-icon">⚙</div><div class="tile-title">Settings</div><div class="tile-desc">Sound and appearance</div></button>
-  <button class="menu-tile" data-action="daily"><div class="tile-icon">✳</div><div class="tile-title">Daily challenge</div><div class="tile-desc">A separate, unpredictable word hunt</div></button>
   <button class="menu-tile" data-action="reset"><div class="tile-icon">↺</div><div class="tile-title">Reset progress</div><div class="tile-desc">Start the campaign again</div></button>
  </section>`;
  bindHome();
@@ -78,6 +77,7 @@ function start(level,options={}){
  }else if(!canAccessLevel(level)){
   toast('Complete the previous story collection to unlock this one');levels();return;
  }
+ if(!options.dailyChallenge&&progress.inProgress&&progress.inProgress.level!==level){progress.inProgress=null;saveProgress(progress);}
  game?.destroy();
  const nextChapter=n=>{start(n+1);};
  nextChapter.available=n=>n<totalLevels&&canAccessLevel(n+1);
