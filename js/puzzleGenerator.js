@@ -33,11 +33,11 @@ const GROUPS = [
  ['The Americas',['BRAZIL','CANADA','MEXICO','CHILE','PERU'],'LANGUAGES','Systems of words and signs used to communicate.'],
  ['Languages & scripts',['SPANISH','ARABIC','HINDI','FRENCH','GERMAN'],'MOUNTAINS','Large natural rises of land with high peaks.'],
  ['Mountain routes',['ANDES','ALPS','HIMALAYA','ATLAS','ROCKIES'],'COASTAL','Relating to land beside the sea.'],
- ['Coastal escapes',['BEACH','HARBOR','ISLAND','CLIFFS','SEASIDE'],'EARTH','The planet on which we live.'],
+ ['Coastal escapes',['BEACH','HARBOUR','ISLAND','CLIFFS','SEASIDE'],'EARTH','The planet on which we live.'],
  ['The world map',['CONTINENT','EQUATOR','COUNTRY','OCEAN','BORDER'],'KITCHEN','A room or place where food is prepared.']
  ]},
  {id:'curious-kitchen',title:'The Curious Kitchen',subtitle:'A collection of ingredients, flavours and food traditions.',story:'A travelling chef is building a remarkable recipe book. Gather ingredients, learn techniques and explore food traditions from around the world.',mood:'kitchen',levels:[
- ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','APRICOT'],'TROPICAL','Relating to the hot regions around the equator.'],
+ ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','CHERRY'],'TROPICAL','Relating to the hot regions around the equator.'],
  ['Tropical fruit',['MANGO','PAPAYA','PINEAPPLE','BANANA','COCONUT'],'VEGETABLE','An edible plant or part of a plant.'],
  ['Garden vegetables',['CARROT','RADISH','TURNIP','SPINACH','COURGETTE'],'HERBS','Aromatic plants used to season food.'],
  ['Herbs & aromatics',['BASIL','THYME','ROSEMARY','OREGANO','PARSLEY'],'SPICES','Dried ingredients used to add flavour and aroma.'],
@@ -52,15 +52,15 @@ const GROUPS = [
 
 const DAILY_BANK=[
  {theme:'Retro Arcade',words:['PIXEL','JOYSTICK','ARCADE','BONUS','LASER','LEVEL','COIN']},
- {theme:'Ocean Signals',words:['TIDAL','ANCHOR','CORAL','CURRENT','MARINER','BUOY','KELP']},
+ {theme:'Ocean Signals',words:['WAVE','ANCHOR','CORAL','CURRENT','SAILOR','BOAT','SHELL']},
  {theme:'Weather Watch',words:['THUNDER','BREEZE','TORNADO','DRIZZLE','CLOUD','FROST','SUNRISE']},
- {theme:'Mythical Creatures',words:['DRAGON','PHOENIX','GRIFFIN','UNICORN','KRAKEN','CENTAUR','HYDRA']},
+ {theme:'Mythical Creatures',words:['DRAGON','PHOENIX','UNICORN','MERMAID','GIANT','FAIRY','WIZARD']},
  {theme:'Film Night',words:['DIRECTOR','CAMERA','SCRIPT','ACTOR','SCENE','STUDIO','CINEMA']},
  {theme:'Music Festival',words:['RHYTHM','MELODY','GUITAR','DRUMMER','CHORUS','TEMPO','STAGE']},
- {theme:'Space Signals',words:['ROCKET','ORBIT','COMET','PULSAR','ASTEROID','LUNAR','TELESCOPE']},
+ {theme:'Space Signals',words:['ROCKET','ORBIT','COMET','PLANET','ASTEROID','MOON','STAR']},
  {theme:'Winter Wonders',words:['MITTEN','FROST','SCARF','ICICLE','COCOA','SLEDGE','SNOWFLAKE']},
  {theme:'Sports Day',words:['SPRINT','HURDLE','MEDAL','RELAY','WHISTLE','PODIUM','JAVELIN']},
- {theme:'Mystery Objects',words:['COMPASS','LOCKET','CIPHER','LANTERN','GOBLET','SCROLL','KEYHOLE']},
+ {theme:'Mystery Objects',words:['COMPASS','LOCKET','KEY','LANTERN','MIRROR','NOTEBOOK','KEYRING']},
  {theme:'Christmas Special',words:['REINDEER','TINSEL','WREATH','STOCKING','SNOWMAN','CAROL','PRESENT']}
 ];
 
