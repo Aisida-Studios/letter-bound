@@ -114,7 +114,7 @@ export class Game {
     </div>
     ${(d.dailyMode)?`<div class="stepper"><span class="step active">${this.challengeMode?'TIME TRIAL':this.customMode?'CUSTOM WORD HUNT':'DAILY WORD HUNT'}</span></div>`:`<div class="stepper"><span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span><span class="step ${this.phase==='search'?'active':''}">02 · WORD SEARCH</span></div>`}
     <div class="game-meta">
-     <span>${d.dailyMode?'DAILY CHALLENGE '+String(this.dailyChallenge).padStart(3,'0'):'CHAPTER '+String(this.level).padStart(2,'0')+' / '+d.theme.toUpperCase()}</span>
+     <span>${this.challengeMode?'TIME TRIAL':this.customMode?'CUSTOM PUZZLE':d.dailyMode?'DAILY CHALLENGE '+String(this.dailyChallenge).padStart(3,'0'):'CHAPTER '+String(this.level).padStart(2,'0')+' / '+d.theme.toUpperCase()}</span>
      <span id="timer">${formatTime(this.seconds)}</span>
     </div>
     ${this.phase==='theme'?this.themeMarkup():this.searchMarkup()}
