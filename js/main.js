@@ -212,7 +212,7 @@ function challengeMode(){
  $('#app').innerHTML=`
   <div class="page-head"><div><div class="eyebrow">PLAY YOUR WAY</div><h1>Quick challenges</h1><p>Short word-search rounds with a target time. Your best results are saved on this device.</p></div><button class="btn small" data-action="home">← Home</button></div>
   <div class="challenge-grid">${presets.map((item,i)=>`
-   <article class="challenge-card"><span class="eyebrow">TIME TRIAL 0${i+1}</span><h2>${item.name}</h2><p>${item.description}</p><div class="challenge-meta"><strong>${item.words.length} WORDS</strong><strong>${Math.floor(item.target/60)}:${String(item.target%60).padStart(2,'0')} TARGET</strong></div><button class="btn primary" data-challenge="${item.id}">Start challenge →</button></article>
+   <article class="challenge-card"><span class="eyebrow">TIME TRIAL 0${i+1}</span><h2>${item.name}</h2><p>${item.description}</p><div class="challenge-meta"><strong>${item.words.length} WORDS</strong><strong>${Math.floor(item.target/60)}:${String(item.target%60).padStart(2,'0')} TARGET</strong></div><div class="challenge-best">${progress.custom?.completed?.['challenge-'+item.id]?'PERSONAL BEST · '+Math.floor(progress.custom.completed['challenge-'+item.id].seconds/60)+':'+String(progress.custom.completed['challenge-'+item.id].seconds%60).padStart(2,'0'):'NO ATTEMPT YET'}</div><button class="btn primary" data-challenge="${item.id}">Start challenge →</button></article>
   `).join('')}</div>`;
  $('[data-action="home"]').addEventListener('click',home);
  $('[data-challenge]').forEach(button=>button.addEventListener('click',()=>{
