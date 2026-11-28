@@ -22,7 +22,7 @@ function setTheme(){
  $('#sound-toggle').textContent=progress.settings.sound?'♫':'♪';
 }
 function home(){
- game?.destroy();game=null;
+ if(game){game.persist?.();game.destroy();game=null;}
  $('#top-level').textContent='YOUR PUZZLE JOURNEY';
  const done=completedCount(),pct=Math.round(done/totalLevels*100);
  const activeGroup=groups.find(g=>!groupComplete(g))||groups[groups.length-1];
