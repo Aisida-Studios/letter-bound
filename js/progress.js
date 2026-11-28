@@ -7,7 +7,7 @@ const defaults=()=>({
  history:[],
  account:{score:0,currentLevel:1},
  stats:{played:0,won:0,best:0,streak:0,lastDay:''},
- settings:{dark:false,sound:true,difficulty:'auto'},
+ settings:{dark:false,sound:true,difficulty:'auto',selectionMode:'click'},
  daily:{date:'',level:0,completed:{}}
 });
 export function loadProgress(){
@@ -36,7 +36,7 @@ export function loadProgress(){
     currentLevel:wasLegacy?1:(saved.account?.currentLevel||saved.unlocked||1)
    },
    stats:{...base.stats,...saved.stats},
-   settings:{...base.settings,...saved.settings},
+   settings:{...base.settings,...saved.settings,selectionMode:saved.settings?.selectionMode==='drag'?'drag':'click'},
    daily:{...base.daily,...saved.daily,completed:{...base.daily.completed,...saved.daily?.completed}},
    history:migratedHistory.sort((a,b)=>new Date(b.completedAt)-new Date(a.completedAt)).slice(0,200)
   };
@@ -69,7 +69,7 @@ export function completeLevel(progress,level,result){
    return progress;
   }
   progress.daily.completed[result.dailyChallenge]={
-   score:result.score,level:0,theme:result.theme,
+   score:result.score,level:0,theme:result.theme,seconds:result.seconds||0,hints:result.hints||0,
    completedAt:now.toISOString(),date:result.dailyDate
   };
   progress.daily.date=result.dailyDate;
