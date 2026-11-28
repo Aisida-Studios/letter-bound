@@ -189,6 +189,32 @@ function dailyArchive(){
  $('[data-action="home"]').addEventListener('click',home);
  $('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate,replay:button.dataset.replay==='true'})));
 }
+function achievements(){
+ const history=progress.history||[];
+ const campaign=history.filter(item=>item.type==='campaign');
+ const daily=history.filter(item=>item.type==='daily');
+ const badges=[
+  ['First words','Complete your first campaign chapter.',campaign.length>=1,'✦'],
+  ['Getting started','Complete five campaign chapters.',completedCount()>=5,'▦'],
+  ['Halfway there','Complete twenty campaign chapters.',completedCount()>=20,'◆'],
+  ['Story keeper','Complete all forty campaign chapters.',completedCount()>=totalLevels,'★'],
+  ['Daily visitor','Complete a daily challenge.',daily.length>=1,'☀'],
+  ['Three-day rhythm','Reach a three-day daily streak.',(progress.dailyStats?.bestStreak||0)>=3,'↗'],
+  ['Week in words','Reach a seven-day daily streak.',(progress.dailyStats?.bestStreak||0)>=7,'♧'],
+  ['No clues needed','Complete a campaign chapter without using a hint.',campaign.some(item=>item.hints===0),'◎'],
+  ['Perfect focus','Complete a campaign chapter without a wrong selection.',campaign.some(item=>item.mistakes===0&&item.accuracy===100),'✓'],
+  ['Quick thinker','Complete a campaign chapter in under two minutes.',campaign.some(item=>item.seconds>0&&item.seconds<=120),'⌁']
+ ];
+ const earned=badges.filter(item=>item[2]).length;
+ $('#top-level').textContent='ACHIEVEMENTS';
+ $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">YOUR MILESTONES</div><h1>Achievements</h1><p>Personal goals earned through campaign chapters and daily puzzles.</p></div><button class="btn small" data-action="home">← Home</button></div>
+  <section class="progress-card achievement-summary"><div class="progress-head"><span>Achievements unlocked</span><span>${earned} / ${badges.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${earned/badges.length*100}%"></div></div></section>
+  <div class="achievement-grid">${badges.map(([name,description,unlocked,symbol])=>`
+   <article class="achievement-card ${unlocked?'unlocked':'locked'}"><span class="achievement-symbol">${symbol}</span><div><strong>${name}</strong><p>${description}</p></div><span class="achievement-status">${unlocked?'UNLOCKED':'LOCKED'}</span></article>
+  `).join('')}</div>`;
+ $('[data-action="home"]').addEventListener('click',home);
+}
 function how(){
  modal('How Letterbound works',`
  <p><strong>Campaign stories</strong><br>Each story collection has ten chapters. You can play the chapters in any order inside your current collection. Complete all ten to unlock the next story.</p>
