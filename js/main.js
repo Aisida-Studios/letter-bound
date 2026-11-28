@@ -1,5 +1,5 @@
 import {Game} from './game.js?v=20261128-levels-hints-1';
-import {getLevelData,getGroups,generateDailyChallenge} from './puzzleGenerator.js?v=20261128-levels-hints-1';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261128-levels-hints-1';
 import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261128-levels-hints-1';
 import {$,$$,toast,modal} from './ui.js?v=20261128-levels-hints-1';
 
@@ -52,6 +52,7 @@ function home(){
   <button class="menu-tile" data-action="stats"><div class="tile-icon">↗</div><div class="tile-title">Account & history</div><div class="tile-desc">Scores, personal bests and replays</div></button>
   <button class="menu-tile" data-action="archive"><div class="tile-icon">▤</div><div class="tile-title">Daily archive</div><div class="tile-desc">Look back at completed daily challenges</div></button>
   <button class="menu-tile" data-action="achievements"><div class="tile-icon">✦</div><div class="tile-title">Achievements</div><div class="tile-desc">Milestones and personal bests</div></button>
+  <button class="menu-tile" data-action="custom"><div class="tile-icon">✎</div><div class="tile-title">Puzzle maker</div><div class="tile-desc">Build and share your own word searches</div></button>
   <button class="menu-tile" data-action="how"><div class="tile-icon">⌘</div><div class="tile-title">How to play</div><div class="tile-desc">Campaign, scoring and daily rules</div></button>
   <button class="menu-tile" data-action="settings"><div class="tile-icon">⚙</div><div class="tile-title">Settings</div><div class="tile-desc">Sound and appearance</div></button>
   <button class="menu-tile" data-action="reset"><div class="tile-icon">↺</div><div class="tile-title">Reset progress</div><div class="tile-desc">Start the campaign again</div></button>
@@ -71,13 +72,16 @@ function bindHome(){
   if(action==='stats')stats();
   if(action==='archive')dailyArchive();
   if(action==='achievements')achievements();
+  if(action==='custom')customBuilder();
   if(action==='how')how();
   if(action==='settings')settings();
   if(action==='reset')resetConfirm();
  }));
 }
 function start(level,options={}){
- if(options.dailyChallenge){
+ if(options.customPuzzle){
+  // Custom word searches are standalone local practice sessions.
+ }else if(options.dailyChallenge){
   if(progress.daily?.completed?.[options.dailyChallenge]&&!options.replay){toast('You have already completed this daily challenge. Choose Replay to practise again.');return;}
  }else if(!canAccessLevel(level)){
   toast('Complete the previous story collection to unlock this one');levels();return;
@@ -195,6 +199,58 @@ function dailyArchive(){
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
  $('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate,replay:button.dataset.replay==='true'})));
+}
+function customBuilder(){
+ $('#top-level').textContent='PUZZLE MAKER';
+ $('#app').innerHTML=`
+  <div class="page-head"><div><div class="eyebrow">MAKE SOMETHING TO SHARE</div><h1>Puzzle maker</h1><p>Create a word search from your own theme and words. Everything stays in this browser unless you share the code.</p></div><button class="btn small" data-action="home">← Home</button></div>
+  <section class="panel custom-builder">
+   <label for="custom-theme">Puzzle theme</label><input id="custom-theme" maxlength="36" placeholder="e.g. Football" value="My word search">
+   <label for="custom-words">Words (4–10 words, separated by commas or new lines)</label><textarea id="custom-words" rows="6" placeholder="GOAL, TEAM, PITCH, PLAYER, MATCH"></textarea>
+   <p class="helper">Use familiar words between 3 and 10 letters. Spaces and punctuation are removed from words.</p>
+   <button class="btn primary" id="make-custom">Create word search</button>
+   <div class="custom-error" id="custom-error" role="status" aria-live="polite"></div>
+   <div class="divider"></div>
+   <label for="custom-code">Shared puzzle code</label><textarea id="custom-code" rows="3" placeholder="Paste a Letterbound puzzle code here"></textarea>
+   <div class="hero-actions custom-actions"><button class="btn" id="load-custom-code">Load shared code</button><button class="btn" id="copy-custom-code" disabled>Copy my puzzle code</button></div>
+  </section>`;
+ $('[data-action="home"]').addEventListener('click',home);
+ let lastCode='';
+ const error=$('#custom-error');
+ const build=(theme,words)=>{
+  const cleanTheme=String(theme||'My word search').replace(/[^A-Za-z0-9 &'’-]/g,'').trim().slice(0,36)||'My word search';
+  const cleanWords=[...new Set(words.map(word=>String(word).toUpperCase().replace(/[^A-Z]/g,'' )).filter(Boolean))];
+  if(cleanWords.length<4||cleanWords.length>10)throw new Error('Enter between 4 and 10 different words.');
+  if(cleanWords.some(word=>word.length<3||word.length>10))throw new Error('Every word must contain 3–10 letters.');
+  const seed=hash(cleanTheme+'|'+cleanWords.join('|'));
+  const search=makeWordSearch(cleanWords,Math.max(9,Math.max(...cleanWords.map(word=>word.length))+1),SEARCH_DIRS.Hard,seeded(seed));
+  const data={dailyMode:true,level:0,theme:cleanTheme,collection:'CUSTOM PUZZLE',difficulty:'Custom',words:cleanWords,searchWords:cleanWords,search,key:null,keyClue:null,challengeTitle:'Custom word search',seed};
+  lastCode=btoa(JSON.stringify({v:1,theme:cleanTheme,words:cleanWords}));
+  $('#copy-custom-code').disabled=false;
+  error.textContent='Puzzle ready. Your words have been placed in the grid.';
+  return {data,id:String(seed)};
+ };
+ $('#make-custom').addEventListener('click',()=>{
+  try{
+   const words=$('#custom-words').value.split(/[\s,;]+/).filter(Boolean);
+   const {data,id}=build($('#custom-theme').value,words);
+   start(0,{customPuzzle:data,customId:id});
+  }catch(e){error.textContent=e.message;}
+ });
+ $('#load-custom-code').addEventListener('click',()=>{
+  try{
+   const payload=JSON.parse(atob($('#custom-code').value.trim()));
+   if(payload.v!==1||!Array.isArray(payload.words))throw new Error('That code is not a supported Letterbound puzzle.');
+   $('#custom-theme').value=payload.theme||'Shared puzzle';
+   $('#custom-words').value=payload.words.join(', ');
+   error.textContent='Shared puzzle loaded. Select Create word search to play it.';
+  }catch(e){error.textContent=e.message||'Could not read that puzzle code.';}
+ });
+ $('#copy-custom-code').addEventListener('click',async()=>{
+  if(!lastCode){error.textContent='Create a puzzle first.';return;}
+  try{await navigator.clipboard.writeText(lastCode);error.textContent='Puzzle code copied. Send it to a friend so they can load your puzzle.';}
+  catch{const field=$('#custom-code');field.value=lastCode;field.focus();field.select();error.textContent='Your puzzle code is selected. Copy it to share.';}
+ });
 }
 function achievements(){
  const history=progress.history||[];
