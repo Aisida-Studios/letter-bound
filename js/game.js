@@ -82,9 +82,10 @@ export class Game {
   const remaining=targetWords.filter((_,i)=>!found.has(i));
   const max=remaining.length?Math.max(...remaining.map(w=>w.length)):0;
 
+  const mode=this.progress.settings.selectionMode||'click';
   return `<div class="selection-tools">
-   <span id="selection-status" aria-live="polite">Tap letters in any order · 0/${max} selected</span>
-   <button class="btn small" data-action="clear-selection">Clear</button>
+   <span id="selection-status" aria-live="polite">${mode==='click'?'Tap letters in any order':'Drag through neighbouring letters'} · 0/${max} selected</span>
+   <div class="selection-controls"><button class="btn small mode-toggle" data-action="toggle-selection">${mode==='click'?'Switch to drag':'Switch to click'}</button><button class="btn small" data-action="clear-selection">Clear</button></div>
   </div>`;
  }
 
@@ -260,6 +261,7 @@ export class Game {
   });
 
   grid.addEventListener('pointermove',event=>{
+   if((this.progress.settings.selectionMode||'click')!=='drag')return;
    if(activePointer!==event.pointerId||!start)return;
 
    const cell=cellAt(event.clientX,event.clientY);
@@ -292,7 +294,7 @@ export class Game {
 
    const tapCell=start;
 
-   if(moved)acceptPath();
+   if((this.progress.settings.selectionMode||'click')==='drag'&&moved)acceptPath();
    else this.selectAnyOrder(tapCell,phase);
 
    reset();
@@ -480,6 +482,14 @@ export class Game {
  action(action) {
   if(action==='clear-selection'){
    this.clearSelection();
+   return;
+  }
+  if(action==='toggle-selection'){
+   this.progress.settings.selectionMode=(this.progress.settings.selectionMode||'click')==='click'?'drag':'click';
+   this.clearSelection();
+   this.onSave?.();
+   this.render();
+   toast(this.progress.settings.selectionMode==='drag'?'Drag selection enabled':'Click selection enabled');
    return;
   }
 
