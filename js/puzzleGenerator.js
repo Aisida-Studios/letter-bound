@@ -3,14 +3,14 @@ const GROUPS = [
  {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover recipes, stock the counters and earn the Golden Rolling Pin.',mood:'bakery',levels:[
  ['Bread basics',['LOAF','CRUST','YEAST','DOUGH','RYE'],'PASTRY','A rich dough used to make pies, tarts and other baked goods.'],
  ['Morning pastries',['CROISSANT','DANISH','ECLAIR','TURNOVER','SCONE'],'CAKE','A sweet baked centrepiece, often layered and decorated.'],
- ['Celebration cakes',['SPONGE','GATEAU','ICING','FONDANT','GANACHE'],'BISCUIT','A small crisp baked treat, often served with tea.'],
+ ['Celebration cakes',['SPONGE','CUPCAKE','ICING','FROSTING','BROWNIE'],'BISCUIT','A small crisp baked treat, often served with tea.'],
  ['Biscuits & cookies',['SHORTBREAD','GINGER','WAFER','OATCAKE','MACAROON'],'FILLING','What is placed between layers or inside a pastry.'],
- ['Sweet fillings',['CUSTARD','JAM','CREAM','LEMONCURD','MARZIPAN'],'EQUIPMENT','The tools and machines used in a bakery.'],
+ ['Sweet fillings',['CUSTARD','JAM','CREAM','HONEY','SYRUP'],'EQUIPMENT','The tools and machines used in a bakery.'],
  ['Bakery equipment',['WHISK','SPATULA','SIFTER','TRAY','ROLLINGPIN'],'TART','An open pastry case with a sweet or savoury topping.'],
  ['Tarts & pies',['APPLEPIE','FLAN','TARTLET','QUICHE','COBBLER'],'CHOCOLATE','A sweet food made using cacao.'],
- ['Chocolate craft',['TRUFFLE','PRALINE','EARWARMER','FUDGE','TEMPER'],'WORLD','The Earth and all its countries and peoples.'],
- ['World bakery',['BAGEL','PRETZEL','BRIOCHE','FOCACCIA','CHALLAH'],'OPENING','The start of an event or a new business.'],
- ['The grand opening',['PATISSERIE','SOURDOUGH','MERINGUE','PROFITEROLE','CINNAMONROLL'],'WILDLIFE','Animals and plants living naturally in the wild.']
+ ['Chocolate treats',['BROWNIE','TOFFEE','TRUFFLE','FUDGE','COCOA'],'WORLD','The Earth and all its countries and peoples.'],
+ ['Breads around the world',['BAGEL','PRETZEL','BAGUETTE','PITA','MUFFIN'],'OPENING','The start of an event or a new business.'],
+ ['The grand opening',['CHEESECAKE','SOURDOUGH','MERINGUE','DOUGHNUT','CINNAMONROLL'],'WILDLIFE','Animals and plants living naturally in the wild.']
  ]},
  {id:'wildwood',title:'The Wildwood Expedition',subtitle:'A field journal from forests, oceans and distant habitats.',story:'Join the expedition team as they map habitats, identify wildlife and restore the Wildwood reserve. Every chapter unlocks a new page in the field journal.',mood:'wildwood',levels:[
  ['Forest mammals',['BADGER','FOX','DEER','OTTER','SQUIRREL'],'BIRDS','Feathered animals, many of which can fly.'],
@@ -19,34 +19,34 @@ const GROUPS = [
  ['Reptiles & amphibians',['GECKO','IGUANA','TORTOISE','NEWT','SALAMANDER'],'INSECTS','Small animals with six legs and usually wings.'],
  ['Insects & pollinators',['BEETLE','BUTTERFLY','DRAGONFLY','BUMBLEBEE','LADYBIRD'],'GRASSLAND','An open habitat dominated by grasses.'],
  ['Grassland giants',['ELEPHANT','GIRAFFE','RHINOCEROS','ZEBRA','BUFFALO'],'MOUNTAIN','A high natural elevation above surrounding land.'],
- ['Mountain wildlife',['IBEX','EAGLE','MARMOT','SNOWLEOPARD','CHAMOIS'],'NOCTURNAL','Active during the night rather than the day.'],
+ ['Mountain wildlife',['GOAT','EAGLE','PUMA','YAK','BEAR'],'NOCTURNAL','Active during the night rather than the day.'],
  ['Nocturnal animals',['BADGER','HEDGEHOG','POSSUM','BARNOWL','FIREFLY'],'RAINFOREST','A dense forest receiving heavy rainfall.'],
- ['Rainforest discoveries',['JAGUAR','TAPIR','TOUCAN','SLOTH','ANACONDA'],'GUARDIANS','People who protect something valuable.'],
- ['Guardians of the wild',['WOLVERINE','ORANGUTAN','ALBATROSS','CHEETAH','PLATYPUS'],'ATLAS','A collection of maps, often bound as a book.']
+ ['Rainforest discoveries',['JAGUAR','MONKEY','TOUCAN','SLOTH','SNAKE'],'GUARDIANS','People who protect something valuable.'],
+ ['Guardians of the wild',['LION','TIGER','PANDA','GORILLA','CHEETAH'],'ATLAS','A collection of maps, often bound as a book.']
  ]},
  {id:'atlas',title:'The Atlas Society',subtitle:'A passport full of places, people and landmarks.',story:'The Atlas Society has lost its collection of travel journals. Explore continents, discover landmarks and piece together the society’s great world map.',mood:'atlas',levels:[
  ['Island nations',['JAPAN','ICELAND','CUBA','MALTA','FIJI'],'CAPITALS','Cities where national governments are based.'],
  ['European capitals',['LONDON','PARIS','BERLIN','MADRID','LISBON'],'WONDERS','Remarkable places or creations that inspire awe.'],
  ['Ancient wonders',['PYRAMID','COLOSSEUM','STONEHENGE','PETRA','ACROPOLIS'],'AFRICA','A large continent south of Europe.'],
- ['African landscapes',['SAHARA','SERENGETI','NILE','KILIMANJARO','OKAVANGO'],'ASIA','The largest continent on Earth.'],
+ ['African landscapes',['SAHARA','SAVANNA','WATERFALL','JUNGLE','RIVER'],'ASIA','The largest continent on Earth.'],
  ['Asian journeys',['THAILAND','VIETNAM','NEPAL','MONGOLIA','CAMBODIA'],'AMERICAS','The continents of North and South America.'],
  ['The Americas',['BRAZIL','CANADA','MEXICO','CHILE','PERU'],'LANGUAGES','Systems of words and signs used to communicate.'],
- ['Languages & scripts',['SPANISH','ARABIC','HINDI','SWEDISH','JAPANESE'],'MOUNTAINS','Large natural rises of land with high peaks.'],
+ ['Languages & scripts',['SPANISH','ARABIC','HINDI','FRENCH','GERMAN'],'MOUNTAINS','Large natural rises of land with high peaks.'],
  ['Mountain routes',['ANDES','ALPS','HIMALAYA','ATLAS','ROCKIES'],'COASTAL','Relating to land beside the sea.'],
- ['Coastal escapes',['LAGOON','HARBOR','PENINSULA','ESTUARY','SEASIDE'],'EARTH','The planet on which we live.'],
- ['The world map',['CONTINENT','EQUATOR','HEMISPHERE','LONGITUDE','LATITUDE'],'KITCHEN','A room or place where food is prepared.']
+ ['Coastal escapes',['BEACH','HARBOR','ISLAND','CLIFFS','SEASIDE'],'EARTH','The planet on which we live.'],
+ ['The world map',['CONTINENT','EQUATOR','COUNTRY','OCEAN','BORDER'],'KITCHEN','A room or place where food is prepared.']
  ]},
  {id:'curious-kitchen',title:'The Curious Kitchen',subtitle:'A collection of ingredients, flavours and food traditions.',story:'A travelling chef is building a remarkable recipe book. Gather ingredients, learn techniques and explore food traditions from around the world.',mood:'kitchen',levels:[
  ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','APRICOT'],'TROPICAL','Relating to the hot regions around the equator.'],
- ['Tropical fruit',['MANGO','PAPAYA','PINEAPPLE','GUAVA','LYCHEE'],'VEGETABLE','An edible plant or part of a plant.'],
+ ['Tropical fruit',['MANGO','PAPAYA','PINEAPPLE','BANANA','COCONUT'],'VEGETABLE','An edible plant or part of a plant.'],
  ['Garden vegetables',['CARROT','RADISH','TURNIP','SPINACH','COURGETTE'],'HERBS','Aromatic plants used to season food.'],
  ['Herbs & aromatics',['BASIL','THYME','ROSEMARY','OREGANO','PARSLEY'],'SPICES','Dried ingredients used to add flavour and aroma.'],
- ['Spices & heat',['PAPRIKA','CUMIN','SAFFRON','TURMERIC','CARDAMOM'],'ITALIAN','Relating to Italy, its people or its cuisine.'],
- ['Italian classics',['RISOTTO','GNOCCHI','RAVIOLI','LASAGNA','POLENTA'],'STREETFOOD','Food prepared and sold ready to eat in public places.'],
- ['Street food',['TAQUITO','FALAFEL','DUMPLING','AREPA','SATAY'],'BAKING','Cooking food using dry heat in an oven.'],
- ['Baking science',['GLUTEN','EMULSION','CARAMEL','FERMENT','GELATIN'],'FLAVOURS','The qualities of food detected by taste and smell.'],
- ['Global flavours',['KIMCHI','TAHINI','MISOSOUP','PAELLA','COUSCOUS'],'CHEF','A professional cook.'],
- ['The chef’s table',['GASTRONOMY','VINAIGRETTE','REDUCTION','CONSOMME','CHARCUTERIE'],'WORDMASTER','A person with exceptional skill using words.']
+ ['Spices & heat',['PAPRIKA','CUMIN','GINGER','TURMERIC','CINNAMON'],'ITALIAN','Relating to Italy, its people or its cuisine.'],
+ ['Italian classics',['PIZZA','PASTA','RAVIOLI','LASAGNA','SPAGHETTI'],'STREETFOOD','Food prepared and sold ready to eat in public places.'],
+ ['Street food',['TACO','KEBAB','DUMPLING','BURGER','WRAP'],'BAKING','Cooking food using dry heat in an oven.'],
+ ['Baking basics',['YEAST','FLOUR','SUGAR','DOUGH','BUTTER'],'FLAVOURS','The qualities of food detected by taste and smell.'],
+ ['Global favourites',['CURRY','SUSHI','PAELLA','NOODLES','COUSCOUS'],'CHEF','A professional cook.'],
+ ['The chef’s table',['RESTAURANT','RECIPE','KITCHEN','COOKING','DESSERT'],'WORDMASTER','A person with exceptional skill using words.']
  ]}
 ];
 
