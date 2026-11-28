@@ -73,7 +73,8 @@ export function completeLevel(progress,level,result){
   progress.custom??={completed:{}};
   const id=result.customId||result.theme||'custom-puzzle';
   const old=progress.custom.completed[id];
-  progress.custom.completed[id]={theme:result.theme,score:Math.max(old?.score||0,result.score),seconds:result.seconds||0,hints:result.hints||0,attempts:(old?.attempts||0)+1,completedAt:now.toISOString(),challengeMode:!!result.challengeMode,targetMet:!!result.targetMet};
+  const improved=!old||result.score>(old.score||0);
+  progress.custom.completed[id]={...(old||{}),...(improved?{theme:result.theme,score:result.score,seconds:result.seconds||0,hints:result.hints||0,completedAt:now.toISOString(),challengeMode:!!result.challengeMode,targetMet:!!result.targetMet}:{}),attempts:(old?.attempts||0)+1};
   earned=0; // Custom puzzles are practice and cannot inflate campaign or daily totals.
  }else{
   progress.daily.completed??={};
