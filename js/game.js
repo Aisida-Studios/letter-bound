@@ -23,7 +23,13 @@ export class Game {
      const timer=$('#timer');
      if(timer)timer.textContent=formatTime(this.seconds);
      this.persist();
-     toast('Focus penalty: 30 seconds and one mistake added for being away too long.');
+     const pauseBody=$('.modal-body');
+     if(pauseBody){
+      const note=document.createElement('p');
+      note.className='focus-penalty';
+      note.textContent='Focus penalty applied: +30 seconds and one mistake for being away for 30 seconds or longer.';
+      pauseBody.append(note);
+     }
     }
    }
   };
