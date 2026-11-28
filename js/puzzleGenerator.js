@@ -1,52 +1,52 @@
-// Letterbound campaign: four story collections, ten chapters per collection.
+// Letterbound campaign: four story collections, ten approachable chapters per collection.
 const GROUPS = [
- {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover recipes, stock the counters and earn the Golden Rolling Pin.',mood:'bakery',levels:[
- ['Bread basics',['LOAF','CRUST','YEAST','DOUGH','RYE'],'PASTRY','A rich dough used to make pies, tarts and other baked goods.'],
- ['Morning pastries',['CROISSANT','DANISH','ECLAIR','TURNOVER','SCONE'],'CAKE','A sweet baked centrepiece, often layered and decorated.'],
- ['Celebration cakes',['SPONGE','CUPCAKE','ICING','FROSTING','BROWNIE'],'BISCUIT','A small crisp baked treat, often served with tea.'],
- ['Biscuits & cookies',['SHORTBREAD','GINGER','WAFER','OATCAKE','MACAROON'],'FILLING','What is placed between layers or inside a pastry.'],
- ['Sweet fillings',['CUSTARD','JAM','CREAM','HONEY','SYRUP'],'EQUIPMENT','The tools and machines used in a bakery.'],
- ['Bakery equipment',['WHISK','SPATULA','SIFTER','TRAY','ROLLINGPIN'],'TART','An open pastry case with a sweet or savoury topping.'],
- ['Tarts & pies',['APPLEPIE','FLAN','TARTLET','QUICHE','COBBLER'],'CHOCOLATE','A sweet food made using cacao.'],
- ['Chocolate treats',['BROWNIE','TOFFEE','TRUFFLE','FUDGE','COCOA'],'WORLD','The Earth and all its countries and peoples.'],
- ['Breads around the world',['BAGEL','PRETZEL','BAGUETTE','PITA','MUFFIN'],'OPENING','The start of an event or a new business.'],
- ['The grand opening',['CHEESECAKE','SOURDOUGH','MERINGUE','DOUGHNUT','CINNAMONROLL'],'WILDLIFE','Animals and plants living naturally in the wild.']
+ {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover familiar recipes, fill the counters and welcome the neighbourhood back.',mood:'bakery',levels:[
+  ['Bread basics',['BREAD','LOAF','ROLL','TOAST','CRUMB'],'OVEN','The hot machine used to bake bread and cakes.'],
+  ['Morning treats',['MUFFIN','DONUT','SCONE','BAGEL','TOAST'],'JAM','A sweet fruit spread often put on toast.'],
+  ['Cake time',['CAKE','SPONGE','ICING','CREAM','CANDLE'],'PARTY','A celebration with guests, food and games.'],
+  ['Biscuits & cookies',['COOKIE','BISCUIT','WAFER','CRACKER','OATCAKE'],'TEA','A hot drink often served with biscuits.'],
+  ['Sweet treats',['HONEY','SYRUP','FUDGE','TOFFEE','CANDY'],'SUGAR','A sweet ingredient used in baking.'],
+  ['Bakery tools',['WHISK','SPOON','TONGS','TRAY','MIXER'],'APRON','Something a baker wears to protect their clothes.'],
+  ['Pies & tarts',['APPLE','CHERRY','PEACH','TART','CRUST'],'PASTRY','A dough used to make pies and tarts.'],
+  ['Chocolate treats',['COCOA','FUDGE','TRUFFLE','BROWNIE','CANDY'],'MILK','A drink that can also be used in hot chocolate.'],
+  ['Breads around the world',['PITA','NAAN','BAGEL','WRAP','ROLL'],'FLOUR','The powder used to make most bread.'],
+  ['The grand opening',['PARTY','GUEST','MUSIC','CAKE','PLATE'],'SMILE','The friendly expression that welcomes a customer.']
  ]},
- {id:'wildwood',title:'The Wildwood Expedition',subtitle:'A field journal from forests, oceans and distant habitats.',story:'Join the expedition team as they map habitats, identify wildlife and restore the Wildwood reserve. Every chapter unlocks a new page in the field journal.',mood:'wildwood',levels:[
- ['Forest mammals',['BADGER','FOX','DEER','OTTER','SQUIRREL'],'BIRDS','Feathered animals, many of which can fly.'],
- ['Birdwatching',['ROBIN','EAGLE','HERON','PUFFIN','KINGFISHER'],'OCEAN','A vast body of salt water.'],
- ['Ocean life',['DOLPHIN','OCTOPUS','SEAHORSE','SHARK','JELLYFISH'],'REPTILES','A group of cold-blooded vertebrate animals.'],
- ['Reptiles & amphibians',['GECKO','IGUANA','TORTOISE','NEWT','SALAMANDER'],'INSECTS','Small animals with six legs and usually wings.'],
- ['Insects & pollinators',['BEETLE','BUTTERFLY','DRAGONFLY','BUMBLEBEE','LADYBIRD'],'GRASSLAND','An open habitat dominated by grasses.'],
- ['Grassland giants',['ELEPHANT','GIRAFFE','RHINOCEROS','ZEBRA','BUFFALO'],'MOUNTAIN','A high natural elevation above surrounding land.'],
- ['Mountain wildlife',['GOAT','EAGLE','PUMA','YAK','BEAR'],'NOCTURNAL','Active during the night rather than the day.'],
- ['Nocturnal animals',['BADGER','HEDGEHOG','POSSUM','BARNOWL','FIREFLY'],'RAINFOREST','A dense forest receiving heavy rainfall.'],
- ['Rainforest discoveries',['JAGUAR','MONKEY','TOUCAN','SLOTH','SNAKE'],'GUARDIANS','People who protect something valuable.'],
- ['Guardians of the wild',['LION','TIGER','PANDA','GORILLA','CHEETAH'],'ATLAS','A collection of maps, often bound as a book.']
+ {id:'wildwood',title:'The Wildwood Expedition',subtitle:'A field journal from forests, oceans and distant habitats.',story:'Join the expedition team as they explore familiar habitats, spot wildlife and restore the Wildwood reserve. Every chapter adds a page to the field journal.',mood:'wildwood',levels:[
+  ['Forest animals',['FOX','DEER','BEAR','WOLF','MOOSE'],'TREE','A tall plant that gives woodland animals shelter.'],
+  ['Garden birds',['ROBIN','EAGLE','DUCK','OWL','SWAN'],'NEST','A home that a bird builds for its eggs.'],
+  ['Ocean animals',['WHALE','SHARK','SEAL','CRAB','SQUID'],'CORAL','Colourful sea life that forms reefs.'],
+  ['Pond & river life',['FROG','TOAD','SNAKE','TURTLE','OTTER'],'WATER','The clear liquid found in rivers and ponds.'],
+  ['Bugs & butterflies',['ANT','BEE','MOTH','FLY','BEETLE'],'FLOWER','The colourful part of a plant that bees visit.'],
+  ['Grassland animals',['LION','ZEBRA','HORSE','RHINO','GOAT'],'PLAIN','A large area of flat open grassland.'],
+  ['Mountain trails',['GOAT','EAGLE','BEAR','YAK','PUMA'],'PEAK','The highest point of a mountain.'],
+  ['Night-time wildlife',['OWL','BAT','FOX','MOTH','BADGER'],'NIGHT','The dark part of the day after sunset.'],
+  ['Rainforest animals',['MONKEY','SLOTH','TIGER','FROG','TOUCAN'],'JUNGLE','A thick tropical forest full of life.'],
+  ['Wildlife protectors',['PANDA','TIGER','LION','BEAR','WOLF'],'NATURE','The plants, animals and places of the natural world.']
  ]},
- {id:'atlas',title:'The Atlas Society',subtitle:'A passport full of places, people and landmarks.',story:'The Atlas Society has lost its collection of travel journals. Explore continents, discover landmarks and piece together the society’s great world map.',mood:'atlas',levels:[
- ['Island nations',['JAPAN','ICELAND','CUBA','MALTA','FIJI'],'CAPITALS','Cities where national governments are based.'],
- ['European capitals',['LONDON','PARIS','BERLIN','MADRID','LISBON'],'WONDERS','Remarkable places or creations that inspire awe.'],
- ['Ancient wonders',['PYRAMID','COLOSSEUM','STONEHENGE','PETRA','ACROPOLIS'],'AFRICA','A large continent south of Europe.'],
- ['African landscapes',['SAHARA','SAVANNA','WATERFALL','JUNGLE','RIVER'],'ASIA','The largest continent on Earth.'],
- ['Asian journeys',['THAILAND','VIETNAM','NEPAL','MONGOLIA','CAMBODIA'],'AMERICAS','The continents of North and South America.'],
- ['The Americas',['BRAZIL','CANADA','MEXICO','CHILE','PERU'],'LANGUAGES','Systems of words and signs used to communicate.'],
- ['Languages & scripts',['SPANISH','ARABIC','HINDI','FRENCH','GERMAN'],'MOUNTAINS','Large natural rises of land with high peaks.'],
- ['Mountain routes',['ANDES','ALPS','HIMALAYA','ATLAS','ROCKIES'],'COASTAL','Relating to land beside the sea.'],
- ['Coastal escapes',['BEACH','HARBOUR','ISLAND','CLIFFS','SEASIDE'],'EARTH','The planet on which we live.'],
- ['The world map',['CONTINENT','EQUATOR','COUNTRY','OCEAN','BORDER'],'KITCHEN','A room or place where food is prepared.']
+ {id:'atlas',title:'The Atlas Society',subtitle:'A passport full of places, people and landmarks.',story:'The Atlas Society has lost its collection of travel journals. Visit familiar countries, recognise famous places and piece together the society’s world map.',mood:'atlas',levels:[
+  ['Island places',['JAPAN','CUBA','MALTA','FIJI','CYPRUS'],'BEACH','A sandy place beside the sea.'],
+  ['European cities',['LONDON','PARIS','ROME','MADRID','BERLIN'],'TRAIN','A vehicle that carries passengers along a railway.'],
+  ['Famous landmarks',['PYRAMID','TEMPLE','CASTLE','TOWER','BRIDGE'],'STONE','A hard natural material used to build old landmarks.'],
+  ['African places',['SAHARA','NILE','DELTA','LAKE','SAFARI'],'DESERT','A very dry place with little rainfall.'],
+  ['Asian journeys',['TOKYO','SEOUL','DELHI','HANOI','DUBAI'],'PLANE','A vehicle that flies people around the world.'],
+  ['The Americas',['CANADA','BRAZIL','MEXICO','CHILE','PERU'],'MAP','A drawing that helps you find your way.'],
+  ['World languages',['ENGLISH','FRENCH','SPANISH','ARABIC','GERMAN'],'WORDS','The parts of a language that carry meaning.'],
+  ['Mountain routes',['ALPS','ANDES','PEAK','CLIFF','TRAIL'],'HIKING','Walking a long route through the countryside.'],
+  ['Coastal escapes',['BEACH','SHORE','SAND','CLIFF','WAVE'],'OCEAN','A huge area of salt water.'],
+  ['Our world',['EARTH','OCEAN','RIVER','ISLAND','COUNTRY'],'GLOBE','A round model of the Earth.']
  ]},
- {id:'curious-kitchen',title:'The Curious Kitchen',subtitle:'A collection of ingredients, flavours and food traditions.',story:'A travelling chef is building a remarkable recipe book. Gather ingredients, learn techniques and explore food traditions from around the world.',mood:'kitchen',levels:[
- ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','CHERRY'],'TROPICAL','Relating to the hot regions around the equator.'],
- ['Tropical fruit',['MANGO','PAPAYA','PINEAPPLE','BANANA','COCONUT'],'VEGETABLE','An edible plant or part of a plant.'],
- ['Garden vegetables',['CARROT','RADISH','TURNIP','SPINACH','COURGETTE'],'HERBS','Aromatic plants used to season food.'],
- ['Herbs & aromatics',['BASIL','THYME','ROSEMARY','OREGANO','PARSLEY'],'SPICES','Dried ingredients used to add flavour and aroma.'],
- ['Spices & heat',['PAPRIKA','CUMIN','GINGER','TURMERIC','CINNAMON'],'ITALIAN','Relating to Italy, its people or its cuisine.'],
- ['Italian classics',['PIZZA','PASTA','RAVIOLI','LASAGNA','SPAGHETTI'],'STREETFOOD','Food prepared and sold ready to eat in public places.'],
- ['Street food',['TACO','KEBAB','DUMPLING','BURGER','WRAP'],'BAKING','Cooking food using dry heat in an oven.'],
- ['Baking basics',['YEAST','FLOUR','SUGAR','DOUGH','BUTTER'],'FLAVOURS','The qualities of food detected by taste and smell.'],
- ['Global favourites',['CURRY','SUSHI','PAELLA','NOODLES','COUSCOUS'],'CHEF','A professional cook.'],
- ['The chef’s table',['RESTAURANT','RECIPE','KITCHEN','COOKING','DESSERT'],'WORDMASTER','A person with exceptional skill using words.']
+ {id:'curious-kitchen',title:'The Curious Kitchen',subtitle:'A collection of ingredients, flavours and food traditions.',story:'A travelling chef is building a recipe book. Gather familiar ingredients, learn simple techniques and explore favourite foods from around the world.',mood:'kitchen',levels:[
+  ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','GRAPE'],'JUICE','A drink made by squeezing fruit.'],
+  ['Tropical fruit',['MANGO','BANANA','PAPAYA','LIME','MELON'],'COCONUT','A large fruit with a hard brown shell.'],
+  ['Garden vegetables',['CARROT','ONION','PEA','CORN','POTATO'],'SALAD','A meal made with fresh vegetables.'],
+  ['Fresh herbs',['BASIL','MINT','THYME','SAGE','DILL'],'SPICE','An ingredient that adds flavour to food.'],
+  ['Spices & flavour',['SALT','PEPPER','CUMIN','CHILLI','CURRY'],'TASTE','The flavour you notice when eating.'],
+  ['Italian favourites',['PIZZA','PASTA','BREAD','RISOTTO','PESTO'],'CHEESE','A food made from milk.'],
+  ['Street food',['TACO','KEBAB','WRAP','CHIPS','BURGER'],'SAUCE','A liquid topping added to food.'],
+  ['Baking basics',['FLOUR','SUGAR','YEAST','BUTTER','DOUGH'],'OVEN','The kitchen appliance used for baking.'],
+  ['Global favourites',['CURRY','SUSHI','PAELLA','NOODLE','SOUP'],'PLATE','The dish that food is served on.'],
+  ['The chef’s table',['RECIPE','DINNER','LUNCH','DESSERT','KITCHEN'],'TABLE','The furniture people sit at to eat.']
  ]}
 ];
 
@@ -267,8 +267,9 @@ export const SEARCH_DIRS={
 export function generateLevel(level,seed='v1'){
  const data=getLevelData(level);
  const rng=seeded(hash('letterbound/'+seed+'/chapter/'+level));
- const themeSize=5+data.stars;
- const searchSize=8+data.stars*2;
+ // Keep every tier approachable; later chapters still grow, but avoid oversized grids.
+ const themeSize=4+data.stars;
+ const searchSize=7+data.stars;
  const theme=makeThemeGrid(data.words,themeSize,rng);
  const searchWords=[...data.words,data.key];
  const search=makeWordSearch(searchWords,searchSize,SEARCH_DIRS[data.difficulty],rng);
