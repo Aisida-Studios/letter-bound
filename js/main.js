@@ -18,6 +18,9 @@ const isDark=()=>progress.settings.dark??!!systemDark?.matches;
 systemDark?.addEventListener?.('change',()=>setTheme());
 function setTheme(){
  document.body.classList.toggle('dark',isDark());
+ document.body.classList.toggle('reduced-motion',!!progress.settings.reducedMotion);
+ document.body.classList.toggle('large-text',!!progress.settings.largeText);
+ document.body.classList.toggle('high-contrast',!!progress.settings.highContrast);
  $('#theme-toggle').textContent=isDark()?'☼':'◐';
  $('#sound-toggle').textContent=progress.settings.sound?'♫':'♪';
 }
@@ -231,9 +234,18 @@ function settings(){
  const panel=modal('Settings',`
  <div class="settings-row"><span>Dark appearance${progress.settings.dark==null?' <small>(following your device)</small>':''}</span><button class="switch ${isDark()?'on':''}" id="set-dark" role="switch" aria-checked="${isDark()}" aria-label="Dark appearance"></button></div>
  <div class="settings-row"><span>Sound effects</span><button class="switch ${progress.settings.sound?'on':''}" id="set-sound" role="switch" aria-checked="${!!progress.settings.sound}" aria-label="Sound effects"></button></div>
+ <div class="settings-row"><span>Reduced motion</span><button class="switch ${progress.settings.reducedMotion?'on':''}" id="set-motion" role="switch" aria-checked="${!!progress.settings.reducedMotion}" aria-label="Reduced motion"></button></div>
+ <div class="settings-row"><span>Larger text</span><button class="switch ${progress.settings.largeText?'on':''}" id="set-text" role="switch" aria-checked="${!!progress.settings.largeText}" aria-label="Larger text"></button></div>
+ <div class="settings-row"><span>High contrast</span><button class="switch ${progress.settings.highContrast?'on':''}" id="set-contrast" role="switch" aria-checked="${!!progress.settings.highContrast}" aria-label="High contrast"></button></div>
+ <div class="settings-row"><span>Default letter selection</span><button class="btn small" id="set-selection">${progress.settings.selectionMode==='click'?'Tap letters':'Drag letters'}</button></div>
  <p>Settings and progress are saved in this browser.</p>`,[{label:'Done',primary:true}]);
  $('#set-dark').addEventListener('click',()=>{progress.settings.dark=!isDark();saveProgress(progress);setTheme();panel.close();settings();});
  $('#set-sound').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);panel.close();settings();});
+ const bindSetting=(id,key)=>$('#'+id).addEventListener('click',()=>{progress.settings[key]=!progress.settings[key];saveProgress(progress);setTheme();panel.close();settings();});
+ bindSetting('set-motion','reducedMotion');
+ bindSetting('set-text','largeText');
+ bindSetting('set-contrast','highContrast');
+ $('#set-selection').addEventListener('click',()=>{progress.settings.selectionMode=progress.settings.selectionMode==='click'?'drag':'click';saveProgress(progress);panel.close();settings();});
 }
 function localDateKey(date){
  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
