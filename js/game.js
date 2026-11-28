@@ -48,6 +48,8 @@ export class Game {
   this.themePaths={};   // word index -> the path the player actually traced
   this.hints=0;
   this.hintNotes=[];
+  this.hintSteps={theme:{},search:{},daily:{}};
+  this.hintHighlights=[];
   this.mistakes=0;
   this.seconds=0;
   this.clickSelection=[];
@@ -61,6 +63,8 @@ export class Game {
    this.themePaths=saved.themePaths||{};
    this.hints=saved.hints||0;
    this.hintNotes=saved.hintNotes||[];
+   this.hintSteps=saved.hintSteps||{theme:{},search:{},daily:{}};
+   this.hintHighlights=saved.hintHighlights||[];
    this.mistakes=saved.mistakes||0;
    this.seconds=saved.seconds||0;
   }
@@ -78,7 +82,7 @@ export class Game {
  /* Snapshot of an unfinished chapter, so leaving and coming back resumes it. */
  snapshot(){
   return {level:this.level,seed:this.data.seed,phase:this.phase,foundTheme:[...this.foundTheme],foundSearch:[...this.foundSearch],
-   themePaths:this.themePaths,hints:this.hints,hintNotes:this.hintNotes,mistakes:this.mistakes,seconds:this.seconds};
+   themePaths:this.themePaths,hints:this.hints,hintNotes:this.hintNotes,hintSteps:this.hintSteps,hintHighlights:this.hintHighlights,mistakes:this.mistakes,seconds:this.seconds};
  }
  persist(){
   if(this.data.dailyMode||this.finished)return;
@@ -150,7 +154,8 @@ export class Game {
     <div class="letter-grid theme-grid" id="theme-grid" style="grid-template-columns:repeat(${this.data.themeGrid.length},minmax(0,1fr))" role="grid" aria-label="Themed letter grid">
      ${this.data.themeGrid.flatMap((row,r)=>row.map((ch,c)=>{
       const memberships=Object.values(this.themePaths).filter(p=>p.some(([rr,cc])=>rr===r&&cc===c)).length;
-      return `<button type="button" class="letter-cell theme-cell ${memberships?'selected':''} ${memberships>1?'shared-letter':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}${memberships?', part of '+memberships+' found words':''}">${ch}${memberships>1?`<span class="overlap-count" aria-hidden="true">${memberships}</span>`:''}</button>`;
+      const hinted=this.isHintCell('theme',r,c);
+      return `<button type="button" class="letter-cell theme-cell ${memberships?'selected':''} ${memberships>1?'shared-letter':''} ${hinted?'hinted':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}${memberships?', part of '+memberships+' found words':''}${hinted?', hint highlight':''}">${ch}${memberships>1?`<span class="overlap-count" aria-hidden="true">${memberships}</span>`:''}${hinted?'<span class="hint-marker" aria-hidden="true">•</span>':''}</button>`;
      })).join('')}
     </div>
     <aside class="answer-panel">
@@ -186,7 +191,7 @@ export class Game {
     <div class="word-grid-wrap">
      <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
       ${this.data.search.grid.flatMap((row,r)=>row.map((ch,c)=>
-       `<button type="button" class="ws-cell ${this.isFoundCell(r,c)?'found':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}</button>`
+       `<button type="button" class="ws-cell ${this.isFoundCell(r,c)?'found':''} ${this.isHintCell('search',r,c)?'hinted':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}">${ch}${this.isHintCell('search',r,c)?'<span class="hint-marker" aria-hidden="true">•</span>':''}</button>`
       )).join('')}
      </div>
     </div>
@@ -220,7 +225,12 @@ export class Game {
  }
 
  hintLimit(){
-  return this.data.difficulty==='Easy'?4:this.data.difficulty==='Medium'?3:2;
+  // Generous, tiered clues: players can ask for a nudge or reveal most of a route.
+  return this.data.difficulty==='Easy'?12:this.data.difficulty==='Medium'?10:this.data.difficulty==='Hard'?8:10;
+ }
+
+ isHintCell(phase,r,c){
+  return this.hintHighlights.some(h=>h.phase===phase&&h.cells.some(([rr,cc])=>rr===r&&cc===c));
  }
 
  bindCommon() {
@@ -623,54 +633,53 @@ export class Game {
 
   if(action==='hint'){
    if(this.hints>=this.hintLimit()){
-    toast('No hints remaining');
+    toast('You have used all available hints for this puzzle');
     return;
    }
 
+   const phaseKey=this.data.dailyMode?'daily':this.phase;
+   const found=this.phase==='theme'?this.foundTheme:this.foundSearch;
+   const allListed=this.data.words.every((_,i)=>this.foundSearch.has(i));
+   const targetIndex=this.data.dailyMode
+    ?this.data.words.findIndex((_,i)=>!this.foundSearch.has(i))
+    :this.phase==='theme'
+     ?this.data.words.findIndex((_,i)=>!this.foundTheme.has(i))
+     :allListed?this.data.words.length:this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
+   if(targetIndex<0){toast('There are no words left to hint');return;}
+
+   const word=targetIndex===this.data.words.length?this.data.key:this.data.words[targetIndex];
+   const placement=this.phase==='theme'
+    ?this.data.themePlacements[targetIndex]
+    :this.data.search.placements[targetIndex];
+   if(!word||!placement){toast('No hint is available for this selection');return;}
+
+   const step=(this.hintSteps[phaseKey][targetIndex]||0)+1;
+   if(step>4){toast('You have already seen every hint for this word');return;}
+   this.hintSteps[phaseKey][targetIndex]=step;
    this.hints++;
-   let hintMessage='';
 
-   if(this.data.dailyMode){
-    const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
-    const placement=this.data.search.placements[index];
-    if(placement){const [r,c]=placement[0],word=this.data.words[index],stage=(this.hints-1)%3;hintMessage=stage===0?`“${word[0]}” starts near row ${r+1}, column ${c+1}.`:stage===1?`The word has ${word.length} letters.`:`Look near row ${r+1}, column ${c+1}; the word ends in “${word.at(-1)}”.`;}
-   }else if(this.phase==='theme'){
-    const index=this.data.words.findIndex((_,i)=>!this.foundTheme.has(i));
-    const placement=this.data.themePlacements[index];
-    if(placement){
-     const [r,c]=placement[0];
-     const word=this.data.words[index];
-     const stage=(this.hints-1)%3;
-     const message=stage===0
-      ? `A ${word.length}-letter word begins with “${word[0]}”. Look near row ${r+1}, column ${c+1}.`
-      :stage===1
-       ? `The word starts at row ${r+1}, column ${c+1} and ends with “${word.at(-1)}”.`
-       : `The first two letters are “${word.slice(0,2)}”. Start at row ${r+1}, column ${c+1}.`;
-     hintMessage=message;
-    }
-   }else{
-    const allListed=this.data.words.every((_,i)=>this.foundSearch.has(i));
-    const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
-    const targetIndex=allListed?this.data.words.length:index;
-    const placement=targetIndex>=0?this.data.search.placements[targetIndex]:null;
-    if(placement){
-     const [r,c]=placement[0];
-     const word=allListed?null:this.data.words[index];
-     const stage=(this.hints-1)%3;
-     const message=allListed
-      ?stage===0?`The hidden word starts near row ${r+1}, column ${c+1}.`:`Search from row ${r+1}, column ${c+1}; the hidden word has ${this.data.key.length} letters.`
-      :stage===0?`“${word[0]}” is the first letter. Look near row ${r+1}, column ${c+1}.`
-      :stage===1?`The word has ${word.length} letters and ends in “${word.at(-1)}”.`:`Look near row ${r+1}, column ${c+1}; its first two letters are “${word.slice(0,2)}”.`;
-     hintMessage=message;
-    }
-   }
+   const [r,c]=placement[0];
+   const direction=placement.length>1?(()=>{
+    const dr=placement[1][0]-r,dc=placement[1][1]-c;
+    if(dr===0)return dc>0?'right':'left';
+    if(dc===0)return dr>0?'down':'up';
+    return dr>0?(dc>0?'down-right':'down-left'):(dc>0?'up-right':'up-left');
+   })():'';
+   let message='';
+   if(step===1)message=`The word has ${word.length} letters and begins with “${word[0]}”.`;
+   if(step===2)message=`Its first letter is at row ${r+1}, column ${c+1}.`;
+   if(step===3)message=this.phase==='theme'
+    ?`Start at row ${r+1}, column ${c+1}. The next letter is “${word[1]}”; remember, the path can turn.`
+    :`Start at row ${r+1}, column ${c+1} and follow the line ${direction}. The word ends with “${word.at(-1)}”.`;
+   if(step===4)message=`Strong hint: the highlighted letters show the ${this.phase==='theme'?'first part of the path':'word location'} for “${word}”.`;
 
-   if(hintMessage){
-    this.hintNotes.push(hintMessage);
-    this.persist();
-    toast('Hint added to the HINTS panel.');
-   }
+   const cells=step===2?placement.slice(0,1):step===3?placement.slice(0,2):step===4?placement:this.phase==='theme'?[]:[];
+   this.hintHighlights=this.hintHighlights.filter(h=>!(h.phase===(this.phase==='theme'?'theme':'search')&&h.wordIndex===targetIndex));
+   if(cells.length)this.hintHighlights.push({phase:this.phase==='theme'?'theme':'search',wordIndex:targetIndex,cells});
+   this.hintNotes.push(`${word}: ${message}`);
+   this.persist();
    this.render();
+   toast('Hint added — see the HINTS panel and highlighted grid.');
    return;
   }
 
