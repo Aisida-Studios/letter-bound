@@ -39,12 +39,14 @@ export class Game {
  start(level,options={}) {
   this.stopTimer();
   this.dailyChallenge=options.dailyChallenge||null;
-  this.customMode=!!options.customPuzzle;
+  this.challengeMode=!!options.challengeMode;
+  this.customMode=!!options.customPuzzle&&!this.challengeMode;
   this.customId=options.customId||null;
+  this.challengeTarget=options.challengeTarget||null;
   this.level=level;
-  this.data=this.customMode?{...options.customPuzzle,dailyMode:true}:this.dailyChallenge?generateDailyChallenge(options.dailyDate):generateLevel(level);
+  this.data=(this.customMode||this.challengeMode)?{...options.customPuzzle,dailyMode:true}:this.dailyChallenge?generateDailyChallenge(options.dailyDate):generateLevel(level);
   this.dailyDate=options.dailyDate||null;
-  this.phase=(this.dailyChallenge||this.customMode)?'search':'theme';
+  this.phase=(this.dailyChallenge||this.customMode||this.challengeMode)?'search':'theme';
   this.foundTheme=new Set();
   this.foundSearch=new Set();
   this.themePaths={};   // word index -> the path the player actually traced
@@ -100,17 +102,17 @@ export class Game {
 
  render() {
   const d=this.data;
-  $('#top-level').textContent=this.customMode?'CUSTOM PUZZLE':this.data.dailyMode?'DAILY '+String(this.dailyChallenge).padStart(3,'0'):'CHAPTER '+String(this.level).padStart(2,'0');
+  $('#top-level').textContent=this.challengeMode?'TIME TRIAL':this.customMode?'CUSTOM PUZZLE':this.data.dailyMode?'DAILY '+String(this.dailyChallenge).padStart(3,'0'):'CHAPTER '+String(this.level).padStart(2,'0');
   $('#app').innerHTML=`
    <div class="game-wrap ${this.data.dailyMode?'daily-mode':''}">
     <button class="back-btn" data-action="home">← Back to menu</button>
     <div class="game-heading">
-     <div class="eyebrow">${this.customMode?'LETTERBOUND CUSTOM PUZZLE':d.dailyMode?'LETTERBOUND DAILY · '+d.challengeTitle:d.groupTitle+' · CHAPTER '+d.chapter+' · '+d.difficulty}</div>
+     <div class="eyebrow">${this.challengeMode?'LETTERBOUND TIME TRIAL':this.customMode?'LETTERBOUND CUSTOM PUZZLE':d.dailyMode?'LETTERBOUND DAILY · '+d.challengeTitle:d.groupTitle+' · CHAPTER '+d.chapter+' · '+d.difficulty}</div>
      <h1>${d.theme}</h1>
-     <p>${this.customMode?'A puzzle made by you or shared by another player.':d.dailyMode?'Seven unexpected words. One fresh grid. A new challenge every day.':'Find the theme words, then uncover the hidden bridge word.'}</p>
-     ${this.customMode?'<div class="daily-rule">CUSTOM WORD SEARCH · PRACTICE SCORE</div>':d.dailyMode?'<div class="daily-rule">DAILY MIX · NO CAMPAIGN KEYS · PERSONAL BEST SCORE</div>':`<div class="level-rating">${'★'.repeat(d.stars)}${'☆'.repeat(3-d.stars)} <span>${d.difficulty} · ×${d.stars===1?'1.0':d.stars===2?'1.5':'2.0'} score</span></div>`}
+     <p>${this.challengeMode?'Beat the '+this.challengeTarget+'-second target. Your result is saved locally.':this.customMode?'A puzzle made by you or shared by another player.':d.dailyMode?'Seven unexpected words. One fresh grid. A new challenge every day.':'Find the theme words, then uncover the hidden bridge word.'}</p>
+     ${this.challengeMode?'<div class="daily-rule">TIME TRIAL · TARGET '+this.challengeTarget+' SECONDS</div>':this.customMode?'<div class="daily-rule">CUSTOM WORD SEARCH · PRACTICE SCORE</div>':d.dailyMode?'<div class="daily-rule">DAILY MIX · NO CAMPAIGN KEYS · PERSONAL BEST SCORE</div>':`<div class="level-rating">${'★'.repeat(d.stars)}${'☆'.repeat(3-d.stars)} <span>${d.difficulty} · ×${d.stars===1?'1.0':d.stars===2?'1.5':'2.0'} score</span></div>`}
     </div>
-    ${(d.dailyMode)?`<div class="stepper"><span class="step active">${this.customMode?'CUSTOM WORD HUNT':'DAILY WORD HUNT'}</span></div>`:`<div class="stepper"><span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span><span class="step ${this.phase==='search'?'active':''}">02 · WORD SEARCH</span></div>`}
+    ${(d.dailyMode)?`<div class="stepper"><span class="step active">${this.challengeMode?'TIME TRIAL':this.customMode?'CUSTOM WORD HUNT':'DAILY WORD HUNT'}</span></div>`:`<div class="stepper"><span class="step ${this.phase==='theme'?'active':''}">01 · THEME GRID</span><span class="step ${this.phase==='search'?'active':''}">02 · WORD SEARCH</span></div>`}
     <div class="game-meta">
      <span>${d.dailyMode?'DAILY CHALLENGE '+String(this.dailyChallenge).padStart(3,'0'):'CHAPTER '+String(this.level).padStart(2,'0')+' / '+d.theme.toUpperCase()}</span>
      <span id="timer">${formatTime(this.seconds)}</span>
@@ -188,7 +190,7 @@ export class Game {
   const daily=this.data.dailyMode;
   return `<section class="panel">
    <p class="instruction">${daily?`Find all ${this.data.words.length} words hidden in ${this.customMode?'your custom grid':'today’s mixed grid'}.`:listedFound?'All five words found. Now solve the clue to uncover the hidden word.':`Find the five words from the first stage in this larger grid.`}</p>
-   <p class="helper">${daily?(this.customMode?'Find every word in the grid. Words may run forwards, backwards, vertically or diagonally.':'The words come from an unexpected daily theme. Find them in any direction; there is no campaign key or second stage.'):'Select letters in any order or drag in a straight line. Words may run forwards, backwards, vertically or diagonally.'}</p>
+   <p class="helper">${daily?((this.customMode||this.challengeMode)?'Find every word in the grid. Words may run forwards, backwards, vertically or diagonally.':'The words come from an unexpected daily theme. Find them in any direction; there is no campaign key or second stage.'):'Select letters in any order or drag in a straight line. Words may run forwards, backwards, vertically or diagonally.'}</p>
    <div class="word-layout">
     <div class="word-grid-wrap">
      <div class="word-grid" id="word-grid" style="grid-template-columns:repeat(${this.data.search.size},minmax(0,1fr))" role="grid" aria-label="Word search grid">
@@ -742,12 +744,15 @@ export class Game {
   const correct=this.data.words.length*(this.data.dailyMode?1:2)+(this.data.dailyMode?0:1);
   const accuracy=Math.round(correct/(correct+this.mistakes)*100);
   const baseScore=600+accuracy*4+Math.max(0,300-Math.floor(this.seconds/3))-this.hints*60;
-  const multiplier=this.customMode?1:this.data.dailyMode?1.25:this.data.stars===3?2:this.data.stars===2?1.5:1;
+  const multiplier=(this.customMode||this.challengeMode)?1:this.data.dailyMode?1.25:this.data.stars===3?2:this.data.stars===2?1.5:1;
   const score=Math.max(100,Math.round(baseScore*multiplier));
 
   const result={
    score,
    customChallenge:this.customMode,
+   challengeMode:this.challengeMode,
+   challengeTarget:this.challengeTarget,
+   targetMet:this.challengeMode?this.seconds<=this.challengeTarget:false,
    customId:this.customId,
    seconds:this.seconds,
    hints:this.hints,
@@ -759,19 +764,19 @@ export class Game {
 
   this.onComplete(this.level,result);
 
-  modal('Puzzle complete',`
+  modal(this.challengeMode?'Challenge complete':'Puzzle complete',`
    <div class="completion-mark">✓</div>
    <div class="eyebrow">${this.data.dailyMode?'DAILY CHALLENGE · '+this.dailyChallenge:this.data.groupTitle+' · CHAPTER '+this.data.chapter}</div>
    <div class="result-score">${score.toLocaleString()} <small>PTS</small></div>
-   <p>${this.customMode?'You completed your custom word search.':this.data.dailyMode?'You cleared today’s seven-word daily mix.':'You solved the chapter and discovered its hidden bridge word.'}</p>
-   <p class="score-feedback">${this.customMode?'Custom puzzle results are saved locally and do not affect campaign points.':this.data.dailyMode?(result.earned>0?'Daily score added to your account.':'Practice replay · your original daily score is unchanged.') :result.earned>0?'Personal best improved · +'+result.earned.toLocaleString()+' account points.':'Personal best unchanged · beat your previous score to earn more points.'}</p>
+   <p>${this.challengeMode?(result.targetMet?'You beat the time target.':'You completed the challenge; try again to beat the target.'):this.customMode?'You completed your custom word search.':this.data.dailyMode?'You cleared today’s seven-word daily mix.':'You solved the chapter and discovered its hidden bridge word.'}</p>
+   <p class="score-feedback">${this.challengeMode?(result.targetMet?'Target achieved · '+this.challengeTarget+' seconds.':'Target missed · '+this.challengeTarget+' seconds.'):this.customMode?'Custom puzzle results are saved locally and do not affect campaign points.':this.data.dailyMode?(result.earned>0?'Daily score added to your account.':'Practice replay · your original daily score is unchanged.') :result.earned>0?'Personal best improved · +'+result.earned.toLocaleString()+' account points.':'Personal best unchanged · beat your previous score to earn more points.'}</p>
    <div class="result-details">
     <div><strong>${formatTime(this.seconds)}</strong><span>Time</span></div>
     <div><strong>${accuracy}%</strong><span>Accuracy</span></div>
     <div><strong>${this.hints}</strong><span>Hints</span></div>
    </div>
    ${this.data.dailyMode?'':`<p class="bridge-reveal"><span class="eyebrow">Bridge word</span><strong>${this.data.key}</strong></p>`}`,
-   (this.data.dailyMode||this.customMode)
+   (this.data.dailyMode||this.customMode||this.challengeMode)
     ?[{label:'Back to menu',primary:true,onClick:()=>this.onHome()}]
     :[
      ...(this.onNext&&this.onNext.available(this.level)?[{label:'Next chapter →',primary:true,onClick:()=>this.onNext(this.level)}]:[]),
