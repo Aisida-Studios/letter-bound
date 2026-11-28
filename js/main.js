@@ -202,7 +202,7 @@ function dailyArchive(){
  ${entries.length?entries.map(item=>`<div class="history-row archive-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme}</strong><small>${item.dateLabel}${item.result?' · Best '+item.result.score.toLocaleString()+' pts':' · Not completed'}</small></span><button class="btn small ${item.result?'':'primary'}" data-archive-date="${item.dateKey}" data-archive-challenge="${item.challenge}" data-replay="${item.result?'true':'false'}">${item.result?'Replay':'Play'}</button></div>`).join(''):'<p class="helper">Past daily challenges will appear here after 28 November 2026.</p>'}
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
- $('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate,replay:button.dataset.replay==='true'})));
+ $$('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate,replay:button.dataset.replay==='true'})));
 }
 function challengeMode(){
  const presets=[
@@ -217,7 +217,7 @@ function challengeMode(){
    <article class="challenge-card"><span class="eyebrow">TIME TRIAL 0${i+1}</span><h2>${item.name}</h2><p>${item.description}</p><div class="challenge-meta"><strong>${item.words.length} WORDS</strong><strong>${Math.floor(item.target/60)}:${String(item.target%60).padStart(2,'0')} TARGET</strong></div><div class="challenge-best">${progress.custom?.completed?.['challenge-'+item.id]?'PERSONAL BEST · '+Math.floor(progress.custom.completed['challenge-'+item.id].seconds/60)+':'+String(progress.custom.completed['challenge-'+item.id].seconds%60).padStart(2,'0'):'NO ATTEMPT YET'}</div><button class="btn primary" data-challenge="${item.id}">Start challenge →</button></article>
   `).join('')}</div>`;
  $('[data-action="home"]').addEventListener('click',home);
- $('[data-challenge]').forEach(button=>button.addEventListener('click',()=>{
+ $$('[data-challenge]').forEach(button=>button.addEventListener('click',()=>{
   const item=presets.find(p=>p.id===button.dataset.challenge);
   const seed=hash('letterbound-time-trial-'+item.id);
   const search=makeWordSearch(item.words,Math.max(9,Math.max(...item.words.map(w=>w.length))+1),SEARCH_DIRS.Hard,seeded(seed));
