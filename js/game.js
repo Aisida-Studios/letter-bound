@@ -189,7 +189,7 @@ export class Game {
   const listedFound=this.data.words.every((_,i)=>this.foundSearch.has(i));
   const daily=this.data.dailyMode;
   return `<section class="panel">
-   <p class="instruction">${daily?`Find all ${this.data.words.length} words hidden in ${this.customMode?'your custom grid':'today’s mixed grid'}.`:listedFound?'All five words found. Now solve the clue to uncover the hidden word.':`Find the five words from the first stage in this larger grid.`}</p>
+   <p class="instruction">${daily?`Find all ${this.data.words.length} words hidden in ${this.challengeMode?'your challenge grid':this.customMode?'your custom grid':'today’s mixed grid'}.`:listedFound?'All five words found. Now solve the clue to uncover the hidden word.':`Find the five words from the first stage in this larger grid.`}</p>
    <p class="helper">${daily?((this.customMode||this.challengeMode)?'Find every word in the grid. Words may run forwards, backwards, vertically or diagonally.':'The words come from an unexpected daily theme. Find them in any direction; there is no campaign key or second stage.'):'Select letters in any order or drag in a straight line. Words may run forwards, backwards, vertically or diagonally.'}</p>
    <div class="word-layout">
     <div class="word-grid-wrap">
@@ -224,7 +224,7 @@ export class Game {
   </section>
   <div class="game-meta">
    <span>WORDS FOUND: ${Math.min(this.foundSearch.size,this.data.words.length)}/${this.data.words.length}</span>
-   <span>${daily?''+(this.customMode?'CUSTOM PUZZLE':'DAILY MIX')+' · '+this.foundSearch.size+'/'+this.data.words.length:listedFound?'HIDDEN CONNECTION UNLOCKED':'FIND THE FIVE WORDS FIRST'}</span>
+   <span>${daily?''+(this.challengeMode?'TIME TRIAL':this.customMode?'CUSTOM PUZZLE':'DAILY MIX')+' · '+this.foundSearch.size+'/'+this.data.words.length:listedFound?'HIDDEN CONNECTION UNLOCKED':'FIND THE FIVE WORDS FIRST'}</span>
   </div>`;
  }
 
