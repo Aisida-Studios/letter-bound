@@ -7,8 +7,26 @@ export class Game {
  constructor({progress,onComplete,onHome,onSave,onNext,onChapters,difficulty='auto'}) {
   Object.assign(this,{progress,onComplete,onHome,onSave,onNext,onChapters,difficulty});
   this.timer=null;
-  // Pause automatically when the tab or app is hidden, so the clock never runs unseen.
-  this.onVisibility=()=>{if(document.hidden&&this.timer&&!this.paused)this.action('pause');};
+  // Pause while hidden. Extended absences carry a small focus penalty on return.
+  this.hiddenAt=null;
+  this.onVisibility=()=>{
+   if(document.hidden){
+    if(this.timer&&!this.paused){this.hiddenAt=Date.now();this.action('pause');}
+    return;
+   }
+   if(this.hiddenAt){
+    const awaySeconds=Math.floor((Date.now()-this.hiddenAt)/1000);
+    this.hiddenAt=null;
+    if(awaySeconds>=30&&!this.finished){
+     this.seconds+=30;
+     this.mistakes++;
+     const timer=$('#timer');
+     if(timer)timer.textContent=formatTime(this.seconds);
+     this.persist();
+     toast('Focus penalty: 30 seconds and one mistake added for being away too long.');
+    }
+   }
+  };
   document.addEventListener('visibilitychange',this.onVisibility);
  }
 
@@ -23,6 +41,7 @@ export class Game {
   this.foundSearch=new Set();
   this.themePaths={};   // word index -> the path the player actually traced
   this.hints=0;
+  this.hintNotes=[];
   this.mistakes=0;
   this.seconds=0;
   this.clickSelection=[];
@@ -35,6 +54,7 @@ export class Game {
    this.foundSearch=new Set(saved.foundSearch);
    this.themePaths=saved.themePaths||{};
    this.hints=saved.hints||0;
+   this.hintNotes=saved.hintNotes||[];
    this.mistakes=saved.mistakes||0;
    this.seconds=saved.seconds||0;
   }
@@ -52,7 +72,7 @@ export class Game {
  /* Snapshot of an unfinished chapter, so leaving and coming back resumes it. */
  snapshot(){
   return {level:this.level,seed:this.data.seed,phase:this.phase,foundTheme:[...this.foundTheme],foundSearch:[...this.foundSearch],
-   themePaths:this.themePaths,hints:this.hints,mistakes:this.mistakes,seconds:this.seconds};
+   themePaths:this.themePaths,hints:this.hints,hintNotes:this.hintNotes,mistakes:this.mistakes,seconds:this.seconds};
  }
  persist(){
   if(this.data.dailyMode||this.finished)return;
@@ -111,26 +131,27 @@ export class Game {
 
   const mode=this.progress.settings.selectionMode||'click';
   return `<div class="selection-tools">
-   <span id="selection-status" aria-live="polite">${mode==='click'?'Tap letters in any order':'Drag through neighbouring letters'} · 0/${max} selected</span>
-   <div class="selection-controls"><button class="btn small mode-toggle" data-action="toggle-selection">${mode==='click'?'Switch to drag':'Switch to click'}</button><button class="btn small" data-action="clear-selection">Clear</button></div>
+   <span id="selection-status" aria-live="polite">${mode==='click'?'Tap letters in any order':'Drag through touching letters'} · 0/${max} selected</span>
+   <div class="selection-controls"><button class="btn small mode-toggle" data-action="toggle-selection">${mode==='click'?'Use drag':'Use tap'}</button><button class="btn small" data-action="clear-selection">Clear</button></div>
   </div>`;
  }
 
  themeMarkup() {
   return `<section class="panel">
    <p class="instruction">Find the ${this.data.words.length} words that match the theme.</p>
-   <p class="helper">Each word is a chain of touching letters: across, down or diagonal. Drag along the chain, or tap its letters in any order. A tile can't be used twice in one word, but different words may share tiles.</p>
+   <p class="helper">A word can move between any letters that touch — side-to-side, above/below, or diagonally, including turns. It does not have to be a straight line. Drag through the letters in order, or tap them in any order. You cannot use the same tile twice in one word, but different words can share tiles.</p>
    <div class="theme-layout">
     <div class="letter-grid theme-grid" id="theme-grid" style="grid-template-columns:repeat(${this.data.themeGrid.length},minmax(0,1fr))" role="grid" aria-label="Themed letter grid">
      ${this.data.themeGrid.flatMap((row,r)=>row.map((ch,c)=>{
-      const belongsToFound=Object.values(this.themePaths).some(p=>p.some(([rr,cc])=>rr===r&&cc===c));
-      return `<button type="button" class="letter-cell theme-cell ${belongsToFound?'selected':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}${belongsToFound?', part of a found word':''}">${ch}</button>`;
+      const memberships=Object.values(this.themePaths).filter(p=>p.some(([rr,cc])=>rr===r&&cc===c)).length;
+      return `<button type="button" class="letter-cell theme-cell ${memberships?'selected':''} ${memberships>1?'shared-letter':''}" data-r="${r}" data-c="${c}" role="gridcell" tabindex="${r===0&&c===0?0:-1}" aria-label="${ch}, row ${r+1}, column ${c+1}${memberships?', part of '+memberships+' found words':''}">${ch}${memberships>1?`<span class="overlap-count" aria-hidden="true">${memberships}</span>`:''}</button>`;
      })).join('')}
     </div>
     <aside class="answer-panel">
      ${this.selectionTools()}
      <div class="answer-heading">THEME WORDS <span>${this.foundTheme.size}/${this.data.words.length}</span></div>
      ${this.slots()}
+     ${this.hintNotes.length?`<div class="hint-notes"><strong>HINTS</strong>${this.hintNotes.map(note=>`<p>${note}</p>`).join('')}</div>`:''}
     </aside>
    </div>
    <div class="game-actions">
@@ -173,6 +194,7 @@ export class Game {
       </div>
      `).join('')}
      ${!daily&&listedFound?`<div class="hidden-word-clue"><span class="eyebrow">HIDDEN WORD · CLUE</span><p>${this.data.keyClue}</p><small>Find the word that fits this clue somewhere in the grid.</small></div>`:''}
+     ${this.hintNotes.length?`<div class="hint-notes"><strong>HINTS</strong>${this.hintNotes.map(note=>`<p>${note}</p>`).join('')}</div>`:''}
     </aside>
    </div>
    <div class="game-actions">
@@ -290,21 +312,25 @@ export class Game {
    if(!cell||this.sameCell(cell,lastCell))return;
 
    if(phase==='theme'){
-    const bridge=this.adjacentPath(lastCell,cell);
-    if(!bridge)return;
-
-    const additions=bridge.slice(1);
-
-    if(additions.some(point=>path.some(old=>this.sameCell(old,point))))return;
-
-    path.push(...additions);
-    lastCell=cell;
+    if(path.length>1&&this.sameCell(cell,path[path.length-2])){
+     path.pop();
+     lastCell=cell;
+     this.beep(360);
+    }else{
+     const bridge=this.adjacentPath(lastCell,cell);
+     if(!bridge)return;
+     const additions=bridge.slice(1);
+     if(additions.some(point=>path.some(old=>this.sameCell(old,point))))return;
+     path.push(...additions);
+     lastCell=cell;
+     this.beep(460);
+    }
    }else{
     const candidate=pathBetween(start,cell);
     if(!candidate)return;
-
     path=candidate;
     lastCell=cell;
+    this.beep(460);
    }
 
    moved=path.length>1;
@@ -513,6 +539,24 @@ export class Game {
 
   if(phase==='search'&&found.size===this.data.words.length){
    toast('Clue revealed. Find the hidden connection.');
+  }else if(phase==='theme'&&found.size===this.data.words.length){
+   this.persist();
+   this.render();
+   const notice=document.createElement('div');
+   notice.className='stage-complete';
+   notice.innerHTML='<span class="completion-mark">✓</span><strong>Theme complete</strong><span>Moving to the word search…</span>';
+   $('.game-wrap')?.append(notice);
+   this.beep(880);
+   clearTimeout(this.transitionTimer);
+   this.transitionTimer=setTimeout(()=>{
+    if(this.finished||this.phase!=='theme')return;
+    this.phase='search';
+    this.clickSelection=[];
+    this.persist();
+    this.render();
+    toast('Now find those words in the word search.');
+   },1350);
+   return;
   }else{
    toast(`${this.data.words[index]} found`);
   }
@@ -576,12 +620,13 @@ export class Game {
    }
 
    this.hints++;
-   this.persist();
+   let hintMessage='';
+
 
    if(this.data.dailyMode){
     const index=this.data.words.findIndex((_,i)=>!this.foundSearch.has(i));
     const placement=this.data.search.placements[index];
-    if(placement){const [r,c]=placement[0],word=this.data.words[index],stage=(this.hints-1)%3;toast(stage===0?`“${word[0]}” starts near row ${r+1}, column ${c+1}.`:stage===1?`The word has ${word.length} letters.`:`Look near row ${r+1}, column ${c+1}; the word ends in “${word.at(-1)}”.`);}
+    if(placement){const [r,c]=placement[0],word=this.data.words[index],stage=(this.hints-1)%3;hintMessage=stage===0?`“${word[0]}” starts near row ${r+1}, column ${c+1}.`:stage===1?`The word has ${word.length} letters.`:`Look near row ${r+1}, column ${c+1}; the word ends in “${word.at(-1)}”.`);}
    }else if(this.phase==='theme'){
     const index=this.data.words.findIndex((_,i)=>!this.foundTheme.has(i));
     const placement=this.data.themePlacements[index];
@@ -594,7 +639,7 @@ export class Game {
       :stage===1
        ? `The word starts at row ${r+1}, column ${c+1} and ends with “${word.at(-1)}”.`
        : `The first two letters are “${word.slice(0,2)}”. Start at row ${r+1}, column ${c+1}.`;
-     toast(message);
+     hintMessage=message;
     }
    }else{
     const allListed=this.data.words.every((_,i)=>this.foundSearch.has(i));
@@ -613,6 +658,11 @@ export class Game {
     }
    }
 
+   if(hintMessage){
+    this.hintNotes.push(hintMessage);
+    this.persist();
+    toast('Hint added to the HINTS panel.');
+   }
    this.render();
    return;
   }
@@ -714,6 +764,7 @@ export class Game {
 
  destroy(){
   this.stopTimer();
+  clearTimeout(this.transitionTimer);
   document.removeEventListener('visibilitychange',this.onVisibility);
   this.audio?.close?.();
  }
