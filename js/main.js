@@ -151,6 +151,8 @@ function groupLevelsPage(index){
 }
 function stats(){
  const history=progress.history||[];
+ const avgSeconds=history.length?Math.round(history.reduce((sum,item)=>sum+(item.seconds||0),0)/history.length):0;
+ const avgHints=history.length?(history.reduce((sum,item)=>sum+(item.hints||0),0)/history.length).toFixed(1):'—';
  $('#app').innerHTML=`
  <div class="page-head"><div><div class="eyebrow">YOUR PUZZLE JOURNEY</div><h1>Account & history</h1><p>Campaign scores, daily runs and personal-best improvements.</p></div><button class="btn small" data-action="home">← Home</button></div>
  <div class="stats-grid">
@@ -158,12 +160,14 @@ function stats(){
   <div class="stat-card"><div class="eyebrow">CHAPTERS CLEARED</div><div class="stat-value">${completedCount()}</div><div class="stat-label">of ${totalLevels}</div></div>
   <div class="stat-card"><div class="eyebrow">CURRENT CHAPTER</div><div class="stat-value">${String(Math.min(progress.account?.currentLevel||1,totalLevels)).padStart(2,'0')}</div><div class="stat-label">highest chapter cleared</div></div>
   <div class="stat-card"><div class="eyebrow">DAILY STREAK</div><div class="stat-value">${progress.dailyStats?.streak||0}</div><div class="stat-label">best ${progress.dailyStats?.bestStreak||0} days</div></div>
+  <div class="stat-card"><div class="eyebrow">AVERAGE TIME</div><div class="stat-value">${avgSeconds?Math.floor(avgSeconds/60)+'m '+String(avgSeconds%60).padStart(2,'0')+'s':'—'}</div><div class="stat-label">across recent completions</div></div>
+  <div class="stat-card"><div class="eyebrow">AVERAGE HINTS</div><div class="stat-value">${avgHints}</div><div class="stat-label">per completed puzzle</div></div>
  </div>
  <section class="panel community-panel"><div class="eyebrow">COMMUNITY COMPARISON</div><h2>How do you rank?</h2><p>Global rankings are not available yet. Letterbound currently saves scores in this browser only, so it cannot reliably compare your results with other players. Your personal bests and history below are accurate for this device.</p></section>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
  ${history.length?history.map(item=>{
   const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):item.type==='legacy'?'Previous version · Level '+String(item.level).padStart(2,'0'):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
-  return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · run score ${item.score.toLocaleString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints</small></span><strong>+${(item.earned??item.score).toLocaleString()} account pts</strong></div>`;
+  return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · run score ${item.score.toLocaleString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints · ${item.accuracy?item.accuracy+'% accuracy':'accuracy n/a'}</small></span><strong>+${(item.earned??item.score).toLocaleString()} account pts</strong></div>`;
  }).join(''):'<p class="helper">Complete a chapter or daily challenge to start your history.</p>'}
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
