@@ -487,3 +487,5 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .stage-complete strong { font-size: clamp(25px, 5vw, 38px); letter-spacing: -1px; }
 .stage-complete > span:last-child { color: var(--muted); font-size: 13px; }
 .stage-complete .completion-mark { font-size: 38px; }
+
+.focus-penalty { padding: 10px 12px; border-left: 3px solid var(--bad); border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--bad) 8%, var(--surface)); color: var(--ink) !important; font-weight: 650; }
