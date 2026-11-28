@@ -48,6 +48,7 @@ function home(){
   <button class="menu-tile" data-action="levels"><div class="tile-icon">▦</div><div class="tile-title">Story collections</div><div class="tile-desc">Explore chapters and difficulty stars</div></button>
   <button class="menu-tile" data-action="stats"><div class="tile-icon">↗</div><div class="tile-title">Account & history</div><div class="tile-desc">Scores, personal bests and replays</div></button>
   <button class="menu-tile" data-action="archive"><div class="tile-icon">▤</div><div class="tile-title">Daily archive</div><div class="tile-desc">Look back at completed daily challenges</div></button>
+  <button class="menu-tile" data-action="achievements"><div class="tile-icon">✦</div><div class="tile-title">Achievements</div><div class="tile-desc">Milestones and personal bests</div></button>
   <button class="menu-tile" data-action="how"><div class="tile-icon">⌘</div><div class="tile-title">How to play</div><div class="tile-desc">Campaign, scoring and daily rules</div></button>
   <button class="menu-tile" data-action="settings"><div class="tile-icon">⚙</div><div class="tile-title">Settings</div><div class="tile-desc">Sound and appearance</div></button>
   <button class="menu-tile" data-action="reset"><div class="tile-icon">↺</div><div class="tile-title">Reset progress</div><div class="tile-desc">Start the campaign again</div></button>
@@ -66,6 +67,7 @@ function bindHome(){
   if(action==='levels')levels();
   if(action==='stats')stats();
   if(action==='archive')dailyArchive();
+  if(action==='achievements')achievements();
   if(action==='how')how();
   if(action==='settings')settings();
   if(action==='reset')resetConfirm();
@@ -73,7 +75,7 @@ function bindHome(){
 }
 function start(level,options={}){
  if(options.dailyChallenge){
-  if(progress.daily?.completed?.[options.dailyChallenge]){toast('You have already completed this daily challenge');return;}
+  if(progress.daily?.completed?.[options.dailyChallenge]&&!options.replay){toast('You have already completed this daily challenge. Choose Replay to practise again.');return;}
  }else if(!canAccessLevel(level)){
   toast('Complete the previous story collection to unlock this one');levels();return;
  }
@@ -86,7 +88,8 @@ function start(level,options={}){
   onHome:home,
   onComplete:(n,result)=>{
    const oldBest=progress.completed[n]?.best||0;
-   result.earned=result.dailyChallenge?result.score:Math.max(0,result.score-oldBest);
+   const dailyAlreadyRecorded=!!(result.dailyChallenge&&progress.daily?.completed?.[result.dailyChallenge]);
+   result.earned=result.dailyChallenge?(dailyAlreadyRecorded?0:result.score):Math.max(0,result.score-oldBest);
    if(!result.dailyChallenge&&progress.inProgress?.level===n)progress.inProgress=null;
    progress=completeLevel(progress,n,result);
   },
@@ -154,6 +157,7 @@ function stats(){
   <div class="stat-card"><div class="eyebrow">ACCOUNT SCORE</div><div class="stat-value">${(progress.account?.score||0).toLocaleString()}</div><div class="stat-label">campaign bests + daily scores</div></div>
   <div class="stat-card"><div class="eyebrow">CHAPTERS CLEARED</div><div class="stat-value">${completedCount()}</div><div class="stat-label">of ${totalLevels}</div></div>
   <div class="stat-card"><div class="eyebrow">CURRENT CHAPTER</div><div class="stat-value">${String(Math.min(progress.account?.currentLevel||1,totalLevels)).padStart(2,'0')}</div><div class="stat-label">highest chapter cleared</div></div>
+  <div class="stat-card"><div class="eyebrow">DAILY STREAK</div><div class="stat-value">${progress.dailyStats?.streak||0}</div><div class="stat-label">best ${progress.dailyStats?.bestStreak||0} days</div></div>
  </div>
  <section class="panel community-panel"><div class="eyebrow">COMMUNITY COMPARISON</div><h2>How do you rank?</h2><p>Global rankings are not available yet. Letterbound currently saves scores in this browser only, so it cannot reliably compare your results with other players. Your personal bests and history below are accurate for this device.</p></section>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
@@ -180,10 +184,10 @@ function dailyArchive(){
  $('#app').innerHTML=`
  <div class="page-head"><div><div class="eyebrow">PAST DAILY CHALLENGES</div><h1>Daily archive</h1><p>Browse previous daily puzzles. Unplayed challenges can still be attempted.</p></div><button class="btn small" data-action="home">← Home</button></div>
  <section class="panel history-panel"><div class="archive-summary"><strong>${entries.length}</strong><span>past daily challenges</span></div>
- ${entries.length?entries.map(item=>`<div class="history-row archive-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme}</strong><small>${item.dateLabel}${item.result?' · Completed · '+item.result.score.toLocaleString()+' pts':' · Not completed'}</small></span>${item.result?'<strong>✓ COMPLETE</strong>':`<button class="btn small primary" data-archive-date="${item.dateKey}" data-archive-challenge="${item.challenge}">Play</button>`}</div>`).join(''):'<p class="helper">Past daily challenges will appear here after 28 November 2026.</p>'}
+ ${entries.length?entries.map(item=>`<div class="history-row archive-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme}</strong><small>${item.dateLabel}${item.result?' · Best '+item.result.score.toLocaleString()+' pts':' · Not completed'}</small></span><button class="btn small ${item.result?'':'primary'}" data-archive-date="${item.dateKey}" data-archive-challenge="${item.challenge}" data-replay="${item.result?'true':'false'}">${item.result?'Replay':'Play'}</button></div>`).join(''):'<p class="helper">Past daily challenges will appear here after 28 November 2026.</p>'}
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
- $$('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate})));
+ $('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate,replay:button.dataset.replay==='true'})));
 }
 function how(){
  modal('How Letterbound works',`
@@ -222,8 +226,8 @@ function daily(){
   <p>${completed?'You have already cleared today’s mix.':'Seven words, one mixed grid and a separate daily score. This puzzle does not affect campaign progress.'}</p>
   ${completed?`<p><strong>Recorded score:</strong> ${completed.score.toLocaleString()} points</p>`:''}
  `,[
-  ...(!completed?[{label:'Start daily mix',primary:true,onClick:()=>start(0,{dailyChallenge:challenge,dailyDate:dateKey})}]:[]),
-  {label:'Close',primary:!!completed}
+  [{label:completed?'Replay today’s mix':'Start daily mix',primary:true,onClick:()=>start(0,{dailyChallenge:challenge,dailyDate:dateKey,replay:!!completed})}],
+  {label:'Close'}
  ]);
 }
 function resetConfirm(){
