@@ -43,6 +43,7 @@ function home(){
  <section class="menu-grid">
   <button class="menu-tile" data-action="levels"><div class="tile-icon">▦</div><div class="tile-title">Story collections</div><div class="tile-desc">Explore chapters and difficulty stars</div></button>
   <button class="menu-tile" data-action="stats"><div class="tile-icon">↗</div><div class="tile-title">Account & history</div><div class="tile-desc">Scores, personal bests and replays</div></button>
+  <button class="menu-tile" data-action="archive"><div class="tile-icon">▤</div><div class="tile-title">Daily archive</div><div class="tile-desc">Look back at completed daily challenges</div></button>
   <button class="menu-tile" data-action="how"><div class="tile-icon">⌘</div><div class="tile-title">How to play</div><div class="tile-desc">Campaign, scoring and daily rules</div></button>
   <button class="menu-tile" data-action="settings"><div class="tile-icon">⚙</div><div class="tile-title">Settings</div><div class="tile-desc">Sound and appearance</div></button>
   <button class="menu-tile" data-action="daily"><div class="tile-icon">✳</div><div class="tile-title">Daily challenge</div><div class="tile-desc">A separate, unpredictable word hunt</div></button>
@@ -60,6 +61,7 @@ function bindHome(){
   if(action==='daily')daily();
   if(action==='levels')levels();
   if(action==='stats')stats();
+  if(action==='archive')dailyArchive();
   if(action==='how')how();
   if(action==='settings')settings();
   if(action==='reset')resetConfirm();
@@ -138,6 +140,7 @@ function stats(){
   <div class="stat-card"><div class="eyebrow">CHAPTERS CLEARED</div><div class="stat-value">${completedCount()}</div><div class="stat-label">of ${totalLevels}</div></div>
   <div class="stat-card"><div class="eyebrow">CURRENT CHAPTER</div><div class="stat-value">${String(Math.min(progress.account?.currentLevel||1,totalLevels)).padStart(2,'0')}</div><div class="stat-label">highest chapter cleared</div></div>
  </div>
+ <section class="panel community-panel"><div class="eyebrow">COMMUNITY COMPARISON</div><h2>How do you rank?</h2><p>Global rankings are not available yet. Letterbound currently saves scores in this browser only, so it cannot reliably compare your results with other players. Your personal bests and history below are accurate for this device.</p></section>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
  ${history.length?history.map(item=>{
   const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):item.type==='legacy'?'Previous version · Level '+String(item.level).padStart(2,'0'):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
@@ -146,12 +149,22 @@ function stats(){
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
 }
+function dailyArchive(){
+ const entries=Object.entries(progress.daily?.completed||{}).map(([challenge,item])=>({challenge:Number(challenge),...item})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.challenge-a.challenge);
+ $('#top-level').textContent='DAILY ARCHIVE';
+ $('#app').innerHTML=`
+ <div class="page-head"><div><div class="eyebrow">PAST DAILY CHALLENGES</div><h1>Daily archive</h1><p>Every daily challenge you have completed on this device.</p></div><button class="btn small" data-action="home">← Home</button></div>
+ <section class="panel history-panel"><div class="archive-summary"><strong>${entries.length}</strong><span>daily challenges completed</span></div>
+ ${entries.length?entries.map(item=>`<div class="history-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme||'Daily mix'}</strong><small>${item.date||'Date unavailable'} · ${Math.floor((item.seconds||0)/60)}m ${(item.seconds||0)%60}s · ${item.hints||0} hints</small></span><strong>${(item.score||0).toLocaleString()} pts</strong></div>`).join(''):'<p class="helper">Your completed daily challenges will appear here. Challenges can only be completed once, so the archive is for reviewing your past results.</p>'}
+ </section>;`;
+ $('[data-action="home"]').addEventListener('click',home);
+}
 function how(){
  modal('How Letterbound works',`
  <p><strong>Campaign stories</strong><br>Each story collection has ten chapters. You can play the chapters in any order inside your current collection. Complete all ten to unlock the next story.</p>
  <p><strong>Difficulty stars</strong><br>One star is easier, two stars are medium and three stars are hard. Higher-star chapters use larger grids and award a higher score multiplier.</p>
  <p><strong>Replay and scoring</strong><br>Replay completed chapters whenever you like. Your account score only increases when you improve a chapter’s personal-best score, so faster solves and fewer hints are worthwhile.</p>
- <p><strong>Daily challenges</strong><br>Daily puzzles are separate from the campaign: seven words in a mixed word-search grid, no bridge keys and no campaign unlocks. New challenges unlock by date, with special editions on selected holidays.</p>
+ <p><strong>Selection controls</strong><br>Switch between click mode, where you tap letters one at a time, and drag mode, where you trace a word across the grid. Your choice is saved.</p><p><strong>Daily challenges</strong><br>Daily puzzles are separate from the campaign: seven words in a mixed word-search grid, no bridge keys and no campaign unlocks. Completed daily challenges are saved in the Daily archive. Global rankings are not available yet because scores are currently stored locally.</p>
  `,[{label:'Got it',primary:true}]);
 }
 function settings(){
