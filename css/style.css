@@ -573,3 +573,5 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .score-breakdown span{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px}
 .score-breakdown strong{color:var(--ink);font:700 11px 'DM Mono',monospace;white-space:nowrap}
 .score-breakdown span:last-child{grid-column:1/-1;padding-top:8px;border-top:1px solid var(--line)}
+
+.challenge-best{min-height:14px;color:var(--accent);font:9px 'DM Mono',monospace;letter-spacing:.5px}
