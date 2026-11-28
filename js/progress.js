@@ -7,8 +7,9 @@ const defaults=()=>({
  history:[],
  account:{score:0,currentLevel:1},
  stats:{played:0,won:0,best:0,streak:0,lastDay:''},
- settings:{dark:null,sound:true,difficulty:'auto',selectionMode:'drag'},
+ settings:{dark:null,sound:true,difficulty:'auto',selectionMode:'drag',reducedMotion:false,largeText:false,highContrast:false},
  inProgress:null,
+ dailyStats:{streak:0,bestStreak:0,lastDay:''},
  daily:{date:'',level:0,completed:{}}
 });
 export function loadProgress(){
@@ -37,6 +38,7 @@ export function loadProgress(){
     currentLevel:wasLegacy?1:(saved.account?.currentLevel||saved.unlocked||1)
    },
    stats:{...base.stats,...saved.stats},
+   dailyStats:{...base.dailyStats,...saved.dailyStats},
    settings:{...base.settings,...saved.settings,selectionMode:saved.settings?.selectionMode==='click'?'click':'drag'},
    daily:{...base.daily,...saved.daily,completed:{...base.daily.completed,...saved.daily?.completed}},
    history:migratedHistory.sort((a,b)=>new Date(b.completedAt)-new Date(a.completedAt)).slice(0,200)
@@ -74,6 +76,16 @@ export function completeLevel(progress,level,result){
    completedAt:now.toISOString(),date:result.dailyDate
   };
   progress.daily.date=result.dailyDate;
+  // Only a first completion of today's puzzle advances the daily streak.
+  const today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+  if(result.dailyDate===today){
+   const yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1);
+   const yesterdayKey=[yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,'0'),String(yesterday.getDate()).padStart(2,'0')].join('-');
+   progress.dailyStats??={streak:0,bestStreak:0,lastDay:''};
+   progress.dailyStats.streak=progress.dailyStats.lastDay===yesterdayKey?progress.dailyStats.streak+1:progress.dailyStats.lastDay===today?progress.dailyStats.streak:1;
+   progress.dailyStats.bestStreak=Math.max(progress.dailyStats.bestStreak,progress.dailyStats.streak);
+   progress.dailyStats.lastDay=today;
+  }
  }
  progress.account??={score:0,currentLevel:1};
  progress.account.score=(progress.account.score||0)+earned;
@@ -86,6 +98,8 @@ export function completeLevel(progress,level,result){
   stars:result.stars||0,
   seconds:result.seconds,
   hints:result.hints,
+  mistakes:result.mistakes||0,
+  accuracy:result.accuracy||0,
   completedAt:now.toISOString(),
   type:isDaily?'daily':'campaign',
   challenge:result.dailyChallenge||null,
