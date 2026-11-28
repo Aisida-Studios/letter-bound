@@ -150,14 +150,25 @@ function stats(){
  $('[data-action="home"]').addEventListener('click',home);
 }
 function dailyArchive(){
- const entries=Object.entries(progress.daily?.completed||{}).map(([challenge,item])=>({challenge:Number(challenge),...item})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.challenge-a.challenge);
+ const today=new Date();today.setHours(0,0,0,0);
+ const launch=new Date(2026,10,28);
+ const entries=[];
+ for(let day=new Date(launch);day<today;day.setDate(day.getDate()+1)){
+  const date=new Date(day),dateKey=localDateKey(date);
+  const challenge=Math.floor((Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())-Date.UTC(2026,10,28))/86400000)+1;
+  const result=progress.daily?.completed?.[challenge];
+  const data=generateDailyChallenge(dateKey);
+  entries.push({challenge,dateKey,dateLabel:date.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}),theme:data.theme,result});
+ }
+ entries.reverse();
  $('#top-level').textContent='DAILY ARCHIVE';
  $('#app').innerHTML=`
- <div class="page-head"><div><div class="eyebrow">PAST DAILY CHALLENGES</div><h1>Daily archive</h1><p>Every daily challenge you have completed on this device.</p></div><button class="btn small" data-action="home">← Home</button></div>
- <section class="panel history-panel"><div class="archive-summary"><strong>${entries.length}</strong><span>daily challenges completed</span></div>
- ${entries.length?entries.map(item=>`<div class="history-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme||'Daily mix'}</strong><small>${item.date||'Date unavailable'} · ${Math.floor((item.seconds||0)/60)}m ${(item.seconds||0)%60}s · ${item.hints||0} hints</small></span><strong>${(item.score||0).toLocaleString()} pts</strong></div>`).join(''):'<p class="helper">Your completed daily challenges will appear here. Challenges can only be completed once, so the archive is for reviewing your past results.</p>'}
+ <div class="page-head"><div><div class="eyebrow">PAST DAILY CHALLENGES</div><h1>Daily archive</h1><p>Browse previous daily puzzles. Unplayed challenges can still be attempted.</p></div><button class="btn small" data-action="home">← Home</button></div>
+ <section class="panel history-panel"><div class="archive-summary"><strong>${entries.length}</strong><span>past daily challenges</span></div>
+ ${entries.length?entries.map(item=>`<div class="history-row archive-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme}</strong><small>${item.dateLabel}${item.result?' · Completed · '+item.result.score.toLocaleString()+' pts':' · Not completed'}</small></span>${item.result?'<strong>✓ COMPLETE</strong>':`<button class="btn small primary" data-archive-date="${item.dateKey}" data-archive-challenge="${item.challenge}">Play</button>`}</div>`).join(''):'<p class="helper">Past daily challenges will appear here after 28 November 2026.</p>'}
  </section>`;
  $('[data-action="home"]').addEventListener('click',home);
+ $$('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate})));
 }
 function how(){
  modal('How Letterbound works',`
