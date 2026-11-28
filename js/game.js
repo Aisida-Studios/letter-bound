@@ -1,7 +1,7 @@
 
-import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261128-offline-suite-6';
-import {pathBetween} from './wordSearch.js?v=20261128-offline-suite-6';
-import {$,$$,toast,modal,formatTime} from './ui.js?v=20261128-offline-suite-6';
+import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261128-offline-suite-7';
+import {pathBetween} from './wordSearch.js?v=20261128-offline-suite-7';
+import {$,$$,toast,modal,formatTime} from './ui.js?v=20261128-offline-suite-7';
 
 export class Game {
  constructor({progress,onComplete,onHome,onSave,onNext,onChapters,difficulty='auto'}) {
