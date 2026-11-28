@@ -264,7 +264,7 @@ export const SEARCH_DIRS={
  Hard:DIRS
 };
 /* Same chapter + same seed = same puzzle, so replays are fair and in-progress games can resume. */
-export function generateLevel(level,seed='v1'){
+export function generateLevel(level,seed='v2'){
  const data=getLevelData(level);
  const rng=seeded(hash('letterbound/'+seed+'/chapter/'+level));
  // Keep every tier approachable; later chapters still grow, but avoid oversized grids.
