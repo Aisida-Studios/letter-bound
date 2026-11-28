@@ -16,6 +16,7 @@ export function modal(title,body,buttons=[],options={}){
  document.addEventListener('keydown',onKey,true);
  document.body.append(wrap);
  (actions.querySelector('.primary')||actions.querySelector('button'))?.focus();
+ wrap.close=close;
  return wrap;
 }
 export function formatTime(seconds){return `${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`}
