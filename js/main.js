@@ -86,7 +86,7 @@ function start(level,options={}){
  }else if(!canAccessLevel(level)){
   toast('Complete the previous story collection to unlock this one');levels();return;
  }
- if(!options.dailyChallenge&&progress.inProgress&&progress.inProgress.level!==level){progress.inProgress=null;saveProgress(progress);}
+ if(!options.dailyChallenge&&!options.customPuzzle&&progress.inProgress&&progress.inProgress.level!==level){progress.inProgress=null;saveProgress(progress);}
  game?.destroy();
  const nextChapter=n=>{start(n+1);};
  nextChapter.available=n=>n<totalLevels&&canAccessLevel(n+1);
@@ -97,7 +97,7 @@ function start(level,options={}){
    const oldBest=progress.completed[n]?.best||0;
    const dailyAlreadyRecorded=!!(result.dailyChallenge&&progress.daily?.completed?.[result.dailyChallenge]);
    result.earned=result.dailyChallenge?(dailyAlreadyRecorded?0:result.score):Math.max(0,result.score-oldBest);
-   if(!result.dailyChallenge&&progress.inProgress?.level===n)progress.inProgress=null;
+   if(!result.dailyChallenge&&!result.customChallenge&&progress.inProgress?.level===n)progress.inProgress=null;
    progress=completeLevel(progress,n,result);
   },
   onSave:state=>{progress.inProgress=state;saveProgress(progress);},
@@ -105,7 +105,7 @@ function start(level,options={}){
   onChapters:groupLevelsPage,
   difficulty:'auto'
  });
- const resume=!options.dailyChallenge&&!options.fresh&&progress.inProgress?.level===level?progress.inProgress:null;
+ const resume=!options.dailyChallenge&&!options.customPuzzle&&!options.fresh&&progress.inProgress?.level===level?progress.inProgress:null;
  game.start(level,{...options,resume});
 }
 function levels(){
@@ -173,7 +173,7 @@ function stats(){
  <section class="panel community-panel"><div class="eyebrow">COMMUNITY COMPARISON</div><h2>How do you rank?</h2><p>Global rankings are not available yet. Letterbound currently saves scores in this browser only, so it cannot reliably compare your results with other players. Your personal bests and history below are accurate for this device.</p></section>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
  ${history.length?history.map(item=>{
-  const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):item.type==='legacy'?'Previous version · Level '+String(item.level).padStart(2,'0'):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
+  const label=item.type==='daily'?'Daily · '+(item.dailyTheme||'Challenge '+item.challenge):item.type==='custom'?'Custom puzzle · '+(item.theme||'Word search'):item.type==='legacy'?'Previous version · Level '+String(item.level).padStart(2,'0'):'Chapter '+String(item.level).padStart(2,'0')+' · '+(item.theme||'Campaign');
   return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · run score ${item.score.toLocaleString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints · ${item.accuracy?item.accuracy+'% accuracy':'accuracy n/a'}</small></span><strong>+${(item.earned??item.score).toLocaleString()} account pts</strong></div>`;
  }).join(''):'<p class="helper">Complete a chapter or daily challenge to start your history.</p>'}
  </section>`;
@@ -218,7 +218,7 @@ function customBuilder(){
  let lastCode='',pendingPuzzle=null;
  const error=$('#custom-error');
  const build=(theme,words)=>{
-  const cleanTheme=String(theme||'My word search').replace(/[^A-Za-z0-9 &'’-]/g,'').trim().slice(0,36)||'My word search';
+  const cleanTheme=String(theme||'My word search').replace(/[^A-Za-z0-9 &'\-]/g,'').trim().slice(0,36)||'My word search';
   const cleanWords=[...new Set(words.map(word=>String(word).toUpperCase().replace(/[^A-Z]/g,'' )).filter(Boolean))];
   if(cleanWords.length<4||cleanWords.length>10)throw new Error('Enter between 4 and 10 different words.');
   if(cleanWords.some(word=>word.length<3||word.length>10))throw new Error('Every word must contain 3–10 letters.');
