@@ -14,5 +14,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check js/main.js
+          node --check js/game.js
+          node --check js/progress.js
+          node --check js/puzzleGenerator.js
+          node --check js/ui.js
+          node --check js/wordSearch.js
       - name: Validate all campaign and daily puzzles
         run: npm test
