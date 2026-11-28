@@ -162,6 +162,7 @@ function stats(){
  const history=progress.history||[];
  const avgSeconds=history.length?Math.round(history.reduce((sum,item)=>sum+(item.seconds||0),0)/history.length):0;
  const avgHints=history.length?(history.reduce((sum,item)=>sum+(item.hints||0),0)/history.length).toFixed(1):'—';
+ const avgAccuracy=history.length?Math.round(history.reduce((sum,item)=>sum+(item.accuracy||0),0)/history.length)+'%':'—';
  $('#app').innerHTML=`
  <div class="page-head"><div><div class="eyebrow">YOUR PUZZLE JOURNEY</div><h1>Account & history</h1><p>Campaign scores, daily runs and personal-best improvements.</p></div><button class="btn small" data-action="home">← Home</button></div>
  <div class="stats-grid">
@@ -171,6 +172,7 @@ function stats(){
   <div class="stat-card"><div class="eyebrow">DAILY STREAK</div><div class="stat-value">${progress.dailyStats?.streak||0}</div><div class="stat-label">best ${progress.dailyStats?.bestStreak||0} days</div></div>
   <div class="stat-card"><div class="eyebrow">AVERAGE TIME</div><div class="stat-value">${avgSeconds?Math.floor(avgSeconds/60)+'m '+String(avgSeconds%60).padStart(2,'0')+'s':'—'}</div><div class="stat-label">across recent completions</div></div>
   <div class="stat-card"><div class="eyebrow">AVERAGE HINTS</div><div class="stat-value">${avgHints}</div><div class="stat-label">per completed puzzle</div></div>
+  <div class="stat-card"><div class="eyebrow">AVERAGE ACCURACY</div><div class="stat-value">${avgAccuracy}</div><div class="stat-label">across recent completions</div></div>
  </div>
  <section class="panel community-panel"><div class="eyebrow">COMMUNITY COMPARISON</div><h2>How do you rank?</h2><p>Global rankings are not available yet. Letterbound currently saves scores in this browser only, so it cannot reliably compare your results with other players. Your personal bests and history below are accurate for this device.</p></section>
  <section class="panel history-panel"><p class="instruction">Recent completion history</p>
