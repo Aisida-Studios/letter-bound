@@ -1,7 +1,7 @@
 
-import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261129-1504-fixes2';
-import {pathBetween} from './wordSearch.js?v=20261129-1504-fixes2';
-import {$,$$,toast,modal,formatTime} from './ui.js?v=20261129-1504-fixes2';
+import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261129-2016-words';
+import {pathBetween} from './wordSearch.js?v=20261129-2016-words';
+import {$,$$,toast,modal,formatTime} from './ui.js?v=20261129-2016-words';
 
 export class Game {
  constructor({progress,onComplete,onHome,onSave,onNext,onChapters,difficulty='auto'}) {
@@ -61,7 +61,7 @@ export class Game {
   this.paused=false;
   this.finished=false;
   const saved=options.resume;
-  if(saved&&saved.seed===this.data.seed){
+  if(saved&&saved.seed===this.data.seed&&this.sameContent(saved)){
    this.phase=saved.phase;
    this.foundTheme=new Set(saved.foundTheme);
    this.foundSearch=new Set(saved.foundSearch);
@@ -88,7 +88,7 @@ export class Game {
 
  /* Snapshot of an unfinished chapter, so leaving and coming back resumes it. */
  snapshot(){
-  return {level:this.level,seed:this.data.seed,phase:this.phase,foundTheme:[...this.foundTheme],foundSearch:[...this.foundSearch],
+  return {level:this.level,seed:this.data.seed,words:(this.data.searchWords||[]).join(),phase:this.phase,foundTheme:[...this.foundTheme],foundSearch:[...this.foundSearch],
    themePaths:this.themePaths,searchPaths:this.searchPaths,hints:this.hints,hintNotes:this.hintNotes,hintSteps:this.hintSteps,hintHighlights:this.hintHighlights,mistakes:this.mistakes,seconds:this.seconds};
  }
  persist(){
@@ -488,6 +488,14 @@ export class Game {
  }
 
  /* Word search tap mode: the tapped tiles must form one straight, unbroken line that spells a word. */
+ sameContent(saved){
+  // Chapter words can change between releases; never resume a save against different words.
+  if(saved.words!==undefined)return saved.words===(this.data.searchWords||[]).join();
+  const grid=this.data.themeGrid;
+  return Object.entries(saved.themePaths||{}).every(([i,path])=>
+   grid&&path.map(([r,c])=>grid[r]?.[c]).join('')===this.data.words[i]);
+ }
+
  revealGrid(selector){
   // A drag cannot scroll the page, so scroll just far enough that the whole grid is on screen.
   const grid=document.querySelector(selector);

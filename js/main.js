@@ -1,7 +1,7 @@
-import {Game} from './game.js?v=20261129-1504-fixes2';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261129-1504-fixes2';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261129-1504-fixes2';
-import {$,$$,toast,modal} from './ui.js?v=20261129-1504-fixes2';
+import {Game} from './game.js?v=20261129-2016-words';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261129-2016-words';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261129-2016-words';
+import {$,$$,toast,modal} from './ui.js?v=20261129-2016-words';
 
 let progress=loadProgress(),game=null;
 saveProgress(progress); // Persist schema migration immediately, including the old campaign archive.

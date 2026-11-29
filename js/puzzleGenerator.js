@@ -2,50 +2,50 @@
 const GROUPS = [
  {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover familiar recipes, fill the counters and welcome the neighbourhood back.',mood:'bakery',levels:[
   ['Bread basics',['BREAD','LOAF','ROLL','TOAST','CRUMB'],'OVEN','The hot machine used to bake bread and cakes.'],
-  ['Morning treats',['MUFFIN','DONUT','SCONE','BAGEL','TOAST'],'JAM','A sweet fruit spread often put on toast.'],
+  ['Morning treats',['MUFFIN','WAFFLE','SCONE','BAGEL','CEREAL'],'JAM','A sweet fruit spread often put on toast.'],
   ['Cake time',['CAKE','SPONGE','ICING','CREAM','CANDLE'],'PARTY','A celebration with guests, food and games.'],
-  ['Biscuits & cookies',['COOKIE','BISCUIT','WAFER','CRACKER','OATCAKE'],'TEA','A hot drink often served with biscuits.'],
-  ['Sweet treats',['HONEY','SYRUP','FUDGE','TOFFEE','CANDY'],'SUGAR','A sweet ingredient used in baking.'],
+  ['Biscuits & cookies',['COOKIE','BISCUIT','WAFER','CRACKER','MACAROON'],'TEA','A hot drink often served with biscuits.'],
+  ['Sweet treats',['HONEY','SYRUP','FUDGE','TOFFEE','CANDY'],'JAR','A glass container that honey and sweets are kept in.'],
   ['Bakery tools',['WHISK','SPOON','TONGS','TRAY','MIXER'],'APRON','Something a baker wears to protect their clothes.'],
-  ['Pies & tarts',['APPLE','CHERRY','PEACH','TART','CRUST'],'PASTRY','A dough used to make pies and tarts.'],
-  ['Chocolate treats',['COCOA','FUDGE','TRUFFLE','BROWNIE','CANDY'],'MILK','A drink that can also be used in hot chocolate.'],
-  ['Breads around the world',['PITA','NAAN','BAGEL','WRAP','ROLL'],'FLOUR','The powder used to make most bread.'],
-  ['The grand opening',['PARTY','GUEST','MUSIC','CAKE','PLATE'],'SMILE','The friendly expression that welcomes a customer.']
+  ['Pies & tarts',['PUMPKIN','CHERRY','LEMON','TART','CRUST'],'PASTRY','A dough used to make pies and tarts.'],
+  ['Chocolate treats',['COCOA','TRUFFLE','BROWNIE','MOUSSE','CHIP'],'MILK','A drink that can also be used in hot chocolate.'],
+  ['Breads around the world',['PITA','NAAN','BAGUETTE','TORTILLA','PRETZEL'],'WHEAT','The grain that most bread is made from.'],
+  ['The grand opening',['RIBBON','CROWD','GUEST','BANNER','SCISSORS'],'SMILE','The friendly expression that welcomes a customer.']
  ]},
  {id:'wildwood',title:'The Wildwood Expedition',subtitle:'A field journal from forests, oceans and distant habitats.',story:'Join the expedition team as they explore familiar habitats, spot wildlife and restore the Wildwood reserve. Every chapter adds a page to the field journal.',mood:'wildwood',levels:[
   ['Forest animals',['FOX','DEER','BEAR','WOLF','MOOSE'],'TREE','A tall plant that gives woodland animals shelter.'],
-  ['Garden birds',['ROBIN','EAGLE','DUCK','OWL','SWAN'],'NEST','A home that a bird builds for its eggs.'],
+  ['Common birds',['ROBIN','SPARROW','DUCK','PIGEON','SWAN'],'NEST','A home that a bird builds for its eggs.'],
   ['Ocean animals',['WHALE','SHARK','SEAL','CRAB','SQUID'],'CORAL','Colourful sea life that forms reefs.'],
   ['Pond & river life',['FROG','TOAD','SNAKE','TURTLE','OTTER'],'WATER','The clear liquid found in rivers and ponds.'],
   ['Bugs & butterflies',['ANT','BEE','MOTH','FLY','BEETLE'],'FLOWER','The colourful part of a plant that bees visit.'],
-  ['Grassland animals',['LION','ZEBRA','HORSE','RHINO','GOAT'],'PLAIN','A large area of flat open grassland.'],
-  ['Mountain trails',['GOAT','EAGLE','BEAR','YAK','PUMA'],'PEAK','The highest point of a mountain.'],
-  ['Night-time wildlife',['OWL','BAT','FOX','MOTH','BADGER'],'NIGHT','The dark part of the day after sunset.'],
-  ['Rainforest animals',['MONKEY','SLOTH','TIGER','FROG','TOUCAN'],'JUNGLE','A thick tropical forest full of life.'],
-  ['Wildlife protectors',['PANDA','TIGER','LION','BEAR','WOLF'],'NATURE','The plants, animals and places of the natural world.']
+  ['Grassland animals',['LION','ZEBRA','RHINO','GIRAFFE','BUFFALO'],'HERD','A large group of grazing animals that live and travel together.'],
+  ['Mountain trails',['GOAT','SHEEP','YAK','PUMA','LLAMA'],'PEAK','The highest point of a mountain.'],
+  ['Night-time wildlife',['OWL','BAT','HEDGEHOG','BADGER','MOUSE'],'NIGHT','The dark part of the day after sunset.'],
+  ['Rainforest animals',['MONKEY','SLOTH','TIGER','PARROT','TOUCAN'],'JUNGLE','A thick tropical forest full of life.'],
+  ['Wildlife protectors',['PANDA','GORILLA','ELEPHANT','LEOPARD','KOALA'],'NATURE','The plants, animals and places of the natural world.']
  ]},
  {id:'atlas',title:'The Atlas Society',subtitle:'A passport full of places, people and landmarks.',story:'The Atlas Society has lost its collection of travel journals. Visit familiar countries, recognise famous places and piece together the society’s world map.',mood:'atlas',levels:[
-  ['Island places',['JAPAN','CUBA','MALTA','FIJI','CYPRUS'],'BEACH','A sandy place beside the sea.'],
+  ['Island places',['JAPAN','CUBA','IRELAND','ICELAND','JAMAICA'],'SEA','The salt water that surrounds every island.'],
   ['European cities',['LONDON','PARIS','ROME','MADRID','BERLIN'],'TRAIN','A vehicle that carries passengers along a railway.'],
   ['Famous landmarks',['PYRAMID','TEMPLE','CASTLE','TOWER','BRIDGE'],'STONE','A hard natural material used to build old landmarks.'],
-  ['African places',['SAHARA','NILE','DELTA','LAKE','SAFARI'],'DESERT','A very dry place with little rainfall.'],
-  ['Asian journeys',['TOKYO','SEOUL','DELHI','HANOI','DUBAI'],'PLANE','A vehicle that flies people around the world.'],
+  ['African places',['SAHARA','NILE','CAIRO','KENYA','SAFARI'],'DESERT','A very dry place with little rainfall.'],
+  ['Asian journeys',['TOKYO','BEIJING','DELHI','BANGKOK','DUBAI'],'PLANE','A vehicle that flies people around the world.'],
   ['The Americas',['CANADA','BRAZIL','MEXICO','CHILE','PERU'],'MAP','A drawing that helps you find your way.'],
   ['World languages',['ENGLISH','FRENCH','SPANISH','ARABIC','GERMAN'],'WORDS','The parts of a language that carry meaning.'],
-  ['Mountain routes',['ALPS','ANDES','PEAK','CLIFF','TRAIL'],'HIKING','Walking a long route through the countryside.'],
+  ['Mountain routes',['ALPS','ANDES','SUMMIT','VALLEY','TRAIL'],'HIKING','Walking a long route through the countryside.'],
   ['Coastal escapes',['BEACH','SHORE','SAND','CLIFF','WAVE'],'OCEAN','A huge area of salt water.'],
-  ['Our world',['EARTH','OCEAN','RIVER','ISLAND','COUNTRY'],'GLOBE','A round model of the Earth.']
+  ['Our world',['EARTH','MOUNTAIN','RIVER','ISLAND','COUNTRY'],'GLOBE','A round model of the Earth.']
  ]},
  {id:'curious-kitchen',title:'The Curious Kitchen',subtitle:'A collection of ingredients, flavours and food traditions.',story:'A travelling chef is building a recipe book. Gather familiar ingredients, learn simple techniques and explore favourite foods from around the world.',mood:'kitchen',levels:[
   ['Orchard fruit',['APPLE','PEAR','PLUM','PEACH','GRAPE'],'JUICE','A drink made by squeezing fruit.'],
   ['Tropical fruit',['MANGO','BANANA','PAPAYA','LIME','MELON'],'COCONUT','A large fruit with a hard brown shell.'],
   ['Garden vegetables',['CARROT','ONION','PEA','CORN','POTATO'],'SALAD','A meal made with fresh vegetables.'],
-  ['Fresh herbs',['BASIL','MINT','THYME','SAGE','DILL'],'SPICE','An ingredient that adds flavour to food.'],
-  ['Spices & flavour',['SALT','PEPPER','CUMIN','CHILLI','CURRY'],'TASTE','The flavour you notice when eating.'],
-  ['Italian favourites',['PIZZA','PASTA','BREAD','RISOTTO','PESTO'],'CHEESE','A food made from milk.'],
-  ['Street food',['TACO','KEBAB','WRAP','CHIPS','BURGER'],'SAUCE','A liquid topping added to food.'],
-  ['Baking basics',['FLOUR','SUGAR','YEAST','BUTTER','DOUGH'],'OVEN','The kitchen appliance used for baking.'],
-  ['Global favourites',['CURRY','SUSHI','PAELLA','NOODLE','SOUP'],'PLATE','The dish that food is served on.'],
+  ['Fresh herbs',['BASIL','MINT','PARSLEY','SAGE','ROSEMARY'],'GARDEN','The outdoor patch where herbs, flowers and vegetables grow.'],
+  ['Spices & flavour',['SALT','PEPPER','GARLIC','GINGER','MUSTARD'],'TASTE','The flavour you notice when eating.'],
+  ['Italian favourites',['PIZZA','PASTA','RAVIOLI','RISOTTO','PESTO'],'CHEESE','A food made from milk.'],
+  ['Street food',['TACO','KEBAB','NACHOS','FRIES','BURGER'],'SAUCE','A liquid topping added to food.'],
+  ['Baking basics',['FLOUR','SUGAR','YEAST','BUTTER','DOUGH'],'BAKER','The person whose job is making bread and cakes.'],
+  ['Global favourites',['CURRY','SUSHI','DUMPLING','NOODLE','SOUP'],'MENU','The list of dishes you choose from in a restaurant.'],
   ['The chef’s table',['RECIPE','DINNER','LUNCH','DESSERT','KITCHEN'],'TABLE','The furniture people sit at to eat.']
  ]}
 ];
