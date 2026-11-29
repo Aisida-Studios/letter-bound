@@ -1,7 +1,7 @@
 
-import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261128-offline-suite-8';
-import {pathBetween} from './wordSearch.js?v=20261128-offline-suite-8';
-import {$,$$,toast,modal,formatTime} from './ui.js?v=20261128-offline-suite-8';
+import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261129-1504-fixes2';
+import {pathBetween} from './wordSearch.js?v=20261129-1504-fixes2';
+import {$,$$,toast,modal,formatTime} from './ui.js?v=20261129-1504-fixes2';
 
 export class Game {
  constructor({progress,onComplete,onHome,onSave,onNext,onChapters,difficulty='auto'}) {
@@ -50,6 +50,7 @@ export class Game {
   this.foundTheme=new Set();
   this.foundSearch=new Set();
   this.themePaths={};   // word index -> the path the player actually traced
+  this.searchPaths={};  // word index -> the line the player actually selected
   this.hints=0;
   this.hintNotes=[];
   this.hintSteps={theme:{},search:{},daily:{}};
@@ -65,6 +66,7 @@ export class Game {
    this.foundTheme=new Set(saved.foundTheme);
    this.foundSearch=new Set(saved.foundSearch);
    this.themePaths=saved.themePaths||{};
+   this.searchPaths=saved.searchPaths||{};
    this.hints=saved.hints||0;
    this.hintNotes=saved.hintNotes||[];
    this.hintSteps=saved.hintSteps||{theme:{},search:{},daily:{}};
@@ -73,6 +75,7 @@ export class Game {
    this.seconds=saved.seconds||0;
   }
   this.render();
+  requestAnimationFrame(()=>this.revealGrid(this.phase==='search'?'#word-grid':'#theme-grid'));
   this.timer=setInterval(()=>{
    if(!this.paused){
     this.seconds++;
@@ -86,7 +89,7 @@ export class Game {
  /* Snapshot of an unfinished chapter, so leaving and coming back resumes it. */
  snapshot(){
   return {level:this.level,seed:this.data.seed,phase:this.phase,foundTheme:[...this.foundTheme],foundSearch:[...this.foundSearch],
-   themePaths:this.themePaths,hints:this.hints,hintNotes:this.hintNotes,hintSteps:this.hintSteps,hintHighlights:this.hintHighlights,mistakes:this.mistakes,seconds:this.seconds};
+   themePaths:this.themePaths,searchPaths:this.searchPaths,hints:this.hints,hintNotes:this.hintNotes,hintSteps:this.hintSteps,hintHighlights:this.hintHighlights,mistakes:this.mistakes,seconds:this.seconds};
  }
  persist(){
   if(this.data.dailyMode||this.finished)return;
@@ -260,13 +263,20 @@ export class Game {
   let moved=false;
   let lastCell=null;
 
-  const cellAt=(x,y)=>{
+  // While dragging in the letter grid, a tile only counts once the pointer is near its centre.
+  // A diagonal drag passes close to the corners of the two tiles beside it; without this inner
+  // zone those tiles would be picked up by accident and the trace would fail.
+  const cellAt=(x,y,strict=false)=>{
    const el=document.elementFromPoint(x,y)?.closest(
     phase==='theme'?'.theme-cell':'.ws-cell'
    );
-   return el&&grid.contains(el)
-    ?[Number(el.dataset.r),Number(el.dataset.c)]
-    :null;
+   if(!el||!grid.contains(el))return null;
+   if(strict&&phase==='theme'){
+    const box=el.getBoundingClientRect();
+    const dx=x-(box.left+box.width/2),dy=y-(box.top+box.height/2);
+    if(Math.hypot(dx,dy)>Math.min(box.width,box.height)*.42)return null;
+   }
+   return [Number(el.dataset.r),Number(el.dataset.c)];
   };
 
   const paint=coords=>{
@@ -298,9 +308,9 @@ export class Game {
 
    const index=phase==='theme'
     ?this.findThemeMatch(path,true)
-    :this.findPlacementIndex(path,placements,found);
+    :this.findSearchWord(path);
 
-   if(index!==-1)this.markFound(index,phase,phase==='theme'?this.orientPath(path,this.data.words[index]):null);
+   if(index!==-1)this.markFound(index,phase,phase==='theme'?this.orientPath(path,this.data.words[index]):path);
    else if(path.length>=3){
     this.mistakes++;
     toast('That selection does not match a word');
@@ -328,7 +338,7 @@ export class Game {
    if((this.progress.settings.selectionMode||'click')!=='drag')return;
    if(activePointer!==event.pointerId||!start)return;
 
-   const cell=cellAt(event.clientX,event.clientY);
+   const cell=cellAt(event.clientX,event.clientY,true);
    if(!cell||this.sameCell(cell,lastCell))return;
 
    if(phase==='theme'){
@@ -438,7 +448,7 @@ export class Game {
    ?this.findThemeMatch(selected,false)
    :this.findSetMatch(selected);
   if(match!==-1){
-   const path=phase==='theme'?orderAsTrace(this.data.themeGrid,selected,this.data.words[match]):null;
+   const path=phase==='theme'?orderAsTrace(this.data.themeGrid,selected,this.data.words[match]):this.lineOrder(selected);
    this.clickSelection=[];
    this.markFound(match,phase,path);
    return;
@@ -477,13 +487,52 @@ export class Game {
   return isTracePath(this.data.themeGrid,path,word)?path:[...path].reverse();
  }
 
- /* Word search tap mode: the tapped tiles must be exactly one word's straight line. */
+ /* Word search tap mode: the tapped tiles must form one straight, unbroken line that spells a word. */
+ revealGrid(selector){
+  // A drag cannot scroll the page, so scroll just far enough that the whole grid is on screen.
+  const grid=document.querySelector(selector);
+  if(!grid)return;
+  const box=grid.getBoundingClientRect();
+  const margin=16;
+  let delta=0;
+  if(box.bottom>window.innerHeight-margin)delta=box.bottom-window.innerHeight+margin;
+  if(box.top-delta<margin)delta=box.top-margin;
+  if(delta>0){
+   // Snap to a clean edge (stage tabs, chapter line or panel) rather than slicing through the title.
+   const edge=['.stepper','.game-meta','.panel']
+    .map(sel=>document.querySelector(sel)?.getBoundingClientRect().top-8)
+    .find(top=>top>=delta&&box.top-top>=margin);
+   if(edge!==undefined)delta=edge;
+  }
+  if(Math.abs(delta)<2)return;
+  const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  window.scrollBy({top:delta,behavior:reduce?'auto':'smooth'});
+ }
+
  findSetMatch(cells){
-  const key=([r,c])=>`${r},${c}`;
-  const chosen=new Set(cells.map(key));
-  return this.data.search.placements.findIndex((placement,index)=>
-   !this.foundSearch.has(index)&&placement.length===chosen.size&&placement.every(point=>chosen.has(key(point)))
-  );
+  const line=this.lineOrder(cells);
+  return line?this.findSearchWord(line):-1;
+ }
+
+ /* Order tiles along a straight line (across, down or diagonal) with no gaps, or return null. */
+ lineOrder(cells){
+  if(cells.length<2)return null;
+  const sorted=[...cells].sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const dr=sorted[1][0]-sorted[0][0],dc=sorted[1][1]-sorted[0][1];
+  if(Math.max(Math.abs(dr),Math.abs(dc))!==1)return null;
+  for(let i=1;i<sorted.length;i++){
+   if(sorted[i][0]-sorted[i-1][0]!==dr||sorted[i][1]-sorted[i-1][1]!==dc)return null;
+  }
+  return sorted;
+ }
+
+ /* Any straight line that spells an unfound word counts, read either way. This matters when a short
+  * word also sits inside a longer one (BEE inside BEETLE): the player may pick either copy. */
+ findSearchWord(line){
+  const grid=this.data.search.grid;
+  const text=line.map(([r,c])=>grid[r][c]).join('');
+  const back=[...text].reverse().join('');
+  return this.data.searchWords.findIndex((word,index)=>!this.foundSearch.has(index)&&(word===text||word===back));
  }
 
  flashWrong(grid,cells){
@@ -532,6 +581,7 @@ export class Game {
  markFound(index,phase,path) {
   const found=phase==='theme'?this.foundTheme:this.foundSearch;
   if(phase==='theme')this.themePaths[index]=path||this.data.themePlacements[index];
+  else if(path&&!(index===this.data.words.length&&!this.data.dailyMode&&!this.data.words.every((_,i)=>this.foundSearch.has(i))))this.searchPaths[index]=path;
 
   if(this.data.dailyMode&&phase==='search'){
    found.add(index);this.clickSelection=[];this.beep(660);
@@ -573,6 +623,7 @@ export class Game {
     this.clickSelection=[];
     this.persist();
     this.render();
+    this.revealGrid('#word-grid');
     toast('Now find those words in the word search.');
    },1350);
    return;
@@ -720,7 +771,7 @@ export class Game {
 
  isFoundCell(r,c) {
   return [...this.foundSearch].some(index=>
-   this.data.search.placements[index].some(([rr,cc])=>rr===r&&cc===c)
+   (this.searchPaths[index]||this.data.search.placements[index]).some(([rr,cc])=>rr===r&&cc===c)
   );
  }
 

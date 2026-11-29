@@ -4,11 +4,20 @@ A two-stage themed word puzzle game built with vanilla HTML, CSS and JavaScript.
 
 ## The actual puzzle format
 
-1. Each chapter gives a theme and a letter grid (6×6 on easy chapters, up to 8×8 on hard ones).
+1. Each chapter gives a theme and a letter grid (5×5 on one-star chapters, up to 7×7 on three-star ones).
 2. Find the five theme words by tracing a continuous chain of neighbouring letters. Horizontal, vertical and diagonal steps are allowed, and a cell cannot be reused within one word. **Any** valid chain that spells the word counts. Drag along it, or tap its tiles in any order.
 3. The answer slots show each word's length.
-4. Find those same five words again in the larger word-search grid. Easy chapters use across, down and one diagonal. Medium adds reversed and upward words. Hard uses all eight directions.
-5. Once the five words are found, a clue appears. Find the hidden **bridge word** that fits it to finish the chapter. Each bridge word leads into the next chapter's theme.
+4. Find those same five words again in the larger word-search grid (8×8 to 10×10). Easy chapters use across, down and one diagonal. Medium adds reversed and upward words. Hard uses all eight directions. Any straight line that spells a listed word counts, so a short word that also sits inside a longer one (BEE inside BEETLE) can be taken from either place.
+5. Once the five words are found, a clue appears. Find the hidden **key word** that fits it, also in the word search, to finish the chapter.
+
+## Other modes
+
+- **Daily challenge** — seven words in one mixed word search, the same for everyone that day. Difficulty varies by day. Past days can be played or replayed from the **Daily archive**.
+- **Quick challenges** — three timed word searches with target times.
+- **Puzzle maker** — build a word search from your own 4–10 words and share it as a short code.
+- **Achievements** — milestones for chapters, dailies, streaks, hint-free and mistake-free solves.
+
+Daily, quick-challenge and custom results are saved separately and never change campaign points.
 
 ## Run locally
 
@@ -38,10 +47,21 @@ npm test   # or: node tests/validate.mjs
 Every chapter is generated from a fixed seed, so it is identical on every device and on every replay. Before a puzzle is shown it is validated:
 
 - every theme word has a valid trace through touching tiles;
-- every word-search word, including the bridge word, appears **exactly once** in a straight line (filler letters are redrawn if they spell a word a second time);
+- every word-search word, including the key word, appears **exactly once** in a straight line (filler letters are redrawn if they spell a word a second time), apart from where a short word sits inside a longer listed word;
 - every recorded path spells its word.
 
 The test generates all 40 chapters plus a year of daily puzzles (406 puzzles) and runs the same checks the game uses to accept an answer.
+
+## Releasing a change
+
+Browsers cache the game files, so every file is loaded with a `?v=` tag. After changing anything in `css/` or `js/`, run:
+
+```bash
+npm run bump        # updates every ?v= tag in index.html and the module imports at once
+npm test
+```
+
+Then commit and push as usual.
 
 ## Scoring
 

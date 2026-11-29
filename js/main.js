@@ -1,7 +1,7 @@
-import {Game} from './game.js?v=20261128-offline-suite-8';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261128-offline-suite-8';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261128-offline-suite-8';
-import {$,$$,toast,modal} from './ui.js?v=20261128-offline-suite-8';
+import {Game} from './game.js?v=20261129-1504-fixes2';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261129-1504-fixes2';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261129-1504-fixes2';
+import {$,$$,toast,modal} from './ui.js?v=20261129-1504-fixes2';
 
 let progress=loadProgress(),game=null;
 saveProgress(progress); // Persist schema migration immediately, including the old campaign archive.
@@ -352,7 +352,7 @@ function daily(){
   <p>${completed?'You have already cleared today’s mix.':'Seven words, one mixed grid and a separate daily score. This puzzle does not affect campaign progress.'}</p>
   ${completed?`<p><strong>Recorded score:</strong> ${completed.score.toLocaleString()} points</p>`:''}
  `,[
-  [{label:completed?'Replay today’s mix':'Start daily mix',primary:true,onClick:()=>start(0,{dailyChallenge:challenge,dailyDate:dateKey,replay:!!completed})}],
+  {label:completed?'Replay today’s mix':'Start daily mix',primary:true,onClick:()=>start(0,{dailyChallenge:challenge,dailyDate:dateKey,replay:!!completed})},
   {label:'Close'}
  ]);
 }

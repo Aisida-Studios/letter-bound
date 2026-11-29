@@ -1,6 +1,6 @@
 // Generates every campaign chapter and a year of daily puzzles, then checks each one.
 // Run: node tests/validate.mjs
-import {getGroups,generateLevel,generateDailyChallenge,validateLevel,validateWordSearch,orderAsTrace,isTracePath} from '../js/puzzleGenerator.js';
+import {getGroups,generateLevel,generateDailyChallenge,validateLevel,validateWordSearch,orderAsTrace,isTracePath,makeWordSearch,SEARCH_DIRS,seeded} from '../js/puzzleGenerator.js';
 
 const total=getGroups().reduce((n,g)=>n+g.levelCount,0);
 let checked=0,failures=0;
@@ -31,6 +31,15 @@ for(let d=0;d<366;d++){
   if(errors.length)fail(key,errors.join('; '));
   checked++;
  }catch(e){fail(key,e.message);}
+}
+// Puzzle-maker style lists where one word sits inside another must still build and validate.
+for(const words of [['CATS','CAT','DOG','BIRD','FISH'],['KEY','KEYRING','LOCKET','COMPASS'],['BEE','BEETLE','ANT','MOTH','FLY']]){
+ try{
+  const s=makeWordSearch(words,Math.max(9,Math.max(...words.map(w=>w.length))+1),SEARCH_DIRS.Hard,seeded(words.length*7919));
+  const errors=validateWordSearch(s);
+  if(errors.length)fail(words.join('/'),errors.join('; '));
+  checked++;
+ }catch(e){fail(words.join('/'),e.message);}
 }
 console.log(`${checked} puzzles checked, ${failures} failures`);
 process.exit(failures?1:0);

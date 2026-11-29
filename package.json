@@ -2,6 +2,7 @@
  "type": "module",
  "scripts": {
   "serve": "python3 -m http.server 8000",
-  "test": "node tests/validate.mjs"
+  "test": "node tests/validate.mjs",
+  "bump": "node scripts/bump-version.mjs"
  }
 }

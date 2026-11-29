@@ -575,3 +575,9 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .score-breakdown span:last-child{grid-column:1/-1;padding-top:8px;border-top:1px solid var(--line)}
 
 .challenge-best{min-height:14px;color:var(--accent);font:9px 'DM Mono',monospace;letter-spacing:.5px}
+
+/* Keep the whole grid on screen on short desktop windows: a drag cannot scroll the page. */
+@media (min-width: 721px) {
+  .word-grid { max-width: min(620px, calc(100vh - 150px)); min-width: 300px; }
+  .theme-grid { max-width: min(440px, calc(100vh - 170px)); }
+}
