@@ -37,6 +37,10 @@ Open http://localhost:8000.
 - `js/wordSearch.js` — straight-line word-search path helpers
 - `js/progress.js` — localStorage persistence
 - `js/ui.js` — shared interface helpers
+- `js/chapterText.js` — chapter names, story lines, word meanings and epilogues
+- `js/rewards.js` — stars, streak rules, ranks and achievements
+- `js/fx.js` — trace lines, highlighter strokes, confetti and collection line art
+- `js/audio.js` — synthesised sound effects and vibration
 
 ## Validation
 
@@ -63,9 +67,20 @@ npm test
 
 Then commit and push as usual.
 
-## Scoring
+## Hints, stars and rewards
 
-Score combines accuracy (wrong guesses count against it), time and hints, with a ×1.5 or ×2 multiplier for two- and three-star chapters. Accuracy is the share of correct finds out of all finds plus wrong guesses.
+- **Hints** — tap a word's answer boxes (or a listed word) to choose it, then press **Hint**. Each press reveals a little more and shows its cost first. Theme words: meaning (−25), first letter (−50), last letter (−75), full route (−100). Word search: first tile and direction (−50), whole word (−100). Hidden word: first letter (−25), first tile (−50), whole word (−100).
+- **Streaks** — finding words within 20 seconds of each other adds +10, +20, +30… (up to +50 per find). A wrong guess or a hint ends the streak.
+- **Score** — 600 base + accuracy (up to +400) + time bonus (up to +300) + streak bonus − hint costs, then ×1.5 or ×2 on two- and three-star chapters.
+- **Stars** — every finished chapter earns 1–3 stars: two for light hints (≤50 points) and 75% accuracy, three for no hints, 90% accuracy and a finish inside the target time (2:30, 3:30 or 4:30 by difficulty). Chapter difficulty is shown as dots so it isn't confused with earned stars.
+- **Ranks** — account score lifts you from Newcomer through Reader, Word Finder, Wordsmith, Puzzler and Lexicon to Loremaster.
+- **Achievements** — 20 milestones, unlocked on the results screen. Finishing a collection shows its epilogue.
+
+Chapter names, story lines and word meanings live in `js/chapterText.js`; the test checks every theme word has a meaning that doesn't give the word away.
+
+## Sound
+
+Sounds are synthesised with Web Audio (`js/audio.js`), so there are no audio files: a rising note for each tile while dragging, a chime for a found word, a soft bump for a miss, and short fanfares for stages, stars and the finish. Volume and phone vibration are in Settings.
 
 ## Saving
 

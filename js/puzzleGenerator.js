@@ -1,3 +1,4 @@
+import {CHAPTERS,WORD_CLUES,EPILOGUES} from './chapterText.js?v=20261130-1917-polish';
 // Letterbound campaign: four story collections, ten approachable chapters per collection.
 const GROUPS = [
  {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover familiar recipes, fill the counters and welcome the neighbourhood back.',mood:'bakery',levels:[
@@ -71,7 +72,7 @@ export const hash=value=>{let h1=0xdeadbeef,h2=0x41c6ce57;for(const ch of String
 export const seeded=seed=>{let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296;};};
 const shuffleWith=(a,rng)=>{const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[x[i],x[j]]=[x[j],x[i]];}return x;};
 
-export function getGroups(){return GROUPS.map((group,index)=>({...group,index,levelCount:group.levels.length,firstLevel:GROUPS.slice(0,index).reduce((n,g)=>n+g.levels.length,1)}));}
+export function getGroups(){return GROUPS.map((group,index)=>({...group,index,epilogue:EPILOGUES[group.id]||'',levelCount:group.levels.length,firstLevel:GROUPS.slice(0,index).reduce((n,g)=>n+g.levels.length,1)}));}
 export function getLevelData(level){
  let offset=1;
  for(let gi=0;gi<GROUPS.length;gi++){
@@ -80,7 +81,8 @@ export function getLevelData(level){
    const local=level-offset;
    const [theme,words,key,keyClue]=group.levels[local];
    const stars=local<3?1:local<7?2:3;
-   return {level,groupId:group.id,groupTitle:group.title,groupStory:group.story,groupMood:group.mood,groupIndex:gi,chapter:local+1,stars,difficulty:stars===1?'Easy':stars===2?'Medium':'Hard',theme,collection:group.title,words,key,keyClue,groupSize:group.levels.length};
+   return {level,groupId:group.id,groupTitle:group.title,groupStory:group.story,groupMood:group.mood,groupIndex:gi,chapter:local+1,stars,difficulty:stars===1?'Easy':stars===2?'Medium':'Hard',theme,collection:group.title,words,key,keyClue,groupSize:group.levels.length,
+    title:CHAPTERS[level-1]?.[0]||theme,beat:CHAPTERS[level-1]?.[1]||'',clues:words.map(word=>WORD_CLUES[word]||''),groupId:group.id};
   }
   offset+=group.levels.length;
  }

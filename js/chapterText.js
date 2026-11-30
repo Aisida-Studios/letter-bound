@@ -1,0 +1,100 @@
+// Story text for the campaign. Kept apart from puzzleGenerator.js so writing changes never touch generation.
+// CHAPTERS[i] belongs to campaign chapter i+1: a short chapter name and one line of story.
+export const CHAPTERS = [
+ // The Flour & Hearth
+ ['First Light','Before dawn, the old ovens are lit for the first time in years.'],
+ ['The Breakfast Rush','The doors open and the morning regulars arrive hungry.'],
+ ['The Birthday Order','A last-minute order comes in: a birthday cake by noon.'],
+ ['The Biscuit Tin','A dented tin turns up, full of handwritten recipes.'],
+ ['The Sweet Shelf','The children’s counter needs filling before school finishes.'],
+ ['Tools of the Trade','Clearing out the drawers turns up every tool that went missing.'],
+ ['Under the Crust','Autumn arrives, and with it the start of pie season.'],
+ ['The Cocoa Hour','A rainy afternoon calls for something rich and dark.'],
+ ['Loaves Abroad','A visiting baker shares breads from far-off kitchens.'],
+ ['Ribbon Day','The whole town gathers for the grand reopening.'],
+ // The Wildwood Expedition
+ ['Into the Pines','The expedition’s first camp sits deep in the forest.'],
+ ['Dawn Chorus','At sunrise the whole campsite fills with birdsong.'],
+ ['Below the Waves','A glass-bottomed boat shows the world beneath the surface.'],
+ ['The Riverbank','Muddy boots and a net: time to explore the river.'],
+ ['Small Wonders','A magnifying glass turns a meadow into a jungle.'],
+ ['Open Savanna','The team crosses wide grasslands where the big animals roam.'],
+ ['High Pastures','Up where the air is thin, sure-footed animals graze.'],
+ ['After Dark','Torches off. The night shift is waking up.'],
+ ['The Canopy','Rain drums on the leaves high above the forest floor.'],
+ ['Guardians','The journal’s last pages honour the animals we must protect.'],
+ // The Atlas Society
+ ['Island Hopping','The first lost journal is stamped with island ports.'],
+ ['The Grand Tour','A rail pass and a map of famous capitals.'],
+ ['Postcards','Postcards from places everyone dreams of seeing.'],
+ ['Sand and River','A journey from the great desert to the great river.'],
+ ['City Lights','Night flights between glittering cities.'],
+ ['North to South','One long road from the Arctic to the southern tip.'],
+ ['Many Tongues','Every stop brings a new way of saying hello.'],
+ ['Base Camp','Boots laced, the society heads for the high trails.'],
+ ['Salt Air','A breezy week spent wandering the coast.'],
+ ['The Whole World','The last journal holds the biggest picture of all.'],
+ // The Curious Kitchen
+ ['The Orchard','Baskets in hand, the chef heads out at harvest time.'],
+ ['Sunshine Market','A market stall piled high with fruit from warmer places.'],
+ ['Kitchen Garden','Fresh from the soil, straight to the chopping board.'],
+ ['The Windowsill','Little pots of green that make everything taste better.'],
+ ['A Pinch of This','A pinch of this, a spoonful of that.'],
+ ['Trattoria','Checked tablecloths and a long Italian lunch.'],
+ ['Night Market','Sizzling stalls, paper plates and long queues.'],
+ ['Back to the Bakery','The chef returns to where it all began.'],
+ ['World Kitchen','Dishes from every corner, each with a story.'],
+ ['The Final Feast','Every recipe gathered. Time to cook for everyone.']
+];
+
+// Shown when a collection's tenth chapter is finished for the first time.
+export const EPILOGUES = {
+ 'flour-hearth':'The ribbon is cut, the shelves are full and the smell of fresh bread drifts down the high street again. The bakery is home once more.',
+ 'wildwood':'The field journal is full. Every page holds a creature spotted, sketched and remembered. The Wildwood is better known, and better loved, than ever.',
+ 'atlas':'Every journal is back on the Atlas Society’s shelves, each one stamped, creased and full of stories from the road.',
+ 'curious-kitchen':'The recipe book is finished and the table is set. Everyone you met along the way has a seat at the feast.'
+};
+
+// A plain-English meaning for every theme word. The first hint shows this, so it must never contain the word.
+export const WORD_CLUES = {
+ BREAD:'Baked from dough and sliced for sandwiches',LOAF:'A whole bread before it is sliced',ROLL:'A small round bread for one person',TOAST:'Bread browned under heat',CRUMB:'A tiny bit that falls off bread',
+ MUFFIN:'A small domed cake, often with blueberries',WAFFLE:'A crisp batter treat with a grid pattern',SCONE:'A small bake served with jam and cream',BAGEL:'A chewy bread ring with a hole in the middle',CEREAL:'Breakfast flakes eaten with milk',
+ CAKE:'A sweet bake for birthdays',SPONGE:'A light, airy kind of cake',ICING:'The sweet coating on top of a cake',CREAM:'Whipped dairy filling',CANDLE:'Blown out with a birthday wish',
+ COOKIE:'The American word for a sweet biscuit',BISCUIT:'A crisp bake for dunking in tea',WAFER:'A very thin, crisp, layered biscuit',CRACKER:'A plain, crisp biscuit eaten with cheese',MACAROON:'A chewy coconut or almond treat',
+ HONEY:'Golden and sticky, made by bees',SYRUP:'Thick sweet liquid poured on pancakes',FUDGE:'A soft, crumbly, sugary sweet',TOFFEE:'A hard, chewy, buttery sweet',CANDY:'Sweets, as Americans call them',
+ WHISK:'A wire tool for beating eggs',SPOON:'For stirring and measuring',TONGS:'For picking up hot food',TRAY:'A flat metal sheet that goes in the oven',MIXER:'An electric machine that beats batter',
+ PUMPKIN:'A big orange squash baked into autumn pies',CHERRY:'A small red fruit with a stone',LEMON:'A sour yellow fruit',TART:'An open pie with no lid',CRUST:'The crisp pastry edge of a pie',
+ COCOA:'The brown powder chocolate is made from',TRUFFLE:'A rich, round chocolate sweet',BROWNIE:'A fudgy chocolate square',MOUSSE:'A light, whipped dessert',CHIP:'Little pieces of chocolate in a cookie',
+ PITA:'A flat bread that opens into a pocket',NAAN:'Indian flatbread served with curry',BAGUETTE:'A long, thin French loaf',TORTILLA:'A thin, round flatbread used for tacos',PRETZEL:'Bread twisted into a knot',
+ RIBBON:'It is cut to declare a place open',CROWD:'A large group of people',GUEST:'Someone who has been invited',BANNER:'A long sign hung up high',SCISSORS:'Two blades for cutting',
+ FOX:'Red, sly and bushy-tailed',DEER:'A forest animal with antlers',BEAR:'A big furry animal that hibernates',WOLF:'A wild relative of the dog that howls',MOOSE:'A huge deer with broad, flat antlers',
+ ROBIN:'A small bird with a red breast',SPARROW:'A small brown everyday bird',DUCK:'It quacks on the pond',PIGEON:'A common grey city bird',SWAN:'A graceful white water bird',
+ WHALE:'The largest animal in the sea',SHARK:'A fish with a famous fin',SEAL:'It barks and lounges on rocks',CRAB:'It walks sideways and has claws',SQUID:'It has tentacles and squirts ink',
+ FROG:'A green hopper that croaks',TOAD:'A bumpy-skinned relative of the frog',SNAKE:'A reptile with no legs',TURTLE:'It carries its shell on its back',OTTER:'A playful swimmer that floats on its back',
+ ANT:'A tiny worker that lives in a colony',BEE:'It buzzes between flowers and makes honey',MOTH:'A night-flying relative of the butterfly',FLY:'It buzzes round your food',BEETLE:'An insect with a hard, shiny shell',
+ LION:'The big cat with a mane',ZEBRA:'Black and white stripes',RHINO:'It has a horn on its nose',GIRAFFE:'The tallest animal, with a long neck',BUFFALO:'A large, horned wild ox',
+ GOAT:'A climbing animal with a beard',SHEEP:'It gives us wool',YAK:'A shaggy ox of the Himalayas',PUMA:'A big wild cat, also called a cougar',LLAMA:'A woolly South American animal that spits',
+ OWL:'It hoots at night',BAT:'A flying mammal that hangs upside down',HEDGEHOG:'A small spiky animal that curls into a ball',BADGER:'A striped digger that lives in a sett',MOUSE:'A tiny squeaking rodent',
+ MONKEY:'It swings through the trees',SLOTH:'The slowest animal in the trees',TIGER:'A big cat with stripes',PARROT:'A colourful bird that can copy speech',TOUCAN:'A bird with a huge colourful beak',
+ PANDA:'A black and white bear that eats bamboo',GORILLA:'The biggest ape',ELEPHANT:'The animal with a trunk',LEOPARD:'A big cat covered in spots',KOALA:'An Australian animal that eats eucalyptus',
+ JAPAN:'An island nation, home of Tokyo',CUBA:'A Caribbean island whose capital is Havana',IRELAND:'The Emerald Isle',ICELAND:'A northern land of volcanoes and glaciers',JAMAICA:'A Caribbean island, home of reggae',
+ LONDON:'The capital of the United Kingdom',PARIS:'The city of the Eiffel Tower',ROME:'The Italian capital, home of the Colosseum',MADRID:'The capital of Spain',BERLIN:'The capital of Germany',
+ PYRAMID:'An ancient Egyptian tomb',TEMPLE:'A place of worship',CASTLE:'A fortress with towers and walls',TOWER:'A tall, narrow building',BRIDGE:'It carries a road across a river',
+ SAHARA:'The largest hot desert in the world',NILE:'The longest river in Africa',CAIRO:'The capital of Egypt',KENYA:'An East African country famous for wildlife',SAFARI:'A trip to see wild animals',
+ TOKYO:'The capital of Japan',BEIJING:'The capital of China',DELHI:'The Indian city that holds the capital',BANGKOK:'The capital of Thailand',DUBAI:'The city with the world’s tallest building',
+ CANADA:'The country with a maple leaf flag',BRAZIL:'The largest country in South America',MEXICO:'The country just south of the USA',CHILE:'A long, thin country down the Pacific coast',PERU:'Home of Machu Picchu',
+ ENGLISH:'Spoken in the UK and the USA',FRENCH:'Spoken in Paris',SPANISH:'Spoken in Madrid and Mexico City',ARABIC:'Written from right to left across the Middle East',GERMAN:'Spoken in Berlin',
+ ALPS:'The European mountains that include Mont Blanc',ANDES:'The great mountain range of South America',SUMMIT:'The very top of a mountain',VALLEY:'Low land between hills',TRAIL:'A path through the countryside',
+ BEACH:'A sandy place beside the sea',SHORE:'Where the land meets the water',SAND:'Tiny grains you find on a beach',CLIFF:'A steep face of rock',WAVE:'It rolls in from the sea',
+ EARTH:'Our planet',MOUNTAIN:'A very high hill',RIVER:'Flowing water on its way to the sea',ISLAND:'Land surrounded by water',COUNTRY:'A nation with its own flag',
+ APPLE:'A crunchy red or green fruit',PEAR:'A fruit shaped like a bell',PLUM:'A purple fruit with a stone',PEACH:'A fuzzy-skinned fruit with a stone',GRAPE:'A small fruit that grows in bunches',
+ MANGO:'A sweet orange tropical fruit',BANANA:'A long yellow fruit you peel',PAPAYA:'An orange tropical fruit full of black seeds',LIME:'A small green citrus fruit',MELON:'A large, juicy fruit with lots of seeds',
+ CARROT:'An orange root vegetable',ONION:'It makes you cry when you chop it',PEA:'A small green ball from a pod',CORN:'Yellow kernels on a cob',POTATO:'Mashed, roasted or fried',
+ BASIL:'The herb in pesto',MINT:'A cool, fresh herb used in tea',PARSLEY:'A curly green garnish',SAGE:'A soft grey-green herb used in stuffing',ROSEMARY:'A needle-like herb that goes well with lamb',
+ SALT:'White seasoning that comes from the sea',PEPPER:'Black seasoning from a grinder',GARLIC:'A strong-smelling bulb split into cloves',GINGER:'A hot, spicy root',MUSTARD:'A yellow sauce for hot dogs',
+ PIZZA:'Flat dough with toppings, baked hot',PASTA:'Spaghetti, penne or fusilli',RAVIOLI:'Little stuffed pasta squares',RISOTTO:'A creamy Italian rice dish',PESTO:'A green basil sauce',
+ TACO:'A folded tortilla with a filling',KEBAB:'Meat cooked on a skewer',NACHOS:'Tortilla chips covered in cheese',FRIES:'Thin strips of fried potato',BURGER:'A patty in a bun',
+ FLOUR:'Powder made from ground wheat',SUGAR:'Sweet white crystals',YEAST:'It makes bread rise',BUTTER:'A yellow spread made from cream',DOUGH:'Flour and water before it is baked',
+ CURRY:'A spicy sauce dish from India',SUSHI:'Japanese rice rolled with fish',DUMPLING:'A little parcel of dough with a filling',NOODLE:'A long thin strip you slurp from soup',SOUP:'A hot liquid meal served in a bowl',
+ RECIPE:'Instructions for making a dish',DINNER:'The evening meal',LUNCH:'The midday meal',DESSERT:'The sweet course at the end of a meal',KITCHEN:'The room where food is cooked'
+};

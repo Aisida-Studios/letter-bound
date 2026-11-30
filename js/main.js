@@ -1,9 +1,13 @@
-import {Game} from './game.js?v=20261129-2016-words';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261129-2016-words';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261129-2016-words';
-import {$,$$,toast,modal} from './ui.js?v=20261129-2016-words';
+import {Game} from './game.js?v=20261130-1917-polish';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261130-1917-polish';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261130-1917-polish';
+import {$,$$,toast,modal} from './ui.js?v=20261130-1917-polish';
+import {sound} from './audio.js?v=20261130-1917-polish';
+import {collectionArt} from './fx.js?v=20261130-1917-polish';
+import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261130-1917-polish';
 
 let progress=loadProgress(),game=null;
+sound.bind(()=>progress.settings);
 saveProgress(progress); // Persist schema migration immediately, including the old campaign archive.
 const groups=getGroups();
 const totalLevels=groups.reduce((n,g)=>n+g.levelCount,0);
@@ -38,24 +42,26 @@ function home(){
   <p>Explore four story collections, each with ten chapters. Choose any chapter in your current collection, replay it and improve your personal best.</p>
   <div class="hero-actions">
    <button class="btn primary" data-action="continue">${progress.inProgress?'Resume chapter '+String(progress.inProgress.level).padStart(2,'0'):allDone?'Explore the library':'Continue campaign'} →</button>
-   <button class="btn" data-action="daily">Today's daily challenge</button>
+   <button class="btn" data-action="daily">Today’s daily challenge${(progress.dailyStats?.streak||0)>1&&[localDateKey(new Date()),localDateKey(new Date(Date.now()-864e5))].includes(progress.dailyStats.lastDay)?`<span class="streak-pill">${progress.dailyStats.streak}-day streak</span>`:''}</button>
   </div>
  </section>
  <section class="progress-card">
   <div class="progress-head"><span>Campaign progress</span><span>${done} / ${totalLevels} CHAPTERS</span></div>
-  <div class="account-strip"><span>ACCOUNT SCORE<strong>${(progress.account?.score||0).toLocaleString()}</strong></span><span>COLLECTION<strong>${activeGroup.title}</strong></span></div>
+  <div class="account-strip"><span>ACCOUNT SCORE<strong>${(progress.account?.score||0).toLocaleString()}</strong></span><span>STARS<strong>★ ${totalStars(progress)} / ${totalLevels*3}</strong></span><span>COLLECTION<strong>${activeGroup.title}</strong></span></div>
   <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
   <div class="progress-foot"><span>${allDone?'All story collections completed':activeGroup.title+' · '+groupLevels(activeGroup).filter(n=>progress.completed[n]).length+'/10 chapters'}</span><span>${pct}% complete</span></div>
+  ${(()=>{const rank=rankFor(progress.account?.score||0);return `<div class="rank-strip"><span class="rank-badge">${rank.index+1}</span><div><strong>${rank.name}</strong><small>${rank.nextName?rank.toNext.toLocaleString()+' points to '+rank.nextName:'Top rank reached'}</small><div class="progress-track rank-track"><div class="progress-fill" style="width:${Math.round(rank.progress*100)}%"></div></div></div></div>`;})()}
  </section>
+ ${allDone?'':(()=>{const level=progress.inProgress&&canAccessLevel(progress.inProgress.level)?progress.inProgress.level:nextLevel;const data=getLevelData(level);return `<button class="next-card mood-${data.groupMood}" data-action="continue">${collectionArt(data.groupId,'next-art')}<span class="eyebrow">${progress.inProgress?.level===level?'IN PROGRESS':'UP NEXT'} · CHAPTER ${String(level).padStart(2,'0')}</span><strong>${data.title}</strong><small>${data.beat}</small><span class="next-theme">Theme · ${data.theme}</span></button>`;})()}
  <section class="menu-grid">
-  <button class="menu-tile" data-action="levels"><div class="tile-icon">▦</div><div class="tile-title">Story collections</div><div class="tile-desc">Explore chapters and difficulty stars</div></button>
+  <button class="menu-tile" data-action="levels"><div class="tile-icon">▦</div><div class="tile-title">Story collections</div><div class="tile-desc">Chapters, stories and stars</div></button>
   <button class="menu-tile" data-action="stats"><div class="tile-icon">↗</div><div class="tile-title">Account & history</div><div class="tile-desc">Scores, personal bests and replays</div></button>
   <button class="menu-tile" data-action="archive"><div class="tile-icon">▤</div><div class="tile-title">Daily archive</div><div class="tile-desc">Look back at completed daily challenges</div></button>
   <button class="menu-tile" data-action="achievements"><div class="tile-icon">✦</div><div class="tile-title">Achievements</div><div class="tile-desc">Milestones and personal bests</div></button>
   <button class="menu-tile" data-action="custom"><div class="tile-icon">✎</div><div class="tile-title">Puzzle maker</div><div class="tile-desc">Build and share your own word searches</div></button>
   <button class="menu-tile" data-action="challenges"><div class="tile-icon">◷</div><div class="tile-title">Quick challenges</div><div class="tile-desc">Beat a target time in a word-search sprint</div></button>
   <button class="menu-tile" data-action="how"><div class="tile-icon">⌘</div><div class="tile-title">How to play</div><div class="tile-desc">Campaign, scoring and daily rules</div></button>
-  <button class="menu-tile" data-action="settings"><div class="tile-icon">⚙</div><div class="tile-title">Settings</div><div class="tile-desc">Sound and appearance</div></button>
+  <button class="menu-tile" data-action="settings"><div class="tile-icon">⚙</div><div class="tile-title">Settings</div><div class="tile-desc">Sound, volume and appearance</div></button>
   <button class="menu-tile" data-action="reset"><div class="tile-icon">↺</div><div class="tile-title">Reset progress</div><div class="tile-desc">Start the campaign again</div></button>
  </section>`;
  bindHome();
@@ -96,13 +102,24 @@ function start(level,options={}){
   progress,
   onHome:home,
   onComplete:(n,result)=>{
+   const rankBefore=rankFor(progress.account?.score||0);
+   const badgesBefore=new Set(badges(progress,groups).filter(b=>b.unlocked).map(b=>b.id));
+   const campaignRun=!result.dailyChallenge&&!result.customChallenge&&!result.challengeMode;
+   const group=campaignRun?groups[getLevelData(n).groupIndex]:null;
+   const groupWasDone=group?groupComplete(group):true;
    const oldBest=progress.completed[n]?.best||0;
    const dailyAlreadyRecorded=!!(result.dailyChallenge&&progress.daily?.completed?.[result.dailyChallenge]);
    result.earned=result.dailyChallenge?(dailyAlreadyRecorded?0:result.score):Math.max(0,result.score-oldBest);
    if(!result.dailyChallenge&&!result.customChallenge&&!result.challengeMode&&progress.inProgress?.level===n)progress.inProgress=null;
    progress=completeLevel(progress,n,result);
+   result.rewards={
+    rankBefore,
+    rankAfter:rankFor(progress.account?.score||0),
+    newBadges:badges(progress,groups).filter(b=>b.unlocked&&!badgesBefore.has(b.id)),
+    collection:group&&!groupWasDone&&groupComplete(group)?{title:group.title,epilogue:group.epilogue}:null
+   };
   },
-  onSave:state=>{progress.inProgress=state;saveProgress(progress);},
+  onSave:state=>{if(state!==undefined)progress.inProgress=state;saveProgress(progress);},
   onNext:nextChapter,
   onChapters:groupLevelsPage,
   difficulty:'auto'
@@ -120,9 +137,9 @@ function levels(){
   const locked=!canAccessGroup(index);
   return `<button class="story-card mood-${group.mood} ${locked?'locked':''}" data-group="${index}" ${locked?'disabled':''}>
    <span class="story-index">COLLECTION 0${index+1} · 10 CHAPTERS</span>
-   <span class="story-symbol">${['♨','♧','⌖','✿'][index]}</span>
+   ${collectionArt(group.id,'story-art')}
    <strong>${group.title}</strong><small>${group.subtitle}</small>
-   <span class="story-progress">${locked?'LOCKED · FINISH THE PREVIOUS STORY':done+'/10 CHAPTERS COMPLETE'}</span>
+   <span class="story-progress">${locked?'LOCKED · FINISH THE PREVIOUS STORY':done+'/10 CHAPTERS · ★ '+groupStars(progress,group)+'/30'}</span>
   </button>`;
  }).join('')}
  </div>`;
@@ -137,20 +154,22 @@ function groupLevelsPage(index){
  $('#app').innerHTML=`
  <section class="group-hero mood-${group.mood}">
   <button class="back-btn" data-action="levels">← All collections</button>
+  ${collectionArt(group.id,'hero-art')}
   <div class="eyebrow">COLLECTION ${String(index+1).padStart(2,'0')} · THE STORY</div>
   <h1>${group.title}</h1><p>${group.subtitle}</p>
   <div class="group-story">${group.story}</div>
-  <div class="group-progress"><span>${done} / 10 CHAPTERS COMPLETE</span><span>${Math.round(done/10*100)}%</span></div>
+  <div class="group-progress"><span>${done} / 10 CHAPTERS COMPLETE · ★ ${groupStars(progress,group)} / 30</span><span>${Math.round(done/10*100)}%</span></div>
   <div class="progress-track"><div class="progress-fill" style="width:${done*10}%"></div></div>
  </section>
  <div class="chapter-heading"><div><div class="eyebrow">THE CHAPTERS</div><h2>Choose your next puzzle</h2></div><span>Replay any completed chapter to beat your score.</span></div>
  <div class="chapter-grid">
  ${groupLevels(group).map((level,i)=>{
   const data=getLevelData(level),result=progress.completed[level],stars=data.stars;
-  return `<button class="chapter-card ${result?'completed':''}" data-level="${level}">
-   <span class="chapter-top"><span>CHAPTER ${String(i+1).padStart(2,'0')}</span><span class="chapter-stars">${'★'.repeat(stars)}<span>${'☆'.repeat(3-stars)}</span></span></span>
-   <strong>${data.theme}</strong>
-   <small>${data.difficulty} · ${data.stars+5}×${data.stars+5} grid</small>
+  const earned=result?.bestStars||0;
+  return `<button class="chapter-card ${result?'completed':''}" data-level="${level}" style="--i:${i}">
+   <span class="chapter-top"><span>CHAPTER ${String(i+1).padStart(2,'0')}</span><span class="chapter-earned" aria-label="${earned} of 3 stars earned">${'★'.repeat(earned)}<span>${'★'.repeat(3-earned)}</span></span></span>
+   <strong>${data.title}</strong>
+   <small>${data.theme} · <span class="difficulty-dots" aria-label="${data.difficulty}">${'●'.repeat(stars)}${'○'.repeat(3-stars)}</span> ${data.difficulty}</small>
    <span class="chapter-best">${progress.inProgress?.level===level?'IN PROGRESS · TAP TO RESUME':result?'PERSONAL BEST · '+result.best.toLocaleString()+' PTS':'NOT COMPLETED'}</span>
   </button>`;
  }).join('')}
@@ -280,51 +299,44 @@ function customBuilder(){
  });
 }
 function achievements(){
- const history=progress.history||[];
- const campaign=history.filter(item=>item.type==='campaign');
- const daily=history.filter(item=>item.type==='daily');
- const badges=[
-  ['First words','Complete your first campaign chapter.',campaign.length>=1,'✦'],
-  ['Getting started','Complete five campaign chapters.',completedCount()>=5,'▦'],
-  ['Halfway there','Complete twenty campaign chapters.',completedCount()>=20,'◆'],
-  ['Story keeper','Complete all forty campaign chapters.',completedCount()>=totalLevels,'★'],
-  ['Daily visitor','Complete a daily challenge.',daily.length>=1,'☀'],
-  ['Time trial finisher','Complete a quick challenge.',history.some(item=>item.type==='challenge'),'◷'],
-  ['Three-day rhythm','Reach a three-day daily streak.',(progress.dailyStats?.bestStreak||0)>=3,'↗'],
-  ['Week in words','Reach a seven-day daily streak.',(progress.dailyStats?.bestStreak||0)>=7,'♧'],
-  ['No clues needed','Complete a campaign chapter without using a hint.',campaign.some(item=>item.hints===0),'◎'],
-  ['Perfect focus','Complete a campaign chapter without a wrong selection.',campaign.some(item=>item.mistakes===0&&item.accuracy===100),'✓'],
-  ['Quick thinker','Complete a campaign chapter in under two minutes.',campaign.some(item=>item.seconds>0&&item.seconds<=120),'⌁']
- ];
- const earned=badges.filter(item=>item[2]).length;
+ const list=badges(progress,groups);
+ const earned=list.filter(item=>item.unlocked).length;
  $('#top-level').textContent='ACHIEVEMENTS';
  $('#app').innerHTML=`
   <div class="page-head"><div><div class="eyebrow">YOUR MILESTONES</div><h1>Achievements</h1><p>Personal goals earned through campaign chapters and daily puzzles.</p></div><button class="btn small" data-action="home">← Home</button></div>
-  <section class="progress-card achievement-summary"><div class="progress-head"><span>Achievements unlocked</span><span>${earned} / ${badges.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${earned/badges.length*100}%"></div></div></section>
-  <div class="achievement-grid">${badges.map(([name,description,unlocked,symbol])=>`
+  <section class="progress-card achievement-summary"><div class="progress-head"><span>Achievements unlocked</span><span>${earned} / ${list.length}</span></div><div class="progress-track"><div class="progress-fill" style="width:${earned/list.length*100}%"></div></div></section>
+  <div class="achievement-grid">${list.map(({name,description,unlocked,symbol})=>`
    <article class="achievement-card ${unlocked?'unlocked':'locked'}"><span class="achievement-symbol">${symbol}</span><div><strong>${name}</strong><p>${description}</p></div><span class="achievement-status">${unlocked?'UNLOCKED':'LOCKED'}</span></article>
   `).join('')}</div>`;
  $('[data-action="home"]').addEventListener('click',home);
 }
 function how(){
  modal('How Letterbound works',`
- <p><strong>Campaign stories</strong><br>Each story collection has ten chapters. You can play the chapters in any order inside your current collection. Complete all ten to unlock the next story.</p>
- <p><strong>Difficulty stars</strong><br>One star is easier, two stars are medium and three stars are hard. Higher-star chapters use larger grids and award a higher score multiplier.</p>
- <p><strong>Replay and scoring</strong><br>Replay completed chapters whenever you like. Your account score only increases when you improve a chapter’s personal-best score, so faster solves and fewer hints are worthwhile.</p>
- <p><strong>Selection controls</strong><br>Switch between click mode, where you tap letters one at a time, and drag mode, where you trace a word across the grid. Your choice is saved.</p><p><strong>Daily challenges</strong><br>Daily puzzles are separate from the campaign: seven words in a mixed word-search grid, no bridge keys and no campaign unlocks. Completed daily challenges are saved in the Daily archive. Global rankings are not available yet because scores are currently stored locally.</p><p><strong>Quick challenges and Puzzle maker</strong><br>Quick challenges are timed word searches with target times. Puzzle maker lets you create a word search from your own words and share it with a short code. These results are saved locally and do not affect campaign points.</p>
+ <p><strong>Two stages</strong><br>Each chapter has a theme. First trace its five words through touching letters in the small grid. Then find the same words in the word search, and use the clue to find one more hidden word.</p>
+ <p><strong>Hints</strong><br>Tap a word’s boxes to choose it, then press Hint. The first hint gives the word’s meaning; later ones reveal letters and mark tiles. Each hint shows its cost before you use it.</p>
+ <p><strong>Stars</strong><br>Every chapter you finish earns one to three stars. Two stars need light hints and good accuracy. Three stars need no hints, 90% accuracy and a finish inside the target time.</p>
+ <p><strong>Streaks</strong><br>Find words within ${20} seconds of each other to build a streak and earn bonus points. A wrong guess or a hint ends the streak.</p>
+ <p><strong>Ranks and achievements</strong><br>Your account score grows when you beat a chapter’s personal best or clear a daily, and lifts your rank from Newcomer to Loremaster. Achievements mark milestones along the way.</p>
+ <p><strong>Daily, quick challenges and Puzzle maker</strong><br>The daily is seven words in one grid, the same for everyone that day. Quick challenges are timed word searches. Puzzle maker builds a word search from your own words and shares it as a code. Only campaign bests and dailies add to your account score.</p>
  `,[{label:'Got it',primary:true}]);
 }
 function settings(){
  const panel=modal('Settings',`
  <div class="settings-row"><span>Dark appearance${progress.settings.dark==null?' <small>(following your device)</small>':''}</span><button class="switch ${isDark()?'on':''}" id="set-dark" role="switch" aria-checked="${isDark()}" aria-label="Dark appearance"></button></div>
  <div class="settings-row"><span>Sound effects</span><button class="switch ${progress.settings.sound?'on':''}" id="set-sound" role="switch" aria-checked="${!!progress.settings.sound}" aria-label="Sound effects"></button></div>
+ <div class="settings-row"><label for="set-volume">Volume</label><input type="range" id="set-volume" class="volume" min="0" max="100" step="5" value="${Math.round((progress.settings.volume??.7)*100)}" ${progress.settings.sound?'':'disabled'} aria-label="Volume"></div>
+ <div class="settings-row"><span>Vibration <small>(phones)</small></span><button class="switch ${progress.settings.vibration!==false?'on':''}" id="set-vibration" role="switch" aria-checked="${progress.settings.vibration!==false}" aria-label="Vibration"></button></div>
  <div class="settings-row"><span>Reduced motion</span><button class="switch ${progress.settings.reducedMotion?'on':''}" id="set-motion" role="switch" aria-checked="${!!progress.settings.reducedMotion}" aria-label="Reduced motion"></button></div>
  <div class="settings-row"><span>Larger text</span><button class="switch ${progress.settings.largeText?'on':''}" id="set-text" role="switch" aria-checked="${!!progress.settings.largeText}" aria-label="Larger text"></button></div>
  <div class="settings-row"><span>High contrast</span><button class="switch ${progress.settings.highContrast?'on':''}" id="set-contrast" role="switch" aria-checked="${!!progress.settings.highContrast}" aria-label="High contrast"></button></div>
  <div class="settings-row"><span>Default letter selection</span><button class="btn small" id="set-selection">${progress.settings.selectionMode==='click'?'Tap letters':'Drag letters'}</button></div>
  <p>Settings and progress are saved in this browser.</p>`,[{label:'Done',primary:true}]);
  $('#set-dark').addEventListener('click',()=>{progress.settings.dark=!isDark();saveProgress(progress);setTheme();panel.close();settings();});
- $('#set-sound').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);panel.close();settings();});
+ $('#set-sound').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);setTheme();panel.close();settings();if(progress.settings.sound)sound.found();});
+ const volume=$('#set-volume');
+ volume.addEventListener('input',()=>{progress.settings.volume=Number(volume.value)/100;});
+ volume.addEventListener('change',()=>{progress.settings.volume=Number(volume.value)/100;saveProgress(progress);sound.found();});
+ $('#set-vibration').addEventListener('click',()=>{progress.settings.vibration=progress.settings.vibration===false;saveProgress(progress);panel.close();settings();});
  const bindSetting=(id,key)=>$('#'+id).addEventListener('click',()=>{progress.settings[key]=!progress.settings[key];saveProgress(progress);setTheme();panel.close();settings();});
  bindSetting('set-motion','reducedMotion');
  bindSetting('set-text','largeText');
@@ -363,6 +375,6 @@ function resetConfirm(){
  ]);
 }
 $('#theme-toggle').addEventListener('click',()=>{progress.settings.dark=!isDark();saveProgress(progress);setTheme();});
-$('#sound-toggle').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);setTheme();toast(progress.settings.sound?'Sound on':'Sound off');});
+$('#sound-toggle').addEventListener('click',()=>{progress.settings.sound=!progress.settings.sound;saveProgress(progress);setTheme();toast(progress.settings.sound?'Sound on':'Sound off');if(progress.settings.sound)sound.tap();});
 $$('[data-action="home"]').forEach(button=>button.addEventListener('click',home));
 setTheme();home();

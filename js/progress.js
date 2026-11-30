@@ -7,7 +7,7 @@ const defaults=()=>({
  history:[],
  account:{score:0,currentLevel:1},
  stats:{played:0,won:0,best:0,streak:0,lastDay:''},
- settings:{dark:null,sound:true,difficulty:'auto',selectionMode:'drag',reducedMotion:false,largeText:false,highContrast:false},
+ settings:{dark:null,sound:true,volume:.7,vibration:true,difficulty:'auto',selectionMode:'drag',reducedMotion:false,largeText:false,highContrast:false},
  inProgress:null,
  dailyStats:{streak:0,bestStreak:0,lastDay:''},
  custom:{completed:{}},
@@ -31,7 +31,8 @@ export function loadProgress(){
    ...base,...saved,
    schemaVersion:2,
    unlocked:wasLegacy?1:(saved.unlocked||1),
-   completed:wasLegacy?{}:oldCompleted,
+   // Chapters finished before stars existed count as one star.
+   completed:wasLegacy?{}:Object.fromEntries(Object.entries(oldCompleted).map(([n,item])=>[n,{...item,bestStars:Math.max(1,item.bestStars||0)}])),
    legacyCompleted:{...(saved.legacyCompleted||{}),...(wasLegacy?oldCompleted:{})},
    account:{
     ...base.account,...saved.account,
@@ -61,8 +62,11 @@ export function completeLevel(progress,level,result){
   const oldBest=old?.best||0;
   const newBest=Math.max(oldBest,result.score);
   earned=Math.max(0,newBest-oldBest);
+  const {rewards,...stored}=result;
   progress.completed[level]={
-   ...old,...result,best:newBest,
+   ...old,...stored,best:newBest,
+   bestStars:Math.max(old?.bestStars||0,result.earnedStars||0),
+   bestStreak:Math.max(old?.bestStreak||0,result.bestStreak||0),
    completedAt:now.toISOString(),
    attempts:(old?.attempts||0)+1
   };
@@ -110,6 +114,8 @@ export function completeLevel(progress,level,result){
   hints:result.hints,
   mistakes:result.mistakes||0,
   accuracy:result.accuracy||0,
+  earnedStars:result.earnedStars||0,
+  bestStreak:result.bestStreak||0,
   completedAt:now.toISOString(),
   type:isDaily?'daily':result.challengeMode?'challenge':isCustom?'custom':'campaign',
   challenge:result.dailyChallenge||null,
