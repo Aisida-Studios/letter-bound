@@ -48,17 +48,17 @@ export function showCoach(game){
  });
  card.querySelector('[data-coach="skip"]').addEventListener('click',()=>finish(true));
  place(card,target);
- card.querySelector('[data-coach="next"]').focus({preventScroll:true});
+ // (no auto-focus: it interrupts a drag in progress)
 }
 
 function place(card,target){
- const narrow=window.innerWidth<650;
- if(narrow){card.classList.add('docked');return;}
+ // Never scroll the page: that would fight the player. If the target is not fully on screen, dock the card.
  const box=target.getBoundingClientRect();
- if(box.bottom>window.innerHeight-20||box.top<0)target.scrollIntoView({block:'center',behavior:'auto'});
- const r=target.getBoundingClientRect(),w=card.offsetWidth,h=card.offsetHeight;
- let left=r.right+16,top=r.top;
- if(left+w>window.innerWidth-12){left=Math.max(12,Math.min(window.innerWidth-w-12,r.left+r.width/2-w/2));top=r.bottom+14;}
- if(top+h>window.innerHeight-12)top=Math.max(12,r.top-h-14);
+ const visible=box.top>=0&&box.bottom<=window.innerHeight;
+ if(window.innerWidth<650||!visible){card.classList.add('docked');return;}
+ const w=card.offsetWidth,h=card.offsetHeight;
+ let left=box.right+16,top=box.top;
+ if(left+w>window.innerWidth-12){left=Math.max(12,Math.min(window.innerWidth-w-12,box.left+box.width/2-w/2));top=box.bottom+14;}
+ if(top+h>window.innerHeight-12)top=Math.max(12,box.top-h-14);
  card.style.left=left+'px';card.style.top=Math.max(12,top)+'px';
 }

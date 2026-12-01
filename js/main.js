@@ -1,10 +1,10 @@
-import {Game} from './game.js?v=20261201-2127-tour';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261201-2127-tour';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261201-2127-tour';
-import {$,$$,toast,modal} from './ui.js?v=20261201-2127-tour';
-import {sound} from './audio.js?v=20261201-2127-tour';
-import {collectionArt} from './fx.js?v=20261201-2127-tour';
-import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261201-2127-tour';
+import {Game} from './game.js?v=20261201-2132-tour';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261201-2132-tour';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261201-2132-tour';
+import {$,$$,toast,modal} from './ui.js?v=20261201-2132-tour';
+import {sound} from './audio.js?v=20261201-2132-tour';
+import {collectionArt} from './fx.js?v=20261201-2132-tour';
+import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261201-2132-tour';
 
 let progress=loadProgress(),game=null;
 sound.bind(()=>progress.settings);

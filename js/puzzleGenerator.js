@@ -1,4 +1,4 @@
-import {CHAPTERS,WORD_CLUES,EPILOGUES} from './chapterText.js?v=20261201-2127-tour';
+import {CHAPTERS,WORD_CLUES,EPILOGUES} from './chapterText.js?v=20261201-2132-tour';
 // Letterbound campaign: four story collections, ten approachable chapters per collection.
 const GROUPS = [
  {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover familiar recipes, fill the counters and welcome the neighbourhood back.',mood:'bakery',levels:[
