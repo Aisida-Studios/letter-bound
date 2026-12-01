@@ -1,10 +1,10 @@
-import {Game} from './game.js?v=20261201-0637-buttons';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261201-0637-buttons';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261201-0637-buttons';
-import {$,$$,toast,modal} from './ui.js?v=20261201-0637-buttons';
-import {sound} from './audio.js?v=20261201-0637-buttons';
-import {collectionArt} from './fx.js?v=20261201-0637-buttons';
-import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261201-0637-buttons';
+import {Game} from './game.js?v=20261201-2127-tour';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261201-2127-tour';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261201-2127-tour';
+import {$,$$,toast,modal} from './ui.js?v=20261201-2127-tour';
+import {sound} from './audio.js?v=20261201-2127-tour';
+import {collectionArt} from './fx.js?v=20261201-2127-tour';
+import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261201-2127-tour';
 
 let progress=loadProgress(),game=null;
 sound.bind(()=>progress.settings);
@@ -101,6 +101,7 @@ function start(level,options={}){
  game=new Game({
   progress,
   onHome:home,
+  onTour:tour=>{progress.settings.tour=tour;saveProgress(progress);},
   onComplete:(n,result)=>{
    const rankBefore=rankFor(progress.account?.score||0);
    const badgesBefore=new Set(badges(progress,groups).filter(b=>b.unlocked).map(b=>b.id));
@@ -325,7 +326,7 @@ function how(){
  <p><strong>Streaks</strong><br>Find words within ${20} seconds of each other to build a streak and earn bonus points. A wrong guess or a hint ends the streak.</p>
  <p><strong>Ranks and achievements</strong><br>Your account score grows when you beat a chapter’s personal best or clear a daily, and lifts your rank from Newcomer to Loremaster. Achievements mark milestones along the way.</p>
  <p><strong>Daily, quick challenges and Puzzle maker</strong><br>The daily is seven words in one grid, the same for everyone that day. Quick challenges are timed word searches. Puzzle maker builds a word search from your own words and shares it as a code. Only campaign bests and dailies add to your account score.</p>
- `,[{label:'Got it',primary:true}]);
+ `,[{label:'Replay the tour',onClick:()=>{progress.settings.tour={replay:true,done:{}};saveProgress(progress);toast('The tour will show when you open your next chapter');}},{label:'Got it',primary:true}]);
 }
 function settings(){
  const panel=modal('Settings',`

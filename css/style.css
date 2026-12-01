@@ -732,3 +732,13 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .btn[aria-disabled="true"],.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
 .btn[aria-disabled="true"]:hover,.btn:disabled:hover{transform:none;box-shadow:none}
 .story-card[aria-disabled="true"]{cursor:not-allowed}
+
+/* First-time tour: a small card beside the real control, which stays usable. */
+.coach{position:fixed;z-index:35;width:290px;padding:15px 16px 13px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 14px 40px #1c28142e;animation:lb-card-in .3s ease-out both}
+.coach-step{font:600 9px 'DM Mono',ui-monospace,monospace;letter-spacing:1.2px;color:var(--gold)}
+.coach strong{display:block;margin:5px 0 4px;font-size:15px;letter-spacing:-.3px}
+.coach p{margin:0 0 12px;color:var(--muted);font-size:12.5px;line-height:1.55}
+.coach-actions{display:flex;align-items:center;gap:8px}
+.coach.docked{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:auto}
+.coach-target{outline:2px solid var(--gold);outline-offset:5px;border-radius:12px}
+@media (prefers-reduced-motion: reduce){.coach{animation:none}}

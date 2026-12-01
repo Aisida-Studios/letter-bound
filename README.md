@@ -40,6 +40,7 @@ Open http://localhost:8000.
 - `js/chapterText.js` — chapter names, story lines, word meanings and epilogues
 - `js/rewards.js` — stars, streak rules, ranks and achievements
 - `js/fx.js` — trace lines, highlighter strokes, confetti and collection line art
+- `js/coach.js` — first-time walkthrough cards
 - `js/audio.js` — synthesised sound effects and vibration
 
 ## Validation
