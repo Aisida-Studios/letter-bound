@@ -1,10 +1,10 @@
 
-import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261130-1917-polish';
-import {pathBetween} from './wordSearch.js?v=20261130-1917-polish';
-import {$,$$,toast,modal,formatTime} from './ui.js?v=20261130-1917-polish';
-import {sound} from './audio.js?v=20261130-1917-polish';
-import {drawTraces,drawLive,wordInk,confetti,countUp,floatLabel,reducedMotion} from './fx.js?v=20261130-1917-polish';
-import {earnedStars,starRule,STREAK_WINDOW,STREAK_POINTS} from './rewards.js?v=20261130-1917-polish';
+import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261201-0637-buttons';
+import {pathBetween} from './wordSearch.js?v=20261201-0637-buttons';
+import {$,$$,toast,modal,formatTime} from './ui.js?v=20261201-0637-buttons';
+import {sound} from './audio.js?v=20261201-0637-buttons';
+import {drawTraces,drawLive,wordInk,confetti,countUp,floatLabel,reducedMotion} from './fx.js?v=20261201-0637-buttons';
+import {earnedStars,starRule,STREAK_WINDOW,STREAK_POINTS} from './rewards.js?v=20261201-0637-buttons';
 
 // Hint ladders: each press reveals a little more, and costs a little more.
 const HINT_COSTS={theme:[25,50,75,100],search:[50,100],key:[25,50,100],daily:[50,100]};
@@ -191,7 +191,7 @@ export class Game {
  }
  hintButton(){
   const plan=this.hintPlan();
-  return `<button class="btn small hint-btn" data-action="hint" ${plan.index==null?'disabled':''}>Hint <span class="hint-count">${plan.index==null?'none left':'−'+plan.cost+' pts'}</span></button>`;
+  return `<button class="btn small hint-btn" data-action="hint" ${plan.index==null?'aria-disabled="true"':''}>Hint <span class="hint-count">${plan.index==null?'none left':'−'+plan.cost+' pts'}</span></button>`;
  }
  hintStep(phaseKey,index){return this.hintSteps[phaseKey]?.[index]||0;}
  direction(placement){
@@ -258,7 +258,7 @@ export class Game {
      <button class="btn small" data-action="pause">Pause</button>
     </div>
     <div class="action-right">
-     <button class="btn primary" data-action="next" ${this.foundTheme.size!==this.data.words.length?'disabled':''}>Find them in the word search →</button>
+     <button class="btn primary" data-action="next" ${this.foundTheme.size!==this.data.words.length?'aria-disabled="true"':''}>Find them in the word search →</button>
     </div>
    </div>
   </section>
@@ -807,6 +807,10 @@ export class Game {
    return;
   }
 
+  if(action==='next'&&this.foundTheme.size!==this.data.words.length){
+   toast(`Find all ${this.data.words.length} theme words first (${this.foundTheme.size}/${this.data.words.length} found)`);
+   return;
+  }
   if(action==='next'&&this.foundTheme.size===this.data.words.length){
    clearTimeout(this.transitionTimer);
    $('.stage-complete')?.remove();

@@ -1,10 +1,10 @@
-import {Game} from './game.js?v=20261130-1917-polish';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261130-1917-polish';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261130-1917-polish';
-import {$,$$,toast,modal} from './ui.js?v=20261130-1917-polish';
-import {sound} from './audio.js?v=20261130-1917-polish';
-import {collectionArt} from './fx.js?v=20261130-1917-polish';
-import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261130-1917-polish';
+import {Game} from './game.js?v=20261201-0637-buttons';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261201-0637-buttons';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261201-0637-buttons';
+import {$,$$,toast,modal} from './ui.js?v=20261201-0637-buttons';
+import {sound} from './audio.js?v=20261201-0637-buttons';
+import {collectionArt} from './fx.js?v=20261201-0637-buttons';
+import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261201-0637-buttons';
 
 let progress=loadProgress(),game=null;
 sound.bind(()=>progress.settings);
@@ -135,7 +135,7 @@ function levels(){
  ${groups.map((group,index)=>{
   const done=groupLevels(group).filter(n=>progress.completed[n]).length;
   const locked=!canAccessGroup(index);
-  return `<button class="story-card mood-${group.mood} ${locked?'locked':''}" data-group="${index}" ${locked?'disabled':''}>
+  return `<button class="story-card mood-${group.mood} ${locked?'locked':''}" data-group="${index}" ${locked?'aria-disabled="true"':''}>
    <span class="story-index">COLLECTION 0${index+1} · 10 CHAPTERS</span>
    ${collectionArt(group.id,'story-art')}
    <strong>${group.title}</strong><small>${group.subtitle}</small>
@@ -143,8 +143,12 @@ function levels(){
   </button>`;
  }).join('')}
  </div>`;
- $('[data-action="home"]').addEventListener('click',home);
- $$('[data-group]').forEach(button=>button.addEventListener('click',()=>groupLevelsPage(Number(button.dataset.group))));
+ $('#app [data-action="home"]')?.addEventListener('click',home);
+ $$('[data-group]').forEach(button=>button.addEventListener('click',()=>{
+  const index=Number(button.dataset.group);
+  if(!canAccessGroup(index)){toast(`Finish ${groups[index-1]?.title||'the previous collection'} to unlock this story`);return;}
+  groupLevelsPage(index);
+ }));
 }
 function groupLevelsPage(index){
  const group=groups[index];
@@ -200,7 +204,7 @@ function stats(){
   return `<div class="history-row"><span><strong>${label}</strong><small>${new Date(item.completedAt).toLocaleDateString()} · run score ${item.score.toLocaleString()} · ${Math.floor(item.seconds/60)}m ${item.seconds%60}s · ${item.hints} hints · ${item.accuracy?item.accuracy+'% accuracy':'accuracy n/a'}</small></span><strong>+${(item.earned??item.score).toLocaleString()} account pts</strong></div>`;
  }).join(''):'<p class="helper">Complete a chapter or daily challenge to start your history.</p>'}
  </section>`;
- $('[data-action="home"]').addEventListener('click',home);
+ $('#app [data-action="home"]')?.addEventListener('click',home);
 }
 function dailyArchive(){
  const today=new Date();today.setHours(0,0,0,0);
@@ -220,7 +224,7 @@ function dailyArchive(){
  <section class="panel history-panel"><div class="archive-summary"><strong>${entries.length}</strong><span>past daily challenges</span></div>
  ${entries.length?entries.map(item=>`<div class="history-row archive-row"><span><strong>DAILY ${String(item.challenge).padStart(3,'0')} · ${item.theme}</strong><small>${item.dateLabel}${item.result?' · Best '+item.result.score.toLocaleString()+' pts':' · Not completed'}</small></span><button class="btn small ${item.result?'':'primary'}" data-archive-date="${item.dateKey}" data-archive-challenge="${item.challenge}" data-replay="${item.result?'true':'false'}">${item.result?'Replay':'Play'}</button></div>`).join(''):'<p class="helper">Past daily challenges will appear here after 28 November 2026.</p>'}
  </section>`;
- $('[data-action="home"]').addEventListener('click',home);
+ $('#app [data-action="home"]')?.addEventListener('click',home);
  $$('[data-archive-date]').forEach(button=>button.addEventListener('click',()=>start(0,{dailyChallenge:Number(button.dataset.archiveChallenge),dailyDate:button.dataset.archiveDate,replay:button.dataset.replay==='true'})));
 }
 function challengeMode(){
@@ -235,7 +239,7 @@ function challengeMode(){
   <div class="challenge-grid">${presets.map((item,i)=>`
    <article class="challenge-card"><span class="eyebrow">TIME TRIAL 0${i+1}</span><h2>${item.name}</h2><p>${item.description}</p><div class="challenge-meta"><strong>${item.words.length} WORDS</strong><strong>${Math.floor(item.target/60)}:${String(item.target%60).padStart(2,'0')} TARGET</strong></div><div class="challenge-best">${progress.custom?.completed?.['challenge-'+item.id]?'PERSONAL BEST · '+Math.floor(progress.custom.completed['challenge-'+item.id].seconds/60)+':'+String(progress.custom.completed['challenge-'+item.id].seconds%60).padStart(2,'0'):'NO ATTEMPT YET'}</div><button class="btn primary" data-challenge="${item.id}">Start challenge →</button></article>
   `).join('')}</div>`;
- $('[data-action="home"]').addEventListener('click',home);
+ $('#app [data-action="home"]')?.addEventListener('click',home);
  $$('[data-challenge]').forEach(button=>button.addEventListener('click',()=>{
   const item=presets.find(p=>p.id===button.dataset.challenge);
   const seed=hash('letterbound-time-trial-'+item.id);
@@ -256,9 +260,9 @@ function customBuilder(){
    <div class="custom-error" id="custom-error" role="status" aria-live="polite"></div>
    <div class="divider"></div>
    <label for="custom-code">Shared puzzle code</label><textarea id="custom-code" rows="3" placeholder="Paste a Letterbound puzzle code here"></textarea>
-   <div class="hero-actions custom-actions"><button class="btn" id="load-custom-code">Load shared code</button><button class="btn" id="copy-custom-code" disabled>Copy my puzzle code</button></div>
+   <div class="hero-actions custom-actions"><button class="btn" id="load-custom-code">Load shared code</button><button class="btn" id="copy-custom-code" aria-disabled="true">Copy my puzzle code</button></div>
   </section>`;
- $('[data-action="home"]').addEventListener('click',home);
+ $('#app [data-action="home"]')?.addEventListener('click',home);
  let lastCode='',pendingPuzzle=null;
  const error=$('#custom-error');
  const build=(theme,words)=>{
@@ -270,7 +274,7 @@ function customBuilder(){
   const search=makeWordSearch(cleanWords,Math.max(9,Math.max(...cleanWords.map(word=>word.length))+1),SEARCH_DIRS.Hard,seeded(seed));
   const data={dailyMode:true,level:0,theme:cleanTheme,collection:'CUSTOM PUZZLE',difficulty:'Custom',words:cleanWords,searchWords:cleanWords,search,key:null,keyClue:null,challengeTitle:'Custom word search',seed};
   lastCode=btoa(JSON.stringify({v:1,theme:cleanTheme,words:cleanWords}));
-  $('#copy-custom-code').disabled=false;
+  $('#copy-custom-code').removeAttribute('aria-disabled');
   error.textContent='Puzzle ready. Your words have been placed in the grid.';
   return {data,id:String(seed)};
  };
@@ -285,7 +289,10 @@ function customBuilder(){
  });
  $('#load-custom-code').addEventListener('click',()=>{
   try{
-   const payload=JSON.parse(atob($('#custom-code').value.trim()));
+   const code=$('#custom-code').value.trim();
+   if(!code)throw new Error('Paste a puzzle code into the box first.');
+   let payload;
+   try{payload=JSON.parse(atob(code));}catch{throw new Error('That code is not a supported Letterbound puzzle.');}
    if(payload.v!==1||!Array.isArray(payload.words))throw new Error('That code is not a supported Letterbound puzzle.');
    $('#custom-theme').value=payload.theme||'Shared puzzle';
    $('#custom-words').value=payload.words.join(', ');
@@ -293,7 +300,7 @@ function customBuilder(){
   }catch(e){error.textContent=e.message||'Could not read that puzzle code.';}
  });
  $('#copy-custom-code').addEventListener('click',async()=>{
-  if(!lastCode){error.textContent='Create a puzzle first.';return;}
+  if(!lastCode){error.textContent='Create a puzzle first, then you can copy its code.';toast('Create a puzzle first');return;}
   try{await navigator.clipboard.writeText(lastCode);error.textContent='Puzzle code copied. Send it to a friend so they can load your puzzle.';}
   catch{const field=$('#custom-code');field.value=lastCode;field.focus();field.select();error.textContent='Your puzzle code is selected. Copy it to share.';}
  });
@@ -308,7 +315,7 @@ function achievements(){
   <div class="achievement-grid">${list.map(({name,description,unlocked,symbol})=>`
    <article class="achievement-card ${unlocked?'unlocked':'locked'}"><span class="achievement-symbol">${symbol}</span><div><strong>${name}</strong><p>${description}</p></div><span class="achievement-status">${unlocked?'UNLOCKED':'LOCKED'}</span></article>
   `).join('')}</div>`;
- $('[data-action="home"]').addEventListener('click',home);
+ $('#app [data-action="home"]')?.addEventListener('click',home);
 }
 function how(){
  modal('How Letterbound works',`

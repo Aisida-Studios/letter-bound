@@ -727,3 +727,8 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .reduced-motion .trace-layer .draw-in{stroke-dashoffset:0}
 .group-hero:after,.next-card:after{content:none!important}
 .account-strip strong{color:var(--ink)}
+
+/* Buttons that are not ready yet stay tappable (they explain why) but look dimmed. */
+.btn[aria-disabled="true"],.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btn[aria-disabled="true"]:hover,.btn:disabled:hover{transform:none;box-shadow:none}
+.story-card[aria-disabled="true"]{cursor:not-allowed}
