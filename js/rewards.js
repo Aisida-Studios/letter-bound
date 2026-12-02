@@ -48,7 +48,8 @@ const COLLECTION_BADGES={
  'flour-hearth':['Bakery restored','Finish The Flour & Hearth.','♨'],
  'wildwood':['Journal filled','Finish The Wildwood Expedition.','♧'],
  'atlas':['Atlas returned','Finish The Atlas Society.','⌖'],
- 'curious-kitchen':['Feast served','Finish The Curious Kitchen.','✿']
+ 'curious-kitchen':['Feast served','Finish The Curious Kitchen.','✿'],
+ 'starlight':['Logbook complete','Finish The Starlight Observatory.','☾']
 };
 
 /* Every badge with whether it is unlocked. `groups` comes from getGroups(). */
@@ -64,8 +65,8 @@ export function badges(progress,groups){
  const list=[
   ['first-words','First words','Complete your first chapter.',campaign.length>=1||cleared>=1,'✦'],
   ['getting-started','Getting started','Complete five chapters.',cleared>=5,'▦'],
-  ['halfway','Halfway there','Complete twenty chapters.',cleared>=20,'◆'],
-  ['story-keeper','Story keeper','Complete all forty chapters.',cleared>=total,'★'],
+  ['halfway','Halfway there','Complete twenty-five chapters.',cleared>=25,'◆'],
+  ['story-keeper','Story keeper','Complete every chapter.',cleared>=total,'★'],
   ['three-stars','Three-star solve','Earn three stars on a chapter.',Object.values(progress.completed||{}).some(item=>item.bestStars>=3),'✶'],
   ['star-collector','Star collector','Collect 30 stars.',stars>=30,'✷'],
   ['star-hoarder','Constellation','Collect 90 stars.',stars>=90,'✺'],

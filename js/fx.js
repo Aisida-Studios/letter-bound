@@ -152,12 +152,13 @@ export function floatLabel(anchor,text){
  setTimeout(()=>el.remove(),1200);
 }
 
-// Line drawings for the four collections, drawn in the collection's ink.
+// Line drawings for the five collections, drawn in the collection's ink.
 export const COLLECTION_ART={
  'flour-hearth':'<path d="M10 40c0-11 10-18 22-18s22 7 22 18v6a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3z"/><path d="M22 30l-3 7M32 28v8M42 30l3 7"/><path d="M24 16c-2-3 2-5 0-8M32 16c-2-3 2-5 0-8M40 16c-2-3 2-5 0-8"/>',
  'wildwood':'<path d="M22 54v-8M22 8 12 22h6l-8 11h7L8 44h28l-9-11h7l-8-11h6z"/><path d="M42 52c0-10 6-17 14-19-1 9-6 17-14 19zM42 52l8-12"/>',
  'atlas':'<circle cx="32" cy="32" r="21"/><circle cx="32" cy="32" r="2"/><path d="M32 6v6M32 52v6M6 32h6M52 32h6"/><path d="m39 25-4 10-10 4 4-10z"/>',
- 'curious-kitchen':'<path d="M12 30h40v13a9 9 0 0 1-9 9H21a9 9 0 0 1-9-9z"/><path d="M7 30h50M27 30v-2a5 5 0 0 1 10 0v2"/><path d="M24 22c-2-3 2-5 0-8M40 22c-2-3 2-5 0-8"/>'
+ 'curious-kitchen':'<path d="M12 30h40v13a9 9 0 0 1-9 9H21a9 9 0 0 1-9-9z"/><path d="M7 30h50M27 30v-2a5 5 0 0 1 10 0v2"/><path d="M24 22c-2-3 2-5 0-8M40 22c-2-3 2-5 0-8"/>',
+ 'starlight':'<path d="M44 12a20 20 0 1 0 8 34 16 16 0 0 1-8-34z"/><path d="M14 16l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM50 50l1.5 3.5 3.5 1.5-3.5 1.5L50 60l-1.5-3.5L45 55l3.5-1.5z"/>'
 };
 export function collectionArt(id,className='collection-art'){
  const art=COLLECTION_ART[id];

@@ -44,7 +44,18 @@ export const CHAPTERS = [
  ['Night Market','Sizzling stalls, paper plates and long queues.'],
  ['Back to the Bakery','The chef returns to where it all began.'],
  ['World Kitchen','Dishes from every corner, each with a story.'],
- ['The Final Feast','Every recipe gathered. Time to cook for everyone.']
+ ['The Final Feast','Every recipe gathered. Time to cook for everyone.'],
+ // The Starlight Observatory
+ ['The Quiet Hill','The observatory door creaks open under a sky full of stars.'],
+ ['Wandering Worlds','The logbook lists eight planets. Time to find them all.'],
+ ['Countdown','The old launch pad hums, and the countdown begins.'],
+ ['Suit Up','A crew arrives for training, helmets under their arms.'],
+ ['Through the Lens','The great telescope is polished and pointed at the sky.'],
+ ['A Wish on a Comet','Tonight the sky is full of falling light.'],
+ ['Connect the Dots','Old stories are hidden in the patterns overhead.'],
+ ['The Silver Disc','The moon hangs low, close enough to count the craters.'],
+ ['Signals','Something far away is sending a message back.'],
+ ['The Last Page','The last page of the logbook is written as the sun comes up.']
 ];
 
 // Shown when a collection's tenth chapter is finished for the first time.
@@ -52,11 +63,23 @@ export const EPILOGUES = {
  'flour-hearth':'The ribbon is cut, the shelves are full and the smell of fresh bread drifts down the high street again. The bakery is home once more.',
  'wildwood':'The field journal is full. Every page holds a creature spotted, sketched and remembered. The Wildwood is better known, and better loved, than ever.',
  'atlas':'Every journal is back on the Atlas Society’s shelves, each one stamped, creased and full of stories from the road.',
- 'curious-kitchen':'The recipe book is finished and the table is set. Everyone you met along the way has a seat at the feast.'
+ 'curious-kitchen':'The recipe book is finished and the table is set. Everyone you met along the way has a seat at the feast.',
+ 'starlight':'The logbook is complete, every planet and comet noted down. As the sun rises, the observatory dome closes and the hill falls quiet again.'
 };
 
 // A plain-English meaning for every theme word. The first hint shows this, so it must never contain the word.
 export const WORD_CLUES = {
+ SUN:'The star our planet orbits',MOON:'It glows in the night sky and changes shape',STAR:'A distant, twinkling point of light',SKY:'The blue (or dark) space above us',NIGHT:'When it is dark outside',
+ EARTH:'The planet we live on',MARS:'The red planet',VENUS:'The hottest planet, bright in the evening sky',SATURN:'The planet with big rings',JUPITER:'The biggest planet in our solar system',
+ ROCKET:'A tall vehicle that blasts into space',LAUNCH:'The moment a rocket leaves the ground',FUEL:'What an engine burns to make it go',ENGINE:'The machine that makes a vehicle move',PILOT:'The person who flies a craft',
+ HELMET:'A hard hat that protects the head',SUIT:'Special clothing worn for a job',CAPSULE:'A small spacecraft that carries a crew',CREW:'A team that works together on a ship',FLOAT:'To drift without sinking or falling',
+ LENS:'A curved piece of glass that bends light',MIRROR:'A shiny surface that shows your reflection',TUBE:'A long hollow cylinder',FOCUS:'To make a blurry picture sharp',VIEW:'What you can see from a place',
+ COMET:'An icy space traveller with a glowing tail',METEOR:'A streak of light as space rock burns up',GALAXY:'A huge family of stars, like the Milky Way',TAIL:'The long trail behind a comet',DUST:'Tiny dry particles of dirt',
+ ORION:'The hunter in the winter stars',BEAR:'A big furry animal, seen in the stars as well',SWAN:'A graceful white bird, also a northern constellation',LION:'The big cat with a mane, also a zodiac sign',HUNTER:'Someone who chases animals, like the one in the stars',
+ CRATER:'A bowl-shaped dent left by an impact',TIDE:'The sea rising and falling, pulled by the moon',PHASE:'One stage of the moon, such as half or full',LUNAR:'Anything to do with the moon',ECLIPSE:'When one body passes in front of another in the sky',
+ SATELLITE:'A machine that circles the Earth',ALIEN:'A visitor from another world, in stories',ROVER:'A wheeled explorer that drives on other planets',STATION:'A place where travellers stop, even in orbit',SIGNAL:'A message sent as light, sound or radio',
+ DAWN:'The first light before sunrise',HORIZON:'The line where earth and sky seem to meet',SUNRISE:'When the sun first appears in the morning',WONDER:'A feeling of amazed curiosity',JOURNEY:'A long trip from one place to another',
+
  BREAD:'Baked from dough and sliced for sandwiches',LOAF:'A whole bread before it is sliced',ROLL:'A small round bread for one person',TOAST:'Bread browned under heat',CRUMB:'A tiny bit that falls off bread',
  MUFFIN:'A small domed cake, often with blueberries',WAFFLE:'A crisp batter treat with a grid pattern',SCONE:'A small bake served with jam and cream',BAGEL:'A chewy bread ring with a hole in the middle',CEREAL:'Breakfast flakes eaten with milk',
  CAKE:'A sweet bake for birthdays',SPONGE:'A light, airy kind of cake',ICING:'The sweet coating on top of a cake',CREAM:'Whipped dairy filling',CANDLE:'Blown out with a birthday wish',

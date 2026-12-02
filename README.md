@@ -55,7 +55,7 @@ Every chapter is generated from a fixed seed, so it is identical on every device
 - every word-search word, including the key word, appears **exactly once** in a straight line (filler letters are redrawn if they spell a word a second time), apart from where a short word sits inside a longer listed word;
 - every recorded path spells its word.
 
-The test generates all 40 chapters plus a year of daily puzzles (406 puzzles) and runs the same checks the game uses to accept an answer.
+The test generates all 50 chapters plus a year of daily puzzles (419 puzzles) and runs the same checks the game uses to accept an answer.
 
 ## Releasing a change
 

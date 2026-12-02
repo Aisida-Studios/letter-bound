@@ -1,5 +1,5 @@
-import {CHAPTERS,WORD_CLUES,EPILOGUES} from './chapterText.js?v=20261201-2132-tour';
-// Letterbound campaign: four story collections, ten approachable chapters per collection.
+import {CHAPTERS,WORD_CLUES,EPILOGUES} from './chapterText.js?v=20261202-2026-starlight';
+// Letterbound campaign: five story collections, ten approachable chapters per collection.
 const GROUPS = [
  {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover familiar recipes, fill the counters and welcome the neighbourhood back.',mood:'bakery',levels:[
   ['Bread basics',['BREAD','LOAF','ROLL','TOAST','CRUMB'],'OVEN','The hot machine used to bake bread and cakes.'],
@@ -48,6 +48,18 @@ const GROUPS = [
   ['Baking basics',['FLOUR','SUGAR','YEAST','BUTTER','DOUGH'],'BAKER','The person whose job is making bread and cakes.'],
   ['Global favourites',['CURRY','SUSHI','DUMPLING','NOODLE','SOUP'],'MENU','The list of dishes you choose from in a restaurant.'],
   ['The chef’s table',['RECIPE','DINNER','LUNCH','DESSERT','KITCHEN'],'TABLE','The furniture people sit at to eat.']
+ ]} ,
+ {id:'starlight',title:'The Starlight Observatory',subtitle:'A night-sky logbook of planets, rockets and falling stars.',story:'High on a quiet hill, an old observatory is waking up. Look through the lens, follow the planets and chart the night sky one page of the logbook at a time.',mood:'starlight',levels:[
+  ['Sun & moon',['SUN','MOON','STAR','SKY','NIGHT'],'PLANET','A large world that travels around a star.'],
+  ['The planets',['EARTH','MARS','VENUS','SATURN','JUPITER'],'ORBIT','The curved path one body takes around another.'],
+  ['Rocket launch',['ROCKET','LAUNCH','FUEL','ENGINE','PILOT'],'SPACE','The huge emptiness beyond the air around Earth.'],
+  ['Astronauts',['HELMET','SUIT','CAPSULE','CREW','FLOAT'],'MISSION','A special job or journey with a clear goal.'],
+  ['The telescope',['LENS','MIRROR','TUBE','FOCUS','VIEW'],'DOME','The rounded roof of an observatory.'],
+  ['Shooting stars',['COMET','METEOR','GALAXY','TAIL','DUST'],'WISH','What people make when they see a falling star.'],
+  ['Constellations',['ORION','BEAR','SWAN','LION','HUNTER'],'PATTERN','A shape or design that repeats.'],
+  ['Moonwatch',['CRATER','TIDE','PHASE','LUNAR','ECLIPSE'],'SHADOW','The dark shape made when light is blocked.'],
+  ['Space travel',['SATELLITE','ALIEN','ROVER','STATION','SIGNAL'],'FUTURE','The time that has not happened yet.'],
+  ['First light',['DAWN','HORIZON','SUNRISE','WONDER','JOURNEY'],'MORNING','The early part of the day.']
  ]}
 ];
 

@@ -269,6 +269,9 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .mood-kitchen{--mood:#a36b36;--mood-soft:#f2e5c9;background:linear-gradient(130deg,#f2e5c9,#fff9e9 60%,#d8c08b)}
 .mood-kitchen:before{background:radial-gradient(ellipse at 80% 20%,#a36b3620 0 22%,transparent 55%)}
 .mood-kitchen:after{content:"✿"}
+.mood-starlight{--mood:#4f5f94;--mood-soft:#dfe3f2;background:linear-gradient(130deg,#dfe3f2,#f6f5ee 62%,#bcc5e3)}
+.mood-starlight:before{background:radial-gradient(circle at 15% 25%,#4f5f9430 0 2px,transparent 3px),radial-gradient(circle at 70% 35%,#4f5f9430 0 2px,transparent 3px),radial-gradient(circle at 85% 80%,#4f5f9430 0 2px,transparent 3px)}
+.mood-starlight:after{content:"☾"}
 .group-hero{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:24px 28px 25px;margin-bottom:32px;box-shadow:var(--shadow)}
 .group-hero h1{font-size:clamp(32px,5vw,48px);letter-spacing:-1.8px;margin:12px 0 6px}
 .group-hero>p{font-size:14px;color:var(--muted);margin:0}
@@ -312,6 +315,7 @@ body.dark{--bg:#171b18;--surface:#202722;--ink:#edf0eb;--muted:#a2aaa1;--line:#3
 .dark .mood-wildwood{background:linear-gradient(130deg,#263c2b,#202b24)}
 .dark .mood-atlas{background:linear-gradient(130deg,#263b4b,#202a32)}
 .dark .mood-kitchen{background:linear-gradient(130deg,#493a25,#2b281f)}
+.dark .mood-starlight{background:linear-gradient(130deg,#2b3150,#1f2234)}
 @media(max-width:650px){
  .story-collection-grid{grid-template-columns:1fr}
  .story-card{min-height:170px}

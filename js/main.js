@@ -1,10 +1,10 @@
-import {Game} from './game.js?v=20261201-2132-tour';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261201-2132-tour';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261201-2132-tour';
-import {$,$$,toast,modal} from './ui.js?v=20261201-2132-tour';
-import {sound} from './audio.js?v=20261201-2132-tour';
-import {collectionArt} from './fx.js?v=20261201-2132-tour';
-import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261201-2132-tour';
+import {Game} from './game.js?v=20261202-2026-starlight';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261202-2026-starlight';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261202-2026-starlight';
+import {$,$$,toast,modal} from './ui.js?v=20261202-2026-starlight';
+import {sound} from './audio.js?v=20261202-2026-starlight';
+import {collectionArt} from './fx.js?v=20261202-2026-starlight';
+import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261202-2026-starlight';
 
 let progress=loadProgress(),game=null;
 sound.bind(()=>progress.settings);
@@ -39,7 +39,7 @@ function home(){
  <section class="hero">
   <div class="eyebrow">THE LETTERBOUND CAMPAIGN</div>
   <h1>Every world has<br><em>a story to solve.</em></h1>
-  <p>Explore four story collections, each with ten chapters. Choose any chapter in your current collection, replay it and improve your personal best.</p>
+  <p>Explore five story collections, each with ten chapters. Choose any chapter in your current collection, replay it and improve your personal best.</p>
   <div class="hero-actions">
    <button class="btn primary" data-action="continue">${progress.inProgress?'Resume chapter '+String(progress.inProgress.level).padStart(2,'0'):allDone?'Explore the library':'Continue campaign'} →</button>
    <button class="btn" data-action="daily">Today’s daily challenge${(progress.dailyStats?.streak||0)>1&&[localDateKey(new Date()),localDateKey(new Date(Date.now()-864e5))].includes(progress.dailyStats.lastDay)?`<span class="streak-pill">${progress.dailyStats.streak}-day streak</span>`:''}</button>

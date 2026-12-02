@@ -1,11 +1,11 @@
 
-import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261201-2132-tour';
-import {pathBetween} from './wordSearch.js?v=20261201-2132-tour';
-import {$,$$,toast,modal,formatTime} from './ui.js?v=20261201-2132-tour';
-import {sound} from './audio.js?v=20261201-2132-tour';
-import {showCoach} from './coach.js?v=20261201-2132-tour';
-import {drawTraces,drawLive,wordInk,confetti,countUp,floatLabel,reducedMotion} from './fx.js?v=20261201-2132-tour';
-import {earnedStars,starRule,STREAK_WINDOW,STREAK_POINTS} from './rewards.js?v=20261201-2132-tour';
+import {generateLevel,generateDailyChallenge,isTracePath,orderAsTrace} from './puzzleGenerator.js?v=20261202-2026-starlight';
+import {pathBetween} from './wordSearch.js?v=20261202-2026-starlight';
+import {$,$$,toast,modal,formatTime} from './ui.js?v=20261202-2026-starlight';
+import {sound} from './audio.js?v=20261202-2026-starlight';
+import {showCoach} from './coach.js?v=20261202-2026-starlight';
+import {drawTraces,drawLive,wordInk,confetti,countUp,floatLabel,reducedMotion} from './fx.js?v=20261202-2026-starlight';
+import {earnedStars,starRule,STREAK_WINDOW,STREAK_POINTS} from './rewards.js?v=20261202-2026-starlight';
 
 // Hint ladders: each press reveals a little more, and costs a little more.
 const HINT_COSTS={theme:[25,50,75,100],search:[50,100],key:[25,50,100],daily:[50,100]};
