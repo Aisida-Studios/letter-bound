@@ -1,6 +1,10 @@
 const KEY='letterbound-save-v1';
+// Change this to wipe every player's saved progress once, the next time they open the game.
+// Preferences (theme, sound, text size) are kept; the first-time tour is shown again.
+export const SAVE_EPOCH='2026-12-03-fresh-start';
 const defaults=()=>({
  schemaVersion:2,
+ resetEpoch:SAVE_EPOCH,
  unlocked:1,
  completed:{},
  legacyCompleted:{},
@@ -15,7 +19,11 @@ const defaults=()=>({
 });
 export function loadProgress(){
  try{
-  const saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  let saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if(saved.resetEpoch!==SAVE_EPOCH){
+   const {tour,...keep}=saved.settings||{};
+   saved={settings:keep};
+  }
   const base=defaults();
   const wasLegacy=(saved.schemaVersion||0)<2;
   const oldCompleted=saved.completed||{};
@@ -30,6 +38,7 @@ export function loadProgress(){
   return {
    ...base,...saved,
    schemaVersion:2,
+   resetEpoch:SAVE_EPOCH,
    unlocked:wasLegacy?1:(saved.unlocked||1),
    // Chapters finished before stars existed count as one star.
    completed:wasLegacy?{}:Object.fromEntries(Object.entries(oldCompleted).map(([n,item])=>[n,{...item,bestStars:Math.max(1,item.bestStars||0)}])),

@@ -88,3 +88,7 @@ Sounds are synthesised with Web Audio (`js/audio.js`), so there are no audio fil
 Progress, settings and an unfinished chapter are stored in `localStorage`. Leave a chapter mid-way and **Continue** resumes it where you left off. Dark mode follows your device until you pick one.
 
 No backend or third-party JavaScript dependencies are required.
+
+## Resetting every player's progress
+
+Saves live in each player's browser, so there is no server to clear. Change `SAVE_EPOCH` in `js/progress.js`: the next time anyone opens the game their campaign, scores, history and dailies start fresh. Theme, sound and text-size preferences are kept, and the first-time tour shows again.

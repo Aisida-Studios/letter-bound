@@ -1,10 +1,10 @@
-import {Game} from './game.js?v=20261202-2026-starlight';
-import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261202-2026-starlight';
-import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261202-2026-starlight';
-import {$,$$,toast,modal} from './ui.js?v=20261202-2026-starlight';
-import {sound} from './audio.js?v=20261202-2026-starlight';
-import {collectionArt} from './fx.js?v=20261202-2026-starlight';
-import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261202-2026-starlight';
+import {Game} from './game.js?v=20261203-0733-freshstart';
+import {getLevelData,getGroups,generateDailyChallenge,makeWordSearch,SEARCH_DIRS,seeded,hash} from './puzzleGenerator.js?v=20261203-0733-freshstart';
+import {loadProgress,saveProgress,completeLevel,resetProgress} from './progress.js?v=20261203-0733-freshstart';
+import {$,$$,toast,modal} from './ui.js?v=20261203-0733-freshstart';
+import {sound} from './audio.js?v=20261203-0733-freshstart';
+import {collectionArt} from './fx.js?v=20261203-0733-freshstart';
+import {rankFor,badges,totalStars,groupStars} from './rewards.js?v=20261203-0733-freshstart';
 
 let progress=loadProgress(),game=null;
 sound.bind(()=>progress.settings);

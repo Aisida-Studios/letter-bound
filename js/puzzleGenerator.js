@@ -1,4 +1,4 @@
-import {CHAPTERS,WORD_CLUES,EPILOGUES} from './chapterText.js?v=20261202-2026-starlight';
+import {CHAPTERS,WORD_CLUES,EPILOGUES} from './chapterText.js?v=20261203-0733-freshstart';
 // Letterbound campaign: five story collections, ten approachable chapters per collection.
 const GROUPS = [
  {id:'flour-hearth',title:'The Flour & Hearth',subtitle:'A journey through a bustling old bakery.',story:'The old town bakery is preparing for its grand reopening. Help the team rediscover familiar recipes, fill the counters and welcome the neighbourhood back.',mood:'bakery',levels:[
@@ -57,8 +57,8 @@ const GROUPS = [
   ['The telescope',['LENS','MIRROR','TUBE','FOCUS','VIEW'],'DOME','The rounded roof of an observatory.'],
   ['Shooting stars',['COMET','METEOR','GALAXY','TAIL','DUST'],'WISH','What people make when they see a falling star.'],
   ['Constellations',['ORION','BEAR','SWAN','LION','HUNTER'],'PATTERN','A shape or design that repeats.'],
-  ['Moonwatch',['CRATER','TIDE','PHASE','LUNAR','ECLIPSE'],'SHADOW','The dark shape made when light is blocked.'],
-  ['Space travel',['SATELLITE','ALIEN','ROVER','STATION','SIGNAL'],'FUTURE','The time that has not happened yet.'],
+  ['Moonwatch',['CRATER','TIDE','PHASE','SILVER','ECLIPSE'],'SHADOW','The dark shape made when light is blocked.'],
+  ['Space travel',['RADIO','ALIEN','ROVER','STATION','SIGNAL'],'FUTURE','The time that has not happened yet.'],
   ['First light',['DAWN','HORIZON','SUNRISE','WONDER','JOURNEY'],'MORNING','The early part of the day.']
  ]}
 ];

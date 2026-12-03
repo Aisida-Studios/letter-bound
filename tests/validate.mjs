@@ -51,5 +51,7 @@ for(const words of [['CATS','CAT','DOG','BIRD','FISH'],['KEY','KEYRING','LOCKET'
   checked++;
  }catch(e){fail(words.join('/'),e.message);}
 }
+// Difficulty guard: no campaign word may be longer than 8 letters, so no chapter needs rare vocabulary or huge words.
+for(let level=1;level<=total;level++){const d=generateLevel(level);const long=[...d.words,d.key].filter(w=>w.length>8);if(long.length)fail('level '+level,'word too long: '+long.join(', '));}
 console.log(`${checked} puzzles checked, ${failures} failures`);
 process.exit(failures?1:0);
